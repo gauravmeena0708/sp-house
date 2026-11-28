@@ -200,9 +200,11 @@ def build():
     add_box(col_walls, "Building_of_Neighbour", 10.8, 20.3, 6.0, 9.5, -22.75, 0.0, m_nwall)
     add_box(col_walls, "Neighbour_Building_NE", 10.0, 18.1, 3.8, 21.9, 5.35, 0.0, m_wall)
 
-    # 7. Well & Way to Well
+    # 7. Well, Way to Well & Pond (outside Well-to-Neighbour boundary, green-lichen over blue water)
     add_cyl(col_roads, "Well_Rim", 1.35, 0.9, -19.2, -30.2, 0.0, m_wall, 20)
     add_box(col_roads, "Way_to_Well", 2.6, 26.0, 0.02, -10.5, -20.0, 0.01, m_lane, rot_z=0.58)
+    m_pond = make_mat("Pond_GreenLichenWater", (0.28, 0.48, 0.32, 1.0), 0.25)
+    add_box(col_roads, "Village_Pond", 24.0, 16.0, 0.04, -8.5, -45.0, -0.01, m_pond)
 
     # 8. Trees & Lemon Plants
     for i, (txp, typ, h, r) in enumerate([
