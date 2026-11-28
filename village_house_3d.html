@@ -106,6 +106,14 @@
     box-shadow: 0 3px 8px rgba(0, 0, 0, 0.12);
   }
   body.night .pin { background: rgba(22, 30, 42, 0.9); border-color: #506684; color: #e4ebf5; }
+  .pin.coord-tick { background: rgba(34, 48, 40, 0.78); color: #eef5ee; border-color: rgba(255,255,255,0.25); font-size: 10px; padding: 2px 6px; }
+  .pin.user-pin { background: #fff3d6; border-color: #d9822b; color: #5c2d00; font-family: ui-monospace, monospace; font-size: 10.5px; }
+  #coordHud {
+    position: absolute; top: 14px; left: 50%; transform: translateX(-50%);
+    padding: 6px 12px; font-size: 11.5px; font-weight: 600;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    pointer-events: none; white-space: nowrap;
+  }
   .hidden { display: none !important; }
 
   #togglePanel { display: none; position: absolute; right: 12px; top: 12px; width: 40px; height: 40px; font-size: 18px; z-index: 5; }
@@ -158,6 +166,7 @@
   <label><input type="checkbox" id="walls" checked> Walls, gate &amp; neighbours</label>
   <label><input type="checkbox" id="surroundings" checked> Roads, Mandir &amp; farm</label>
   <label><input type="checkbox" id="labels" checked> Area labels</label>
+  <label><input type="checkbox" id="coordGrid" checked> Coord grid (2m)</label>
   <div class="sep"></div>
   <h2>Paint Preview</h2>
   <label><input type="color" id="paint" value="#3f5875"> Main house (H + R)</label>
@@ -167,8 +176,13 @@
     <button id="spin">Auto Rotate</button>
   </div>
   <div class="sep"></div>
-  <button id="exportGlb" style="width:100%">⬇ Export .GLB (Blender)</button>
+  <div class="buttons">
+    <button id="clearPins">Clear Pins</button>
+    <button id="exportGlb">⬇ .GLB</button>
+  </div>
 </aside>
+
+<div class="panel" id="coordHud">Hover: X: -- · Z: -- · Y: -- (click to pin)</div>
 
 <section class="panel timeline-dock" aria-label="Historical Timeline">
   <div class="timeline-top">
@@ -1134,17 +1148,91 @@ const pins = pinDefs.map(([label, pos]) => {
   return { el, pos: new THREE.Vector3(...pos) };
 });
 
+// ---------------------------------------------------------------------------
+// Coordinate Grid (2m), Axis Ticks & Click-to-Pin Raycaster
+// ---------------------------------------------------------------------------
+const coordGroup = new THREE.Group();
+const grid = new THREE.GridHelper(70, 35, 0x2f5e40, 0x5c7a66);
+grid.position.set(0, 0.04, 8);
+grid.material.opacity = 0.38;
+grid.material.transparent = true;
+coordGroup.add(grid);
+scene.add(coordGroup);
+
+const tickCoords = [
+  ['X:-20', [-20, 0.2, 8]], ['X:-10', [-10, 0.2, 8]], ['X:0', [0, 0.2, 8]], ['X:10', [10, 0.2, 8]], ['X:20', [20, 0.2, 8]],
+  ['Z:-15', [0, 0.2, -15]], ['Z:-5', [0, 0.2, -5]], ['Z:5', [0, 0.2, 5]], ['Z:15', [0, 0.2, 15]], ['Z:25', [0, 0.2, 25]]
+].map(([txt, pos]) => {
+  const el = document.createElement('div');
+  el.className = 'pin coord-tick'; el.textContent = txt;
+  document.getElementById('pins').appendChild(el);
+  return { el, pos: new THREE.Vector3(...pos) };
+});
+
+const userPins = [];
+const userPinMarkers = new THREE.Group();
+scene.add(userPinMarkers);
+const raycaster = new THREE.Raycaster();
+const pointerNDC = new THREE.Vector2();
+const coordHud = document.getElementById('coordHud');
+
+function raycastScene(clientX, clientY) {
+  pointerNDC.x = (clientX / window.innerWidth) * 2 - 1;
+  pointerNDC.y = -(clientY / window.innerHeight) * 2 + 1;
+  raycaster.setFromCamera(pointerNDC, camera);
+  const hits = raycaster.intersectObjects([baseGroup, courtyardGroup, wallsGroup, surroundingsGroup], true);
+  return hits.length ? hits[0].point : null;
+}
+
+renderer.domElement.addEventListener('pointermove', e => {
+  const pt = raycastScene(e.clientX, e.clientY);
+  coordHud.textContent = pt
+    ? `X: ${pt.x.toFixed(1)} · Z: ${pt.z.toFixed(1)} · Y: ${pt.y.toFixed(1)} (click to pin)`
+    : 'Hover over model for X, Z, Y coordinates';
+});
+
+let downPos = null;
+renderer.domElement.addEventListener('pointerdown', e => {
+  if (e.button === 0) downPos = { x: e.clientX, y: e.clientY };
+});
+renderer.domElement.addEventListener('pointerup', e => {
+  if (e.button !== 0 || !downPos) return;
+  if (Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y) < 5) {
+    const pt = raycastScene(e.clientX, e.clientY);
+    if (pt) {
+      const marker = new THREE.Mesh(
+        new THREE.SphereGeometry(0.24, 12, 12),
+        new THREE.MeshBasicMaterial({ color: 0xe67e22 })
+      );
+      marker.position.copy(pt);
+      userPinMarkers.add(marker);
+      const el = document.createElement('div');
+      el.className = 'pin user-pin';
+      el.textContent = `📍 X:${pt.x.toFixed(1)}, Z:${pt.z.toFixed(1)}, Y:${pt.y.toFixed(1)}`;
+      document.getElementById('pins').appendChild(el);
+      userPins.push({ el, pos: pt.clone() });
+    }
+  }
+  downPos = null;
+});
+
 function updatePins() {
   const show = document.getElementById('labels').checked;
+  const showGrid = document.getElementById('coordGrid').checked;
   const w = window.innerWidth, h = window.innerHeight;
-  for (const { el, pos } of pins) {
-    if (!show) { el.classList.add('hidden'); continue; }
-    const p = pos.clone().project(camera);
-    const x = (p.x * 0.5 + 0.5) * w, y = (-p.y * 0.5 + 0.5) * h;
-    const visible = p.z < 1 && x > 40 && x < w - 40 && y > 60 && y < h - 100;
-    el.classList.toggle('hidden', !visible);
-    if (visible) { el.style.left = `${x}px`; el.style.top = `${y}px`; }
-  }
+  const place = (list, visibleFlag) => {
+    for (const { el, pos } of list) {
+      if (!visibleFlag) { el.classList.add('hidden'); continue; }
+      const p = pos.clone().project(camera);
+      const x = (p.x * 0.5 + 0.5) * w, y = (-p.y * 0.5 + 0.5) * h;
+      const visible = p.z < 1 && x > 40 && x < w - 40 && y > 60 && y < h - 100;
+      el.classList.toggle('hidden', !visible);
+      if (visible) { el.style.left = `${x}px`; el.style.top = `${y}px`; }
+    }
+  };
+  place(pins, show);
+  place(tickCoords, showGrid);
+  place(userPins, true);
 }
 
 // ---------------------------------------------------------------------------
@@ -1157,6 +1245,12 @@ document.getElementById('trees').addEventListener('change', e => treesGroup.visi
 document.getElementById('furniture').addEventListener('change', e => furnitureGroup.visible = e.target.checked);
 document.getElementById('walls').addEventListener('change', e => wallsGroup.visible = e.target.checked);
 document.getElementById('surroundings').addEventListener('change', e => surroundingsGroup.visible = e.target.checked);
+document.getElementById('coordGrid').addEventListener('change', e => coordGroup.visible = e.target.checked);
+document.getElementById('clearPins').addEventListener('click', () => {
+  userPinMarkers.clear();
+  userPins.forEach(p => p.el.remove());
+  userPins.length = 0;
+});
 
 document.getElementById('paint').addEventListener('input', e => { customMainPaint = e.target.value; applyEra(currentEraKey); });
 document.getElementById('wingPaint').addEventListener('input', e => { customWingPaint = e.target.value; applyEra(currentEraKey); });
