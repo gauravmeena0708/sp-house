@@ -865,10 +865,13 @@ function buildHouseFromLayout() {
 // 2. Plot Ground, Pavers, Well + Path, Main Gate (Perpendicular to Road) & Neighbours
 // ---------------------------------------------------------------------------
 function buildPlotWallsAndWell() {
-  // 0.75 Bigha (~44m x 48m) plot with generous open courtyard in front of platform
-  addBox(courtyardGroup, 44.2, 0.4, 48.2, -0.5, -0.4, 9.0, new THREE.MeshStandardMaterial({ color: 0x99835f, roughness: 0.95 }), false, true);
-  const earth = new THREE.Mesh(new THREE.PlaneGeometry(44.0, 48.0), new THREE.MeshStandardMaterial({ map: texDirt, roughness: 0.95 }));
-  earth.rotation.x = -Math.PI / 2; earth.position.set(-0.5, 0.005, 9.0); earth.receiveShadow = true;
+  // 0.75 Bigha (~44m x 48m) irregular L-shaped plot ground (cuts notch for Building of Neighbour)
+  const outline = [[-22.5,-15],[15,-15],[15,12.5],[4,12.5],[4,33],[-22.5,33]];
+  const shape = new THREE.Shape(); outline.forEach(([x,z],i)=>i?shape.lineTo(x,-z):shape.moveTo(x,-z)); shape.closePath();
+  const earth = new THREE.Mesh(new THREE.ShapeGeometry(shape), new THREE.MeshStandardMaterial({ map: texDirt, roughness: 0.95 }));
+  const uv = earth.geometry.attributes.uv, posAttr = earth.geometry.attributes.position;
+  for (let i = 0; i < uv.count; i++) uv.setXY(i, posAttr.getX(i) / 44, posAttr.getY(i) / 48);
+  earth.rotation.x = -Math.PI / 2; earth.position.y = 0.005; earth.receiveShadow = true;
   courtyardGroup.add(earth);
 
   // Large paved courtyard in front of platform (z = -5.1 to +12.0 -> 17.1m open space)
@@ -876,6 +879,16 @@ function buildPlotWallsAndWell() {
   const paved = new THREE.Mesh(new THREE.PlaneGeometry(28.5, 17.2), matCourtyard);
   paved.rotation.x = -Math.PI / 2; paved.position.set(0.2, 0.015, 3.5); paved.receiveShadow = true;
   courtyardGroup.add(paved);
+
+  // Concrete driveway from Main Gate & apron along older rooms + raised pink-bordered tree beds
+  const concreteMat = new THREE.MeshStandardMaterial({ color: 0xb8b5ad, roughness: 0.9 });
+  const soilMat = new THREE.MeshStandardMaterial({ color: 0x765438, roughness: 1.0 });
+  addBox(courtyardGroup, 6.5, 0.027, 3.4, 11.65, 0, 6.7, concreteMat, false, true);
+  addBox(courtyardGroup, 4.3, 0.028, 10.2, -12.6, 0, -2.4, concreteMat, false, true);
+  for (const [bx, bz, bw, bd] of [[1.6, -3.4, 2.2, 2.0], [-6.5, 4.5, 2.6, 2.5], [7.4, -0.5, 2.1, 1.9]]) {
+    addBox(courtyardGroup, bw, 0.24, bd, bx, 0, bz, matPlinth);
+    addBox(courtyardGroup, bw - 0.22, 0.035, bd - 0.22, bx, 0.24, bz, soilMat);
+  }
 
   // Diagonal 'Way to well' path across the large open front ground to Well at bottom-left
   const pathMat = new THREE.MeshStandardMaterial({ color: 0xc2aa84, roughness: 0.95 });
@@ -886,11 +899,12 @@ function buildPlotWallsAndWell() {
   way.receiveShadow = true;
   courtyardGroup.add(way);
 
-  // Well in walled bottom-left corner (x = -22.0 to -16.5, z = +27.5 to +32.8)
+  // Covered Well in walled bottom-left corner (x = -22.0 to -16.5, z = +27.5 to +32.8)
   addBox(courtyardGroup, 5.5, 1.15, 0.24, -19.25, 0, 27.5, matBoundary);
   addBox(courtyardGroup, 0.24, 1.15, 5.4, -16.5, 0, 30.2, matBoundary);
   addCyl(courtyardGroup, 1.35, 1.4, 0.9, -19.2, 0, 30.2, new THREE.MeshStandardMaterial({ color: 0xb0a99d, roughness: 0.85 }), 16);
-  addCyl(courtyardGroup, 1.05, 1.05, 0.92, -19.2, 0, 30.2, new THREE.MeshStandardMaterial({ color: 0x20353a, roughness: 0.2 }), 16);
+  addCyl(courtyardGroup, 1.38, 1.38, 0.085, -19.2, 0.92, 30.2, matDarkMetal, 28);
+  addBox(courtyardGroup, 0.4, 0.055, 0.12, -19.2, 1.005, 30.2, matSilver);
 
   // Monsoon flood water plane (Jul 2020)
   floodMesh = new THREE.Mesh(
@@ -1040,29 +1054,70 @@ function makeTree(x, z, h, r, palette) {
   }
   return g;
 }
+// Curved, tapered leaves with a raised midrib and lobed papaya blades (imported from landscape edition)
+const leafMats = [0x416d32, 0x57883d, 0x719b46, 0x385d32].map(color => new THREE.MeshStandardMaterial({ color, side: THREE.DoubleSide, roughness: 0.85 }));
+function curvedLeaf(len, width, bend, mat, lobed = false) {
+  const vertices = [], indices = [], n = 16;
+  for (let i = 0; i <= n; i++) {
+    const t = i / n, w = width * Math.pow(Math.sin(Math.PI * t), 0.7) * (lobed ? (i % 3 === 1 ? 0.38 : 1) : 1), y = Math.sin(t * Math.PI) * bend - t * t * bend * 0.7;
+    vertices.push(-w, y - 0.07 * t, t * len, 0, y + 0.035, t * len, w, y - 0.07 * t, t * len);
+    if (i < n) { const j = i * 3; indices.push(j, j + 3, j + 1, j + 1, j + 3, j + 4, j + 1, j + 4, j + 2, j + 2, j + 4, j + 5); }
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3));
+  geo.setIndex(indices); geo.computeVertexNormals();
+  const m = new THREE.Mesh(geo, mat); m.castShadow = true; return m;
+}
 function makeBanana(x, z, h = 3.2) {
   const g = new THREE.Group(); g.position.set(x, 0, z);
-  addCyl(g, 0.06, 0.12, h * 0.78, 0, 0, 0, new THREE.MeshStandardMaterial({ color: 0x7b8f48 }), 7);
-  const lm = new THREE.MeshStandardMaterial({ color: 0x5c8a3c, roughness: 0.7, side: THREE.DoubleSide });
-  for (let i = 0; i < 8; i++) {
-    const a = i * 2.399, leaf = new THREE.Mesh(new THREE.PlaneGeometry(0.48, 1.6), lm);
-    leaf.position.set(Math.cos(a) * 0.72, h * 0.78, Math.sin(a) * 0.72);
-    leaf.rotation.order = 'YXZ'; leaf.rotation.y = -a + Math.PI / 2; leaf.rotation.x = 1.18;
-    leaf.castShadow = true; g.add(leaf);
+  addCyl(g, 0.055, 0.14, h * 0.79, 0, 0, 0, new THREE.MeshStandardMaterial({ color: 0x87944d }), 9);
+  for (let i = 0; i < 10; i++) {
+    const leaf = curvedLeaf(1.45 + (i % 3) * 0.23, 0.27 + (i % 2) * 0.07, 0.52, leafMats[i % 4]);
+    leaf.position.y = h * 0.76 + (i % 3) * 0.09; leaf.rotation.y = i * 2.399; g.add(leaf);
   }
   return g;
 }
 function makePapaya(x, z, h = 3.8) {
   const g = new THREE.Group(); g.position.set(x, 0, z);
-  addCyl(g, 0.07, 0.11, h, 0, 0, 0, new THREE.MeshStandardMaterial({ color: 0x87825e }), 7);
-  const lm = new THREE.MeshStandardMaterial({ color: 0x4f7846, roughness: 0.75 });
-  for (let i = 0; i < 9; i++) {
-    const a = i * 2.399, frond = new THREE.Mesh(new THREE.ConeGeometry(0.42, 1.25, 5), lm);
-    frond.position.set(Math.cos(a) * 0.62, h - 0.1, Math.sin(a) * 0.62);
-    frond.rotation.z = -Math.cos(a) * 1.25; frond.rotation.x = Math.sin(a) * 1.25;
-    frond.castShadow = true; g.add(frond);
+  addCyl(g, 0.07, 0.12, h, 0, 0, 0, new THREE.MeshStandardMaterial({ color: 0x87825e }), 9);
+  for (let i = 0; i < 10; i++) {
+    const stem = new THREE.Group(); stem.position.y = h - 0.13; stem.rotation.y = i * 2.399;
+    addBox(stem, 0.035, 0.035, 0.7, 0, 0, 0.35, leafMats[1]);
+    for (let j = -2; j <= 2; j++) {
+      const leaf = curvedLeaf(0.68 - Math.abs(j) * 0.085, 0.12, 0.13, leafMats[i % 4], true);
+      leaf.position.z = 0.62; leaf.rotation.y = j * 0.60; stem.add(leaf);
+    }
+    g.add(stem);
+  }
+  for (let i = 0; i < 5; i++) {
+    const f = new THREE.Mesh(new THREE.SphereGeometry(0.13, 8, 6), leafMats[2]);
+    f.scale.y = 1.5; f.position.set(Math.cos(i * 2.4) * 0.17, h - 0.35 - i * 0.15, Math.sin(i * 2.4) * 0.17); g.add(f);
   }
   return g;
+}
+const gardenMat = new THREE.MeshStandardMaterial({ color: 0x6e4b33, roughness: 0.95 });
+const potMats = [0x9f593d, 0x365c75, 0xb18b67, 0x777b76].map(color => new THREE.MeshStandardMaterial({ color, roughness: 0.9 }));
+const flowerMats = [0xc52d50, 0xf05378, 0xf2a52b, 0xe9d9cf].map(color => new THREE.MeshStandardMaterial({ color, roughness: 0.8 }));
+function shrubAt(parent, x, z, r, h, flower = false, y = 0) {
+  const g = new THREE.Group(); g.position.set(x, y, z);
+  for (let i = 0; i < 5; i++) {
+    const m = new THREE.Mesh(new THREE.DodecahedronGeometry(r * 0.65, 1), leafMats[i % 4]);
+    m.scale.set(1, 0.8, 1); m.position.set(Math.cos(i * 2.4) * r * 0.38, h * 0.65 + (0.12 * (i % 2)), Math.sin(i * 2.4) * r * 0.38);
+    m.castShadow = true; g.add(m);
+  }
+  if (flower) for (let i = 0; i < 7; i++) {
+    const m = new THREE.Mesh(new THREE.SphereGeometry(0.075, 6, 4), flowerMats[i % 4]);
+    m.position.set(Math.cos(i * 2.4) * r * 0.75, h * 0.78 + (i % 3) * 0.12, Math.sin(i * 2.4) * r * 0.75); g.add(m);
+  }
+  parent.add(g); return g;
+}
+function addPot(parent, x, z, r = 0.22, y = 0, i = 0) {
+  addCyl(parent, r, r * 0.72, r * 1.5, x, y, z, potMats[i % 4], 10);
+  addCyl(parent, r * 0.89, r * 0.89, 0.025, x, y + r * 1.5, z, gardenMat, 10);
+  shrubAt(parent, x, z, r * 1.2, r * 1.8, i % 3 === 0, y + r * 1.5);
+}
+function vine(parent, x, z, h, r = 0.65) {
+  for (let j = 0; j < 7; j++) shrubAt(parent, x + Math.sin(j * 1.7) * r * 0.45, z + Math.cos(j * 1.7) * r * 0.4, r, 0.6, true, j * h / 7);
 }
 
 function makePalm(x, z, h = 4.2) {
@@ -1194,18 +1249,18 @@ function rebuildTrees(era) {
     for (const side of [-1, 1]) {
       const px = cx + side * 1.85;
       const pz = cz - side * 1.2;
-      const sh = new THREE.Mesh(
-        new THREE.DodecahedronGeometry((0.42 + (i % 2) * 0.12) * s, 0),
-        i % 2 === 0 ? bushMat : new THREE.MeshStandardMaterial({ color: 0x628c45, roughness: 0.85 })
-      );
-      sh.position.set(px, 0.42 * s, pz); sh.castShadow = true;
-      treesGroup.add(sh);
-      if (i % 2 === 0) {
-        const fl = new THREE.Mesh(new THREE.SphereGeometry(0.08, 6, 6), flowerMat);
-        fl.position.set(px + 0.1, 0.72 * s, pz + 0.08);
-        treesGroup.add(fl);
-      }
+      shrubAt(treesGroup, px, pz, (0.42 + (i % 2) * 0.12) * s, 0.8 * s, i % 2 === 0);
     }
+  }
+
+  // 9) Border shrubs, flowering climbers & hanging Baramda pots (from landscape edition)
+  for (let z = -7; z < 27; z += 1.65) shrubAt(treesGroup, -21.7, z, 0.65 * s, 0.8 * s, Math.round(z) % 3 === 0);
+  for (let x = -15; x < 3; x += 1.45) shrubAt(treesGroup, x, 32, 0.7 * s, 1.0 * s, Math.round(x) % 3 === 0);
+  for (const [vx, vz] of [[1.6, -3.4], [-6.5, 4.5], [11.6, 10.2]]) vine(treesGroup, vx, vz, 2.9 * s, 0.48 * s);
+  for (let i = 0; i < 5; i++) {
+    const hx = 0.3 + i * 1.5;
+    addPot(treesGroup, hx, -6.35, 0.14, 2.15, i);
+    addBox(treesGroup, 0.015, 0.63, 0.015, hx, 2.65, -6.35, matDarkMetal);
   }
 }
 
@@ -1287,6 +1342,14 @@ function rebuildFurnitureAndVehicles(era) {
   addBox(furnitureGroup, 1.25, 0.72, 0.85, 6.8, 0, 3.8, new THREE.MeshStandardMaterial({ color: 0xb0758c, roughness: 0.85 }));
   addBox(furnitureGroup, 0.52, 0.55, 0.75, 4.9, 0.22, -2.2, new THREE.MeshStandardMaterial({ color: 0x252b30 }));
   addCyl(furnitureGroup, 0.22, 0.22, 0.05, 3.5, 0.22, -1.2, new THREE.MeshStandardMaterial({ color: 0xd93644 }), 10).rotation.z = Math.PI / 2;
+
+  // Clothesline with hanging clothes
+  for (const cx of [-12.2, -8.2]) addCyl(furnitureGroup, 0.035, 0.035, 2.1, cx, 0, -5.2, matDarkMetal, 6);
+  addBox(furnitureGroup, 4.0, 0.015, 0.015, -10.2, 2.03, -5.2, matSilver);
+  for (let i = 0; i < 3; i++) {
+    addBox(furnitureGroup, 0.63, 0.85, 0.025, -11.3 + i * 1.1, 1.16, -5.2,
+      new THREE.MeshStandardMaterial({ color: [0xc52645, 0x315ba0, 0xa9a59c][i] }));
+  }
 
   // Era-specific props: 2020 Pink Masonry Hauz Tank & 2022 Diwali Clay Diyas on platform
   if (currentEraKey === '2020-07') {
@@ -1433,7 +1496,7 @@ function raycastScene(clientX, clientY) {
   pointerNDC.x = (clientX / window.innerWidth) * 2 - 1;
   pointerNDC.y = -(clientY / window.innerHeight) * 2 + 1;
   raycaster.setFromCamera(pointerNDC, camera);
-  const hits = raycaster.intersectObjects([baseGroup, courtyardGroup, wallsGroup, surroundingsGroup], true);
+  const hits = raycaster.intersectObjects([baseGroup, courtyardGroup, wallsGroup, surroundingsGroup, treesGroup, furnitureGroup].filter(g => g.visible), true);
   return hits.length ? hits[0].point : null;
 }
 
