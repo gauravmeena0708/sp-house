@@ -725,74 +725,82 @@ function buildHouseFromLayout() {
 // 2. Plot Ground, Pavers, Well + Path, Main Gate (Perpendicular to Road) & Neighbours
 // ---------------------------------------------------------------------------
 function buildPlotWallsAndWell() {
-  // 0.75 Bigha (~44m x 45m = 1,980 sq m) plot: x = -22.5 to +21.5, z = -15.0 to +30.0
-  addBox(courtyardGroup, 44.2, 0.4, 45.2, -0.5, -0.4, 7.5, new THREE.MeshStandardMaterial({ color: 0x99835f, roughness: 0.95 }), false, true);
-  const earth = new THREE.Mesh(new THREE.PlaneGeometry(44.0, 45.0), new THREE.MeshStandardMaterial({ map: texDirt, roughness: 0.95 }));
-  earth.rotation.x = -Math.PI / 2; earth.position.set(-0.5, 0.005, 7.5); earth.receiveShadow = true;
+  // 0.75 Bigha (~44m x 48m) plot with generous open courtyard in front of platform
+  addBox(courtyardGroup, 44.2, 0.4, 48.2, -0.5, -0.4, 9.0, new THREE.MeshStandardMaterial({ color: 0x99835f, roughness: 0.95 }), false, true);
+  const earth = new THREE.Mesh(new THREE.PlaneGeometry(44.0, 48.0), new THREE.MeshStandardMaterial({ map: texDirt, roughness: 0.95 }));
+  earth.rotation.x = -Math.PI / 2; earth.position.set(-0.5, 0.005, 9.0); earth.receiveShadow = true;
   courtyardGroup.add(earth);
 
-  // Large paved courtyard in front of Baramda platform & rooms (x = -14 to +13, z = -5.0 to +6.5)
+  // Large paved courtyard in front of platform (z = -5.1 to +12.0 -> 17.1m open space)
   matCourtyard = new THREE.MeshStandardMaterial({ map: texPavers, roughness: 0.85 });
-  const paved = new THREE.Mesh(new THREE.PlaneGeometry(27.0, 12.0), matCourtyard);
-  paved.rotation.x = -Math.PI / 2; paved.position.set(-0.5, 0.015, 1.0); paved.receiveShadow = true;
+  const paved = new THREE.Mesh(new THREE.PlaneGeometry(28.5, 17.2), matCourtyard);
+  paved.rotation.x = -Math.PI / 2; paved.position.set(0.2, 0.015, 3.5); paved.receiveShadow = true;
   courtyardGroup.add(paved);
 
   // Diagonal 'Way to well' path across the large open front ground to Well at bottom-left
   const pathMat = new THREE.MeshStandardMaterial({ color: 0xc2aa84, roughness: 0.95 });
   const way = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 26.0), pathMat);
   way.rotation.x = -Math.PI / 2;
-  way.rotation.z = -0.62;
-  way.position.set(-10.5, 0.012, 16.5);
+  way.rotation.z = -0.58;
+  way.position.set(-10.5, 0.012, 20.0);
   way.receiveShadow = true;
   courtyardGroup.add(way);
 
-  // Well in walled bottom-left corner (x = -22.0 to -16.5, z = +24.5 to +29.8)
-  addBox(courtyardGroup, 5.5, 1.15, 0.24, -19.25, 0, 24.5, matBoundary);
-  addBox(courtyardGroup, 0.24, 1.15, 5.4, -16.5, 0, 27.2, matBoundary);
-  addCyl(courtyardGroup, 1.35, 1.4, 0.9, -19.2, 0, 27.2, new THREE.MeshStandardMaterial({ color: 0xb0a99d, roughness: 0.85 }), 16);
-  addCyl(courtyardGroup, 1.05, 1.05, 0.92, -19.2, 0, 27.2, new THREE.MeshStandardMaterial({ color: 0x20353a, roughness: 0.2 }), 16);
+  // Well in walled bottom-left corner (x = -22.0 to -16.5, z = +27.5 to +32.8)
+  addBox(courtyardGroup, 5.5, 1.15, 0.24, -19.25, 0, 27.5, matBoundary);
+  addBox(courtyardGroup, 0.24, 1.15, 5.4, -16.5, 0, 30.2, matBoundary);
+  addCyl(courtyardGroup, 1.35, 1.4, 0.9, -19.2, 0, 30.2, new THREE.MeshStandardMaterial({ color: 0xb0a99d, roughness: 0.85 }), 16);
+  addCyl(courtyardGroup, 1.05, 1.05, 0.92, -19.2, 0, 30.2, new THREE.MeshStandardMaterial({ color: 0x20353a, roughness: 0.2 }), 16);
 
   // Monsoon flood water plane (Jul 2020)
   floodMesh = new THREE.Mesh(
     new THREE.PlaneGeometry(130, 130),
     new THREE.MeshStandardMaterial({ color: 0x8f7454, roughness: 0.15, metalness: 0.15, transparent: true, opacity: 0.82 })
   );
-  floodMesh.rotation.x = -Math.PI / 2; floodMesh.position.set(0, 0.07, 8); floodMesh.visible = false;
+  floodMesh.rotation.x = -Math.PI / 2; floodMesh.position.set(0, 0.07, 10); floodMesh.visible = false;
   courtyardGroup.add(floodMesh);
 
   // Boundary Walls for 0.75 Bigha plot
-  // Left (Farm) boundary wall (x = -22.5, z = -15 to +30)
-  addBox(wallsGroup, 0.26, 1.35, 45.2, -22.5, 0, 7.5, matBoundary);
-  // Bottom boundary wall (z = +30, x = -22.5 to +4.0)
-  addBox(wallsGroup, 26.5, 1.35, 0.26, -9.25, 0, 30.0, matBoundary);
-  // Right boundary wall above Main Gate (x = +15.0, z = -15.0 to -3.3)
-  addBox(wallsGroup, 0.26, 1.35, 11.7, 15.0, 0, -9.15, matBoundary);
+  addBox(wallsGroup, 0.26, 1.35, 48.2, -22.5, 0, 9.0, matBoundary);
+  addBox(wallsGroup, 26.5, 1.35, 0.26, -9.25, 0, 33.0, matBoundary);
+  // Right boundary wall above Main Gate (x = +15.0, z = -15.0 to +5.0)
+  addBox(wallsGroup, 0.26, 1.35, 20.0, 15.0, 0, -5.0, matBoundary);
 
-  // MAIN GATE at x = +15.0, z = -3.3 to +0.3 (PERPENDICULAR to East-West entry Road)
-  for (const gz of [-3.3, 0.3]) {
+  // MAIN GATE at x = +15.0, z = +5.0 to +8.4 (PERPENDICULAR to East-West entry Road)
+  for (const gz of [5.0, 8.4]) {
     addBox(wallsGroup, 0.55, 2.05, 0.55, 15.0, 0, gz, matMainPaint);
     addBox(wallsGroup, 0.68, 0.14, 0.68, 15.0, 2.05, gz, matTrim);
   }
   for (let i = 0; i < 14; i++) {
-    addBox(wallsGroup, 0.05, 1.75, 0.05, 15.0, 0.12, -3.05 + i * 0.24, matDarkMetal);
+    addBox(wallsGroup, 0.05, 1.75, 0.05, 15.0, 0.12, 5.25 + i * 0.23, matDarkMetal);
   }
-  addBox(wallsGroup, 0.08, 0.08, 3.4, 15.0, 1.65, -1.5, matDarkMetal);
-  addBox(wallsGroup, 0.08, 0.08, 3.4, 15.0, 0.22, -1.5, matDarkMetal);
-  addBox(wallsGroup, 0.09, 0.2, 3.4, 15.0, 1.15, -1.5, matTrim);
+  addBox(wallsGroup, 0.08, 0.08, 3.4, 15.0, 1.65, 6.7, matDarkMetal);
+  addBox(wallsGroup, 0.08, 0.08, 3.4, 15.0, 0.22, 6.7, matDarkMetal);
+  addBox(wallsGroup, 0.09, 0.2, 3.4, 15.0, 1.15, 6.7, matTrim);
 
-  // 1) "Building of Neighbour" (South-East corner, jutting next to Main Gate: x = +4.0 to +15.0, z = +1.2 to +30.0)
+  // SHIV MANDIR: 1m beside gate (z = +9.4 to +12.4), 75% INSIDE property (x=12.75..15.0) & 25% OUTSIDE (x=15.0..15.75)
+  const mandirMat = new THREE.MeshStandardMaterial({ color: 0xf4e3c8, roughness: 0.8 });
+  addBox(wallsGroup, 3.0, 0.38, 3.0, 14.25, 0, 10.9, matPlinth);
+  addBox(wallsGroup, 2.5, 2.3, 2.5, 14.25, 0.38, 10.9, mandirMat);
+  const dome = new THREE.Mesh(new THREE.ConeGeometry(1.5, 1.7, 8), new THREE.MeshStandardMaterial({ color: 0xd97336, roughness: 0.6 }));
+  dome.position.set(14.25, 3.5, 10.9); dome.castShadow = true;
+  wallsGroup.add(dome);
+  addCyl(wallsGroup, 0.025, 0.025, 1.0, 14.25, 4.3, 10.9, matSilver, 6);
+  addBox(wallsGroup, 0.5, 0.28, 0.02, 14.5, 4.95, 10.9, new THREE.MeshStandardMaterial({ color: 0xff6b1a }));
+
+  // 1) "Building of Neighbour" starts immediately after Shiv Mandir (z = +12.5 to +33.0, x = +4.0 to +15.0)
   const nMat = new THREE.MeshStandardMaterial({ color: 0xe8e6e0, roughness: 0.88 });
-  addBox(wallsGroup, 11.0, 0.45, 28.8, 9.5, 0, 15.6, new THREE.MeshStandardMaterial({ color: 0x9b968e, roughness: 0.9 }));
-  addBox(wallsGroup, 10.8, 5.6, 28.6, 9.5, 0.45, 15.6, nMat);
-  addBox(wallsGroup, 4.2, 1.6, 4.8, 11.8, 6.05, 5.5, nMat);
+  addBox(wallsGroup, 11.0, 0.45, 20.5, 9.5, 0, 22.75, new THREE.MeshStandardMaterial({ color: 0x9b968e, roughness: 0.9 }));
+  addBox(wallsGroup, 10.8, 5.6, 20.3, 9.5, 0.45, 22.75, nMat);
+  addBox(wallsGroup, 4.2, 1.6, 4.8, 11.8, 6.05, 15.5, nMat);
 
-  // 2) "Neighbour Building" (Top-Right across entry Road: x = +16.8 to +27.0, z = -14.5 to -4.2)
-  addBox(wallsGroup, 10.2, 0.4, 10.3, 21.9, 0, -9.35, new THREE.MeshStandardMaterial({ color: 0xa39e96 }));
-  addBox(wallsGroup, 10.0, 3.4, 10.1, 21.9, 0.4, -9.35, new THREE.MeshStandardMaterial({ color: 0xdad5ca, roughness: 0.85 }));
-  addBox(wallsGroup, 10.2, 0.45, 10.3, 21.9, 3.8, -9.35, new THREE.MeshStandardMaterial({ color: 0xc2bcb0 }));
+  // 2) "Neighbour Building" (Top-Right across entry Road: x = +16.8 to +27.0, z = -14.5 to +3.8)
+  addBox(wallsGroup, 10.2, 0.4, 18.3, 21.9, 0, -5.35, new THREE.MeshStandardMaterial({ color: 0xa39e96 }));
+  addBox(wallsGroup, 10.0, 3.4, 18.1, 21.9, 0.4, -5.35, new THREE.MeshStandardMaterial({ color: 0xdad5ca, roughness: 0.85 }));
+  addBox(wallsGroup, 10.2, 0.45, 18.3, 21.9, 3.8, -5.35, new THREE.MeshStandardMaterial({ color: 0xc2bcb0 }));
 
   // Tall Y-Arm Metal Electric Pole at courtyard/open ground edge
-  const poleX = -2.2, poleZ = 4.2;
+  const poleX = -2.2, poleZ = 6.2;
   addCyl(wallsGroup, 0.06, 0.09, 7.6, poleX, 0, poleZ, matWood, 8);
   addBox(wallsGroup, 0.06, 1.0, 0.06, poleX - 0.32, 7.1, poleZ, matDarkMetal).rotation.z = 0.6;
   addBox(wallsGroup, 0.06, 1.0, 0.06, poleX + 0.32, 7.1, poleZ, matDarkMetal).rotation.z = -0.6;
@@ -824,18 +832,8 @@ function buildSurroundings() {
     addBox(surroundingsGroup, 0.22, 0.09, 3.5, 32.0, -0.03, z, matTrim, false, false);
   }
 
-  // Entry Road turning off SH1 straight to Main Gate (x = +15.0 to +29.5, z = -1.5)
-  addBox(surroundingsGroup, 14.5, 0.06, 3.4, 22.25, -0.03, -1.5, laneMat, false, true);
-
-  // Shiv Mandir outside Main Gate on south side of Entry Road (x = +18.2, z = +2.2)
-  const mandirMat = new THREE.MeshStandardMaterial({ color: 0xf4e3c8, roughness: 0.8 });
-  addBox(surroundingsGroup, 3.0, 0.38, 3.0, 18.2, 0, 2.2, matPlinth);
-  addBox(surroundingsGroup, 2.4, 2.3, 2.4, 18.2, 0.38, 2.2, mandirMat);
-  const dome = new THREE.Mesh(new THREE.ConeGeometry(1.5, 1.7, 8), new THREE.MeshStandardMaterial({ color: 0xd97336, roughness: 0.6 }));
-  dome.position.set(18.2, 3.5, 2.2); dome.castShadow = true;
-  surroundingsGroup.add(dome);
-  addCyl(surroundingsGroup, 0.025, 0.025, 1.0, 18.2, 4.3, 2.2, matSilver, 6);
-  addBox(surroundingsGroup, 0.5, 0.28, 0.02, 18.45, 4.95, 2.2, new THREE.MeshStandardMaterial({ color: 0xff6b1a }));
+  // Entry Road turning off SH1 straight to Main Gate (x = +15.0 to +29.5, z = +6.7)
+  addBox(surroundingsGroup, 14.5, 0.06, 3.4, 22.25, -0.03, 6.7, laneMat, false, true);
 }
 
 // ---------------------------------------------------------------------------
@@ -1069,13 +1067,13 @@ const pinDefs = [
   ['K (Kitchen)', [-4.1, 4.2, -6.8]],
   ['R · R · R (Rooms)', [-9.5, 4.2, -12.0]],
   ['Aata Chakki Rooms', [11.5, 4.0, -8.5]],
-  ['Main Gate', [15.0, 2.6, -1.5]],
-  ['Building of Neighbour', [9.5, 6.8, 14.0]],
-  ['Neighbour Building', [21.9, 4.8, -9.3]],
-  ['Shiv Mandir', [18.2, 4.8, 2.2]],
-  ['SH1 Highway', [32.0, 1.2, -2.0]],
+  ['Main Gate', [15.0, 2.6, 6.7]],
+  ['Shiv Mandir (75% inside)', [14.25, 4.8, 10.9]],
+  ['Building of Neighbour', [9.5, 6.8, 22.5]],
+  ['Neighbour Building', [21.9, 4.8, -5.3]],
+  ['SH1 Highway', [32.0, 1.2, 6.7]],
   ['Back Road', [-2.0, 0.8, -17.5]],
-  ['Well & Way to well', [-18.5, 1.8, 26.5]],
+  ['Well & Way to well', [-18.5, 1.8, 29.5]],
   ['Lemon & Wheel Plants', [-20.5, 2.5, 8.0]]
 ];
 const pins = pinDefs.map(([label, pos]) => {

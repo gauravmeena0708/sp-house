@@ -125,13 +125,13 @@ def build():
     m_saffron = make_mat("Mandir_Dome", (0.851, 0.451, 0.212, 1.0), 0.60)
 
     # Note: In Blender Y = -Z_threejs (so Back Road is Y=+17.5, Front/Well is Y=-16)
-    # 1. Ground & Roads (0.75 Bigha = 44m x 45m = 1,980 sq m)
+    # 1. Ground & Roads (0.75 Bigha = 44m x 48m, large open space in front of platform)
     add_box(col_roads, "Farm_Fields", 160, 160, 0.2, 0, 0, -0.25, m_field)
-    add_box(col_roads, "Plot_Earth", 44.0, 45.0, 0.4, -0.5, -7.5, -0.4, m_dirt)
-    add_box(col_roads, "Courtyard_Pavers", 27.0, 12.0, 0.03, -0.5, -1.0, 0.0, m_paver)
+    add_box(col_roads, "Plot_Earth", 44.0, 48.0, 0.4, -0.5, -9.0, -0.4, m_dirt)
+    add_box(col_roads, "Courtyard_Pavers", 28.5, 17.2, 0.03, 0.2, -3.5, 0.0, m_paver)
     add_box(col_roads, "Back_Road", 62.0, 4.2, 0.06, 2.0, 17.5, -0.04, m_lane)
-    add_box(col_roads, "SH1_Highway", 6.0, 160.0, 0.08, 32.0, -5.0, -0.04, m_road)
-    add_box(col_roads, "Entry_Road", 14.5, 3.4, 0.06, 22.25, 1.5, -0.03, m_lane)
+    add_box(col_roads, "SH1_Highway", 6.0, 170.0, 0.08, 32.0, -5.0, -0.04, m_road)
+    add_box(col_roads, "Entry_Road", 14.5, 3.4, 0.06, 22.25, -6.7, -0.03, m_lane)
 
     # 2. Left R1 + Baramda, R2, R3
     add_box(col_house, "R1_Body", 4.2, 5.2, 3.33, -14.7, 12.2, 0.0, m_wing)
@@ -174,23 +174,23 @@ def build():
     for idx, sx in enumerate([tx - 0.95, tx + 0.95], start=1):
         add_box(col_roof_equip, f"Solar_Panel_{idx}", 1.75, 1.85, 0.06, sx, 8.3, 7.72, m_solar, rot_x=-0.25)
 
-    # 6. Walls, Perpendicular Main Gate, Neighbours & Shiv Mandir
-    add_box(col_walls, "Wall_Left_Farm", 0.26, 45.2, 1.35, -22.5, -7.5, 0.0, m_wall)
-    add_box(col_walls, "Wall_Bottom", 26.5, 0.26, 1.35, -9.25, -30.0, 0.0, m_wall)
-    add_box(col_walls, "Wall_Right_AboveGate", 0.26, 11.7, 1.35, 15.0, 9.15, 0.0, m_wall)
-    add_box(col_walls, "MainGate_Pillar_N", 0.55, 0.55, 2.05, 15.0, 3.3, 0.0, m_main)
-    add_box(col_walls, "MainGate_Pillar_S", 0.55, 0.55, 2.05, 15.0, -0.3, 0.0, m_main)
-    add_box(col_walls, "MainGate_Panel", 0.08, 3.4, 1.75, 15.0, 1.5, 0.12, m_dark)
+    # 6. Walls, Perpendicular Main Gate, Shiv Mandir (75% inside / 25% outside) & Neighbours
+    add_box(col_walls, "Wall_Left_Farm", 0.26, 48.2, 1.35, -22.5, -9.0, 0.0, m_wall)
+    add_box(col_walls, "Wall_Bottom", 26.5, 0.26, 1.35, -9.25, -33.0, 0.0, m_wall)
+    add_box(col_walls, "Wall_Right_AboveGate", 0.26, 20.0, 1.35, 15.0, 5.0, 0.0, m_wall)
+    add_box(col_walls, "MainGate_Pillar_N", 0.55, 0.55, 2.05, 15.0, -5.0, 0.0, m_main)
+    add_box(col_walls, "MainGate_Pillar_S", 0.55, 0.55, 2.05, 15.0, -8.4, 0.0, m_main)
+    add_box(col_walls, "MainGate_Panel", 0.08, 3.4, 1.75, 15.0, -6.7, 0.12, m_dark)
 
-    add_box(col_walls, "Building_of_Neighbour", 10.8, 28.6, 6.0, 9.5, -15.6, 0.0, m_nwall)
-    add_box(col_walls, "Neighbour_Building_NE", 10.0, 10.1, 3.8, 21.9, 9.35, 0.0, m_wall)
+    add_box(col_roads, "Shiv_Mandir_Base", 2.5, 2.5, 2.6, 14.25, -10.9, 0.0, m_mandir)
+    add_cone(col_roads, "Shiv_Mandir_Dome", 1.5, 1.7, 14.25, -10.9, 2.6, m_saffron, 8)
 
-    add_box(col_roads, "Shiv_Mandir_Base", 2.4, 2.4, 2.6, 18.2, -2.2, 0.0, m_mandir)
-    add_cone(col_roads, "Shiv_Mandir_Dome", 1.5, 1.7, 18.2, -2.2, 2.6, m_saffron, 8)
+    add_box(col_walls, "Building_of_Neighbour", 10.8, 20.3, 6.0, 9.5, -22.75, 0.0, m_nwall)
+    add_box(col_walls, "Neighbour_Building_NE", 10.0, 18.1, 3.8, 21.9, 5.35, 0.0, m_wall)
 
     # 7. Well & Way to Well
-    add_cyl(col_roads, "Well_Rim", 1.35, 0.9, -19.2, -27.2, 0.0, m_wall, 20)
-    add_box(col_roads, "Way_to_Well", 2.6, 26.0, 0.02, -10.5, -16.5, 0.01, m_lane, rot_z=0.62)
+    add_cyl(col_roads, "Well_Rim", 1.35, 0.9, -19.2, -30.2, 0.0, m_wall, 20)
+    add_box(col_roads, "Way_to_Well", 2.6, 26.0, 0.02, -10.5, -20.0, 0.01, m_lane, rot_z=0.58)
 
     # 8. Trees & Lemon Plants
     for i, (txp, typ, h, r) in enumerate([
