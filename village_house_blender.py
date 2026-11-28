@@ -141,7 +141,14 @@ def build():
     add_box(col_house, "R1_Baramda_Roof", 3.8, 2.1, 0.14, -14.5, 8.6, 3.25, m_trim)
     add_box(col_house, "R2_R3_Plinth", 7.0, 5.2, 0.38, -9.1, 12.2, 0.0, m_plinth)
     add_box(col_house, "R2_R3_Body", 7.0, 5.2, 3.05, -9.1, 12.2, 0.38, m_wing)
-    add_box(col_house, "R2_R3_Roof", 7.1, 5.35, 0.25, -9.1, 12.2, 3.43, m_roof)
+    # Traditional overlapping stone-slab roof plates (1.5m x 0.45m x 0.06m) over R2 & R3
+    m_stone = make_mat("Stone_Slab_Roof", (0.557, 0.514, 0.463, 1.0), 0.92)
+    idx_s = 0
+    for ry in [14.1, 12.78, 11.46, 10.14]:
+        for ix in range(14):
+            cx = -12.35 + ix * 0.47
+            add_box(col_house, f"StoneSlab_{idx_s}", 0.45, 1.52, 0.06, cx, ry, 3.50 + (idx_s % 2) * 0.025, m_stone, rot_x=-0.035)
+            idx_s += 1
 
     # 3. Connected Ground Floor (R4 + K + H + H + Right R)
     add_box(col_house, "Main_GF_Plinth", 14.8, 5.3, 0.38, 4.8, 12.15, 0.0, m_plinth)
