@@ -133,15 +133,15 @@ def build():
     add_box(col_roads, "SH1_Highway", 6.0, 170.0, 0.08, 32.0, -5.0, -0.04, m_road)
     add_box(col_roads, "Entry_Road", 14.5, 3.4, 0.06, 22.25, -6.7, -0.03, m_lane)
 
-    # 2. Left R1 + Baramda, R2, R3
+    # 2. Leftmost Corner Car Parking & Storage Tin Shed + R1 + Baramda, R2, R3
+    add_box(col_house, "CarParking_TinShed_Roof", 5.6, 5.5, 0.06, -19.6, 12.25, 3.08, m_silver, rot_x=-0.12)
+    add_box(col_house, "Storage_Crates", 2.8, 0.9, 0.85, -20.6, 14.3, 0.0, m_wood)
     add_box(col_house, "R1_Body", 4.2, 5.2, 3.33, -14.7, 12.2, 0.0, m_wing)
     add_box(col_house, "R1_Baramda", 3.8, 2.0, 0.42, -14.5, 8.6, 0.0, m_plinth)
     add_box(col_house, "R1_Baramda_Roof", 3.8, 2.1, 0.14, -14.5, 8.6, 3.25, m_trim)
     add_box(col_house, "R2_R3_Plinth", 7.0, 5.2, 0.38, -9.1, 12.2, 0.0, m_plinth)
     add_box(col_house, "R2_R3_Body", 7.0, 5.2, 3.05, -9.1, 12.2, 0.38, m_wing)
     add_box(col_house, "R2_R3_Roof", 7.1, 5.35, 0.25, -9.1, 12.2, 3.43, m_roof)
-    add_box(col_house, "CarParking_TinShed_Roof", 7.1, 5.0, 0.06, -9.1, 7.05, 3.08, m_silver, rot_x=-0.12)
-    add_box(col_house, "Storage_Crates", 2.6, 0.9, 0.85, -10.9, 8.9, 0.0, m_wood)
 
     # 3. Connected Ground Floor (R4 + K + H + H + Right R)
     add_box(col_house, "Main_GF_Plinth", 14.8, 5.3, 0.38, 4.8, 12.15, 0.0, m_plinth)
