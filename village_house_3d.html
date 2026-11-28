@@ -57,7 +57,7 @@
 
   .controls {
     right: 14px; top: 14px;
-    width: 214px; padding: 12px;
+    width: 216px; padding: 12px;
     max-height: calc(100dvh - 135px);
     overflow-y: auto;
   }
@@ -134,9 +134,9 @@
 <div id="canvas-wrap"></div>
 
 <header class="panel">
-  <div class="eyebrow">FAMILY HOME · SATELLITE LAYOUT + 3D TIME CAPSULE</div>
+  <div class="eyebrow">FAMILY HOME · LAYOUT.PDF + 3D TIME CAPSULE</div>
   <h1>Our Village Home (2020–2026)</h1>
-  <div class="sub">Satellite-traced footprint (5 blocks A–E, SH1, Shiv Mandir) · Drag to orbit, scroll to zoom.</div>
+  <div class="sub">Matched to your floor plan &amp; perpendicular gate entry · Drag to orbit, scroll to zoom.</div>
 </header>
 
 <button id="togglePanel" aria-label="Toggle controls">☰</button>
@@ -145,25 +145,23 @@
   <h2>Camera Views</h2>
   <div class="buttons">
     <button data-view="orbit" class="active">3D Aerial</button>
-    <button data-view="front">Courtyard</button>
+    <button data-view="front">Baramda</button>
     <button data-view="gate">Gate &amp; SH1</button>
     <button data-view="rooftop">Rooftop</button>
-    <button data-view="back">Road View</button>
+    <button data-view="well">Well &amp; Farm</button>
     <button data-view="top">Top Plan</button>
   </div>
   <div class="sep"></div>
   <h2>Layers</h2>
-  <label><input type="checkbox" id="trees" checked> Trees &amp; garden</label>
+  <label><input type="checkbox" id="trees" checked> Trees, lemon &amp; plants</label>
   <label><input type="checkbox" id="furniture" checked> Cars &amp; furniture</label>
-  <label><input type="checkbox" id="walls" checked> Boundary walls &amp; gate</label>
-  <label><input type="checkbox" id="surroundings" checked> SH1, Mandir &amp; fields</label>
+  <label><input type="checkbox" id="walls" checked> Walls, gate &amp; neighbours</label>
+  <label><input type="checkbox" id="surroundings" checked> Roads, Mandir &amp; farm</label>
   <label><input type="checkbox" id="labels" checked> Area labels</label>
   <div class="sep"></div>
-  <label><input type="checkbox" id="planColors"> Sketch block colours</label>
-  <div class="sep"></div>
   <h2>Paint Preview</h2>
-  <label><input type="color" id="paint" value="#3f5875"> Main house (A–B)</label>
-  <label><input type="color" id="wingPaint" value="#808b9d"> Side wings (C–E)</label>
+  <label><input type="color" id="paint" value="#3f5875"> Main house (H + R)</label>
+  <label><input type="color" id="wingPaint" value="#808b9d"> Side rooms (R + K)</label>
   <div class="buttons">
     <button id="resetPaint">Era Default</button>
     <button id="spin">Auto Rotate</button>
@@ -224,40 +222,13 @@ renderer.toneMappingExposure = 1.05;
 wrap.appendChild(renderer.domElement);
 
 const scene = new THREE.Scene();
-const camera = new THREE.PerspectiveCamera(44, window.innerWidth / window.innerHeight, 0.2, 300);
+const camera = new THREE.PerspectiveCamera(44, window.innerWidth / window.innerHeight, 0.2, 320);
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.enableDamping = true;
 controls.dampingFactor = 0.07;
 controls.maxPolarAngle = Math.PI / 2 - 0.025;
 controls.minDistance = 6;
-controls.maxDistance = 135;
-
-// ---------------------------------------------------------------------------
-// Satellite-Traced Coordinates from village_house_3d_v2.html (768x1024 map)
-// ---------------------------------------------------------------------------
-const P = (x, z, y = 0) => new THREE.Vector3((x - 380) * 0.058, y, (z - 515) * 0.058);
-
-const boundary = [
-  [255,374],[291,391],[354,482],[535,318],[555,329],[574,375],[584,414],[606,440],
-  [641,461],[674,495],[709,562],[682,600],[643,638],[605,671],[566,701],[533,731],
-  [480,787],[430,840],[384,900],[345,955],[312,941],[281,916],[260,883],[224,831],
-  [181,777],[148,731],[111,684],[75,636],[49,597],[52,569],[79,538],[122,495],
-  [178,445],[215,412]
-];
-
-const blocks = [
-  { id: 'A', name: 'A · Red · G',      sketchColor: '#ce292a', floor: 1, poly: [[57,579],[167,456],[201,491],[145,535],[196,586],[127,660]], front: [3,4], label: [123,570] },
-  { id: 'B', name: 'B · Yellow · G+1', sketchColor: '#f6dc55', floor: 2, poly: [[127,660],[196,586],[245,644],[175,718]], front: [1,2], label: [186,652] },
-  { id: 'C', name: 'C · Blue · G',     sketchColor: '#355be5', floor: 1, poly: [[177,727],[208,686],[280,774],[241,819]], front: [1,2], label: [228,752] },
-  { id: 'D', name: 'D · Green · G',    sketchColor: '#70c943', floor: 1, poly: [[241,819],[309,741],[350,811],[292,883]], front: [1,2], label: [297,812] },
-  { id: 'E', name: 'E · Brown · G',    sketchColor: '#b9873c', floor: 1, poly: [[292,883],[350,811],[405,870],[345,942]], front: [1,2], label: [348,876] }
-];
-
-const courtPoly = [[255,382],[292,424],[318,493],[296,572],[274,644],[302,704],[335,760],[366,817],[343,858],[299,807],[264,750],[230,695],[191,649],[164,596],[152,548],[178,507],[217,458]];
-const pavePoly  = [[160,548],[219,495],[252,515],[280,588],[260,665],[222,684],[180,625]];
-const openPoly  = [[377,548],[453,534],[499,559],[504,613],[454,646],[421,710],[367,661],[363,600]];
-const roadPoly  = [[0,73],[155,38],[325,22],[518,35],[650,13],[768,-30],[768,52],[659,94],[520,115],[322,105],[155,130],[0,164]];
-const approachPoly = [[133,132],[180,121],[281,360],[255,391],[230,355]];
+controls.maxDistance = 140;
 
 // ---------------------------------------------------------------------------
 // Historical Eras (2020–2026)
@@ -288,7 +259,7 @@ const ERAS = {
   '2022-10': {
     label: 'Oct 2022 · Diwali Night',
     badge: 'Diwali',
-    desc: 'Teal facade lit with colorful Diwali fairy lights & diyas along the verandah, green shade net & dark XUV300.',
+    desc: 'Teal facade lit with colorful Diwali fairy lights & diyas along the Baramda, green shade net & dark XUV300.',
     mainPaint: '#236e87', wingPaint: '#4c8ca3', plinthPaint: '#8c5355', boundaryColor: '#9e9b93',
     paved: true, solar: false, shadeNet: true, garlands: false, diwali: true,
     shoeRack: true, slide: true, ladder: 'none', treeScale: 0.88,
@@ -310,7 +281,7 @@ const ERAS = {
   '2025-12': {
     label: 'Dec 2025 · Rooftop Solar & Maturing Garden',
     badge: '2025',
-    desc: 'Two tilted solar panel arrays installed on Block B (2F) roof, tall guava & papaya trees, Alto + XUV300.',
+    desc: 'Two tilted solar panel arrays installed on the 2nd-floor roof, tall guava & papaya trees, Alto + XUV300.',
     mainPaint: '#2c93ad', wingPaint: '#57b5cb', plinthPaint: '#9c5c5c', boundaryColor: '#c0bcb0',
     paved: true, solar: true, shadeNet: true, garlands: false, diwali: false,
     shoeRack: true, slide: true, ladder: 'none', treeScale: 1.0,
@@ -366,7 +337,7 @@ const texPavers = makeCanvasTex(256, 256, (g, w, h) => {
     g.fillRect(x + 2, y + 2, cw - 4, rh - 4);
     g.fillRect(x + w + 2, y + 2, cw - 4, rh - 4);
   }
-}, 0.28, 0.28);
+}, 9, 5);
 
 const texDirt = makeCanvasTex(256, 256, (g, w, h) => {
   g.fillStyle = '#bfa27d'; g.fillRect(0, 0, w, h);
@@ -374,7 +345,7 @@ const texDirt = makeCanvasTex(256, 256, (g, w, h) => {
     g.fillStyle = i % 7 === 0 ? 'rgba(105,135,72,0.38)' : (i % 2 === 0 ? 'rgba(165,135,98,0.45)' : 'rgba(212,186,148,0.4)');
     g.fillRect((i * 73) % w, (i * 137) % h, 3 + (i % 6), 2 + (i % 5));
   }
-}, 0.2, 0.2);
+}, 8, 8);
 
 const texTerrazzo = makeCanvasTex(128, 128, (g, w, h) => {
   g.fillStyle = '#cfc8ba'; g.fillRect(0, 0, w, h);
@@ -382,7 +353,7 @@ const texTerrazzo = makeCanvasTex(128, 128, (g, w, h) => {
     g.fillStyle = i % 3 === 0 ? '#f0ede6' : (i % 3 === 1 ? '#8c8881' : '#b2aba0');
     g.fillRect((i * 41) % w, (i * 89) % h, 4 + (i % 5), 3 + (i % 4));
   }
-}, 4, 2);
+}, 6, 2);
 
 const texSkirting = makeCanvasTex(128, 64, (g, w, h) => {
   g.fillStyle = '#8b857e'; g.fillRect(0, 0, w, h);
@@ -390,7 +361,7 @@ const texSkirting = makeCanvasTex(128, 64, (g, w, h) => {
     g.fillStyle = '#dcd4c8'; g.fillRect(x + 2, 4, 28, h - 8);
     g.fillStyle = '#4e5b66'; g.beginPath(); g.arc(x + 16, h / 2, 9, 0, Math.PI * 2); g.fill();
   }
-}, 8, 1);
+}, 10, 1);
 
 const texParapetTiles = makeCanvasTex(128, 64, (g, w, h) => {
   g.fillStyle = '#e8e4da'; g.fillRect(0, 0, w, h);
@@ -402,7 +373,7 @@ const texParapetTiles = makeCanvasTex(128, 64, (g, w, h) => {
     g.fillStyle = i === 0 ? '#3a6bb5' : '#e6e4dc';
     g.beginPath(); g.arc(x + 32, h / 2, 18, 0, Math.PI * 2); g.fill();
   }
-}, 6, 1);
+}, 8, 1);
 
 const texSolar = makeCanvasTex(128, 128, (g, w, h) => {
   g.fillStyle = '#182b4d'; g.fillRect(0, 0, w, h);
@@ -416,7 +387,7 @@ const texJali = makeCanvasTex(64, 64, (g, w, h) => {
   g.strokeStyle = '#ece9df'; g.lineWidth = 4;
   g.beginPath(); g.moveTo(0, 0); g.lineTo(w, h); g.moveTo(w, 0); g.lineTo(0, h); g.stroke();
   g.strokeRect(1, 1, w - 2, h - 2);
-}, 8, 3);
+}, 10, 4);
 
 const texFields = makeCanvasTex(256, 256, (g, w, h) => {
   g.fillStyle = '#75914b'; g.fillRect(0, 0, w, h);
@@ -434,7 +405,7 @@ const hemiLight = new THREE.HemisphereLight(0xf4ded4, 0x877664, 0.88);
 scene.add(hemiLight);
 
 const sunLight = new THREE.DirectionalLight(0xffd7b5, 1.8);
-sunLight.position.set(25, 40, 22);
+sunLight.position.set(24, 38, 22);
 sunLight.castShadow = true;
 sunLight.shadow.mapSize.set(2048, 2048);
 sunLight.shadow.camera.near = 5;
@@ -467,25 +438,8 @@ const matJali = new THREE.MeshStandardMaterial({ map: texJali, transparent: true
 const matShadeNet = new THREE.MeshStandardMaterial({ color: 0x165e33, transparent: true, opacity: 0.88, side: THREE.DoubleSide, roughness: 0.85 });
 
 // ---------------------------------------------------------------------------
-// Geometry Helpers (Polygon Extrusion + Edge-Aligned Facade Builders)
+// Primitive Builders
 // ---------------------------------------------------------------------------
-function extrudePoly(poly, yBase, height, mat, cast = true, receive = true) {
-  const shape = new THREE.Shape();
-  poly.forEach(([x, z], i) => {
-    const pt = P(x, z);
-    if (i === 0) shape.moveTo(pt.x, -pt.z);
-    else shape.lineTo(pt.x, -pt.z);
-  });
-  shape.closePath();
-  const geo = new THREE.ExtrudeGeometry(shape, { depth: height, bevelEnabled: false });
-  geo.rotateX(-Math.PI / 2);
-  const mesh = new THREE.Mesh(geo, mat);
-  mesh.position.y = yBase;
-  mesh.castShadow = cast;
-  mesh.receiveShadow = receive;
-  return mesh;
-}
-
 function addBox(parent, w, h, d, x, y, z, mat, cast = true, receive = true) {
   const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
   m.position.set(x, y + h / 2, z);
@@ -497,18 +451,6 @@ function addBox(parent, w, h, d, x, y, z, mat, cast = true, receive = true) {
 function addCyl(parent, rTop, rBot, h, x, y, z, mat, seg = 10) {
   const m = new THREE.Mesh(new THREE.CylinderGeometry(rTop, rBot, h, seg), mat);
   m.position.set(x, y + h / 2, z);
-  m.castShadow = true;
-  m.receiveShadow = true;
-  parent.add(m);
-  return m;
-}
-function addEdgeWall(parent, ptA, ptB, y, h, thick, mat) {
-  const A = P(...ptA), B = P(...ptB);
-  const dx = B.x - A.x, dz = B.z - A.z;
-  const len = Math.hypot(dx, dz);
-  const m = new THREE.Mesh(new THREE.BoxGeometry(len, h, thick), mat);
-  m.position.set((A.x + B.x) / 2, y + h / 2, (A.z + B.z) / 2);
-  m.rotation.y = -Math.atan2(dz, dx);
   m.castShadow = true;
   m.receiveShadow = true;
   parent.add(m);
@@ -538,9 +480,10 @@ function addDoor(parent, w, h, x, y, z, matPanel = matWood, striped = false) {
   parent.add(g);
   return g;
 }
-function addIronRailing(parent, len, x, y, z, xPattern = false) {
+function addIronRailing(parent, len, x, y, z, axis = 'x', xPattern = false) {
   const g = new THREE.Group();
   g.position.set(x, y, z);
+  if (axis === 'z') g.rotation.y = Math.PI / 2;
   const count = Math.max(3, Math.round(len / 0.45));
   addBox(g, len, 0.05, 0.05, 0, 0.5, 0, matDarkMetal);
   addBox(g, len, 0.04, 0.04, 0, 0.05, 0, matDarkMetal);
@@ -575,245 +518,307 @@ const furnitureGroup = new THREE.Group();
 
 scene.add(baseGroup, courtyardGroup, wallsGroup, surroundingsGroup, treesGroup, furnitureGroup);
 
-const blockMaterials = [];
 let solarGroup, shadeNetGroup, garlandsGroup, diwaliGroup;
 let matCourtyard, floodMesh;
 
 // ---------------------------------------------------------------------------
-// 1. Build 5 Satellite-Traced Blocks (A-E) with Detailed Facades
+// 1. House Architecture Matching layout.pdf
+//    Back Road = Top (-Z), SH1 = Right (+X), Farm = Left (-X)
+//    Building row along z = -14.8 .. -9.5, facing +Z into courtyard
 // ---------------------------------------------------------------------------
-function buildBlocks() {
+function buildHouseFromLayout() {
+  // --- Far Left Utility Strip + Room R1 + Front Baramda (x = -16.8 to -12.6) ---
+  addBox(baseGroup, 4.2, 0.38, 5.2, -14.7, 0, -12.2, matPlinth);
+  addBox(baseGroup, 4.2, 2.95, 5.2, -14.7, 0.38, -12.2, matWingPaint);
+  addBox(baseGroup, 4.35, 0.14, 5.35, -14.7, 3.33, -12.2, matRoof);
+  // Left Baramda in front of R1
+  addBox(baseGroup, 3.8, 0.38, 2.0, -14.5, 0, -8.6, matPlinth);
+  addBox(baseGroup, 3.8, 0.04, 2.0, -14.5, 0.38, -8.6, matTerrazzo);
+  addBox(baseGroup, 3.8, 0.14, 2.1, -14.5, 3.25, -8.6, matTrim);
+  addBox(baseGroup, 0.18, 2.85, 0.18, -16.2, 0.4, -7.7, matTrim);
+  addBox(baseGroup, 0.18, 2.85, 0.18, -12.8, 0.4, -7.7, matTrim);
+  addDoor(baseGroup, 0.95, 2.1, -14.5, 0.42, -9.6, matWood);
+
+  // --- Rooms R2, R3, R4 (x = -12.6 to -2.4, z = -14.8 to -9.6) ---
+  addBox(baseGroup, 10.2, 0.38, 5.2, -7.5, 0, -12.2, matPlinth);
+  addBox(baseGroup, 10.2, 3.05, 5.2, -7.5, 0.38, -12.2, matWingPaint);
+  addBox(baseGroup, 10.35, 0.15, 5.35, -7.5, 3.43, -12.2, matTrim);
+  addBox(baseGroup, 10.3, 0.1, 5.3, -7.5, 3.58, -12.2, matRoof);
+  addBox(baseGroup, 10.2, 0.5, 0.16, -7.5, 3.68, -14.7, matWingPaint);
+  addIronRailing(baseGroup, 10.0, -7.5, 3.68, -9.6, 'x', true);
+  // Skirting, doors & windows on R2, R3
+  addBox(baseGroup, 6.6, 0.65, 0.05, -9.3, 0.38, -9.58, matSkirting);
+  addDoor(baseGroup, 0.95, 2.1, -10.8, 0.4, -9.58, matWood);
+  addWindow(baseGroup, 1.25, 1.15, -8.8, 1.2, -9.58, true);
+  addDoor(baseGroup, 0.95, 2.1, -7.0, 0.4, -9.58, matDarkMetal, true);
+
+  // --- Projecting Kitchen (K) in front of R4 (x = -5.6 to -2.6, z = -9.6 to -6.2) ---
+  addBox(baseGroup, 3.0, 0.38, 3.4, -4.1, 0, -7.9, matPlinth);
+  addBox(baseGroup, 3.0, 3.05, 3.4, -4.1, 0.38, -7.9, matWingPaint);
+  addBox(baseGroup, 3.15, 0.15, 3.55, -4.1, 3.43, -7.9, matTrim);
+  addBox(baseGroup, 3.0, 0.6, 0.05, -4.1, 0.38, -6.18, matSkirting);
+  addWindow(baseGroup, 1.15, 1.1, -4.1, 1.25, -6.18, true);
+  addIronRailing(baseGroup, 3.0, -4.1, 3.58, -6.2, 'x', true);
+
+  // --- Exterior / Interior Stairs between K/R4 and H (x = -2.6 to -1.1) ---
+  for (let s = 0; s < 10; s++) {
+    addBox(baseGroup, 1.45, 0.32, 0.38, -1.85, s * 0.32, -9.6 - s * 0.36, matRoof);
+  }
+
+  // --- H + H Main House Block (x = -1.1 to +8.8, z = -14.8 to -9.5) ---
+  // Left half (x = -1.1 to +3.6): 2-STORY TOWER (G+1)
+  const tx = 1.25, tw = 4.7, tz = -12.15, td = 5.3;
+  addBox(baseGroup, tw, 0.4, td, tx, 0, tz, matPlinth);
+  addBox(baseGroup, tw, 3.15, td, tx, 0.4, tz, matMainPaint);
+  // White vertical architectural bands framing the 2-story bay
+  addBox(baseGroup, 0.28, 6.45, 0.08, tx - tw / 2 + 0.16, 0.4, tz + td / 2 + 0.02, matTrim);
+  addBox(baseGroup, 0.28, 6.45, 0.08, tx + 0.55, 0.4, tz + td / 2 + 0.02, matTrim);
+  addBox(baseGroup, tw + 0.2, 0.14, td + 0.2, tx, 3.55, tz, matTrim);
+  // 2nd Floor + recessed right balcony
+  addBox(baseGroup, 2.9, 3.1, td, tx - 0.9, 3.69, tz, matMainPaint);
+  addBox(baseGroup, 1.8, 3.1, td - 1.8, tx + 1.45, 3.69, tz - 0.9, matMainPaint);
+  addWindow(baseGroup, 1.35, 1.3, tx - 0.85, 4.65, tz + td / 2, true);
+  addDoor(baseGroup, 1.15, 2.15, tx + 1.45, 3.72, tz + td / 2 - 1.8, matWood);
+  addIronRailing(baseGroup, 1.8, tx + 1.45, 3.72, tz + td / 2 - 0.08, 'x', false);
+  // 2nd-floor roof & 3rd-level parapet
+  addBox(baseGroup, tw + 0.25, 0.18, td + 0.25, tx, 6.79, tz, matTrim);
+  addBox(baseGroup, tw + 0.2, 0.1, td + 0.2, tx, 6.97, tz, matRoof);
+  addBox(baseGroup, tw + 0.16, 0.62, 0.18, tx, 7.07, tz - td / 2, matMainPaint);
+  addBox(baseGroup, 0.18, 0.62, td, tx - tw / 2, 7.07, tz, matMainPaint);
+  addIronRailing(baseGroup, tw, tx, 7.07, tz + td / 2, 'x', true);
+
+  // 2 Tilted Solar Panel Arrays on 2F Roof (2025–2026)
   solarGroup = new THREE.Group();
+  for (const sx of [tx - 1.05, tx + 1.05]) {
+    const panel = new THREE.Group();
+    panel.position.set(sx, 7.72, tz - 0.4);
+    addBox(panel, 0.08, 0.65, 0.08, -0.65, -0.65, -0.65, matSilver);
+    addBox(panel, 0.08, 0.65, 0.08, 0.65, -0.65, -0.65, matSilver);
+    addBox(panel, 0.08, 0.35, 0.08, -0.65, -0.65, 0.65, matSilver);
+    addBox(panel, 0.08, 0.35, 0.08, 0.65, -0.65, 0.65, matSilver);
+    const pv = new THREE.Mesh(new THREE.BoxGeometry(1.85, 0.06, 1.95), matSolar);
+    pv.rotation.x = 0.25; pv.castShadow = true;
+    panel.add(pv);
+    solarGroup.add(panel);
+  }
+  baseGroup.add(solarGroup);
+
+  // Right half of H + H (x = +3.6 to +8.8): 1-Story Hall
+  addBox(baseGroup, 5.2, 0.4, td, 6.2, 0, tz, matPlinth);
+  addBox(baseGroup, 5.2, 3.15, td, 6.2, 0.4, tz, matMainPaint);
+  addBox(baseGroup, 5.2, 0.14, td + 0.2, 6.2, 3.55, tz, matTrim);
+  addBox(baseGroup, 5.2, 0.6, 0.18, 6.2, 3.69, tz - td / 2, matMainPaint);
+
+  // --- Continuous Baramda + Platform in front of H + H (x = -1.1 to +8.8, z = -9.5 to -6.3) ---
+  const bx = 3.85, bw = 9.9, bz = -7.9, bd = 3.2;
+  addBox(baseGroup, bw, 0.4, bd, bx, 0, bz, matPlinth);
+  addBox(baseGroup, bw, 0.04, bd, bx, 0.4, bz, matTerrazzo);
+  // Front stairs from Baramda platform down to courtyard
+  for (let s = 0; s < 2; s++) {
+    addBox(baseGroup, 3.6, 0.18 * (2 - s), 0.36, 4.0, 0, -6.12 + s * 0.34, matMainPaint);
+  }
+  // Baramda pillars, jali lattice & mesh door
+  for (const px of [-0.95, 2.2, 5.4, 8.65]) {
+    addBox(baseGroup, 0.22, 2.88, 0.22, px, 0.44, -6.42, matTrim);
+  }
+  addBox(baseGroup, 6.1, 2.35, 0.04, 2.2, 0.45, -6.42, matJali, false, false);
+  addDoor(baseGroup, 1.05, 2.2, 7.0, 0.44, -6.42, matSilver);
+
+  // Baramda roof, decorative blue/white tile fascia, AC unit & ornate iron railing
+  addBox(baseGroup, bw + 0.2, 0.16, bd + 0.25, bx, 3.32, bz, matTrim);
+  addBox(baseGroup, bw + 0.15, 0.36, 0.18, bx, 3.48, -6.28, matParapetTile);
+  addIronRailing(baseGroup, bw, bx, 3.84, -6.28, 'x', false);
+  // AC unit on wall above Baramda
+  addBox(baseGroup, 0.85, 0.56, 0.32, 5.2, 3.84, -9.3, matTrim);
+  addCyl(baseGroup, 0.2, 0.2, 0.06, 5.08, 4.12, -9.13, matDarkMetal, 12).rotation.x = Math.PI / 2;
+
+  // Green shade net (2022–2026)
   shadeNetGroup = new THREE.Group();
+  addBox(shadeNetGroup, 6.0, 1.35, 0.02, 2.2, 1.45, -6.48, matShadeNet, false, false);
+  baseGroup.add(shadeNetGroup);
+
+  // Marigold garlands (2026)
   garlandsGroup = new THREE.Group();
+  const marigoldMat = new THREE.MeshStandardMaterial({ color: 0xe6841c, roughness: 0.7 });
+  for (let g = 0; g < 3; g++) {
+    for (let k = 0; k <= 7; k++) {
+      const t = k / 7;
+      const gx = -0.5 + g * 2.0 + t * 1.7;
+      const gy = 2.8 - Math.sin(t * Math.PI) * 0.42;
+      const bead = new THREE.Mesh(new THREE.SphereGeometry(0.06, 6, 6), marigoldMat);
+      bead.position.set(gx, gy, -6.36);
+      garlandsGroup.add(bead);
+    }
+  }
+  baseGroup.add(garlandsGroup);
+
+  // --- Right-End Projecting Room (R) + Side Stairs + Plants Bed (x = +8.8 to +12.2) ---
+  addBox(baseGroup, 3.4, 0.4, 8.6, 10.5, 0, -10.5, matPlinth);
+  addBox(baseGroup, 3.4, 2.9, 8.6, 10.5, 0.4, -10.5, matMainPaint);
+  addDoor(baseGroup, 1.0, 2.15, 10.5, 0.4, -6.18, matWood);
+  // Corrugated tin lean-to shed on right utility corner
+  const tinMat = new THREE.MeshStandardMaterial({ color: 0x627378, roughness: 0.65, metalness: 0.3, side: THREE.DoubleSide });
+  const tin = new THREE.Mesh(new THREE.BoxGeometry(3.6, 0.06, 3.2), tinMat);
+  tin.position.set(10.5, 3.45, -7.6); tin.rotation.x = 0.14; tin.castShadow = true;
+  baseGroup.add(tin);
+  // Side stairs going down beside right R
+  for (let s = 0; s < 3; s++) {
+    addBox(baseGroup, 2.2, 0.14 * (3 - s), 0.34, 9.8, 0, -6.0 + s * 0.34, matMainPaint);
+  }
+  // Raised 'plants' bed right next to the Main Gate (x = +8.8 to +12.0, z = -4.5 to -2.8)
+  addBox(baseGroup, 3.2, 0.35, 1.7, 10.4, 0, -3.65, matPlinth);
+  addBox(baseGroup, 3.0, 0.06, 1.5, 10.4, 0.35, -3.65, new THREE.MeshStandardMaterial({ color: 0x5d4834 }));
+
+  // --- Diwali 2022 Fairy Lights on 2F Tower & Baramda ---
   diwaliGroup = new THREE.Group();
-
-  blocks.forEach((b, idx) => {
-    const matBody = (idx <= 1 ? matMainPaint : matWingPaint).clone();
-    const matRoofCol = matRoof.clone();
-    blockMaterials.push({ b, matBody, matRoofCol });
-
-    const wallH = b.floor * 3.1;
-    // Plinth, main extruded mass, cornice, roof slab
-    baseGroup.add(extrudePoly(b.poly, 0, 0.38, matPlinth));
-    baseGroup.add(extrudePoly(b.poly, 0.38, wallH, matBody));
-    baseGroup.add(extrudePoly(b.poly, 0.38 + wallH, 0.16, matTrim));
-    baseGroup.add(extrudePoly(b.poly, 0.54 + wallH, 0.08, matRoofCol));
-
-    // Parapet walls around all edges except front (which gets railing)
-    const roofY = 0.62 + wallH;
-    for (let k = 0; k < b.poly.length; k++) {
-      if (k === b.front[0]) continue;
-      addEdgeWall(baseGroup, b.poly[k], b.poly[(k + 1) % b.poly.length], roofY, 0.45, 0.14, matBody);
+  const cols = [0xff4d4d, 0xffd23f, 0x4dff88, 0x4db8ff, 0xff66cc];
+  for (let i = 0; i < 6; i++) {
+    const lx = tx - 2.0 + i * 0.78;
+    for (let j = 0; j < 10; j++) {
+      const bulb = new THREE.Mesh(
+        new THREE.SphereGeometry(0.055, 6, 6),
+        new THREE.MeshBasicMaterial({ color: cols[(i + j) % cols.length] })
+      );
+      bulb.position.set(lx, 6.6 - j * 0.42, tz + td / 2 + 0.14);
+      diwaliGroup.add(bulb);
     }
-
-    // Build edge-aligned facade facing into the courtyard (+local Z)
-    const A = P(...b.poly[b.front[0]]), B = P(...b.poly[b.front[1]]);
-    const dx = B.x - A.x, dz = B.z - A.z;
-    const len = Math.hypot(dx, dz);
-    // Compute outward normal toward courtyard (+local Z)
-    const facade = new THREE.Group();
-    facade.position.set((A.x + B.x) / 2, 0, (A.z + B.z) / 2);
-    facade.rotation.y = Math.atan2(-dz, dx) + Math.PI;
-    baseGroup.add(facade);
-
-    // Raised verandah/apron & steps in front of each block
-    addBox(facade, len, 0.36, 1.35, 0, 0, 0.68, matPlinth);
-    addBox(facade, len, 0.04, 1.35, 0, 0.36, 0.68, matTerrazzo);
-    for (let s = 0; s < 2; s++) {
-      addBox(facade, Math.min(2.6, len * 0.45), 0.18 * (2 - s), 0.32, -len * 0.18, 0, 1.5 + s * 0.3, matBody);
-    }
-
-    if (b.id === 'A') {
-      // RED (G): Main Verandah with pillars, jali, shade net, marigold garlands, AC & ornate railing
-      addBox(facade, len, 0.6, 0.06, 0, 0.4, 0.03, matSkirting);
-      for (const px of [-len * 0.45, -len * 0.15, len * 0.15, len * 0.45]) {
-        addBox(facade, 0.2, 2.9, 0.2, px, 0.4, 1.2, matTrim);
-      }
-      addBox(facade, len * 0.56, 2.3, 0.04, -len * 0.15, 0.42, 1.2, matJali, false, false);
-      addDoor(facade, 1.0, 2.15, len * 0.3, 0.42, 1.18, matSilver);
-
-      // Verandah canopy + decorative blue/white circle parapet fascia + arched railing
-      addBox(facade, len + 0.15, 0.14, 1.45, 0, 3.3, 0.72, matTrim);
-      addBox(facade, len + 0.1, 0.34, 0.16, 0, 3.44, 1.38, matParapetTile);
-      addIronRailing(facade, len, 0, 3.78, 1.38, false);
-
-      // AC outdoor unit above verandah
-      addBox(facade, 0.85, 0.55, 0.32, -len * 0.1, 3.78, 0.2, matTrim);
-      addCyl(facade, 0.19, 0.19, 0.06, -len * 0.1 - 0.12, 4.05, 0.37, matDarkMetal, 12).rotation.x = Math.PI / 2;
-
-      // Green shade net (2022–2026)
-      addBox(shadeNetGroup, len * 0.55, 1.3, 0.02, -len * 0.15, 1.4, 1.14, matShadeNet, false, false);
-      facade.add(shadeNetGroup);
-
-      // Marigold garlands (2026)
-      const marigoldMat = new THREE.MeshStandardMaterial({ color: 0xe6841c, roughness: 0.7 });
-      for (let g = 0; g < 3; g++) {
-        for (let k = 0; k <= 6; k++) {
-          const t = k / 6;
-          const gx = -len * 0.42 + g * (len * 0.24) + t * (len * 0.2);
-          const gy = 2.8 - Math.sin(t * Math.PI) * 0.4;
-          const bead = new THREE.Mesh(new THREE.SphereGeometry(0.06, 6, 6), marigoldMat);
-          bead.position.set(gx, gy, 1.26);
-          garlandsGroup.add(bead);
-        }
-      }
-      facade.add(garlandsGroup);
-
-      // Utility / tin-shed extension on the gate-side wing of Block A
-      const gatePt = P(...b.poly[2]);
-      const tinMat = new THREE.MeshStandardMaterial({ color: 0x627378, roughness: 0.65, metalness: 0.3, side: THREE.DoubleSide });
-      const shed = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.06, 2.4), tinMat);
-      shed.position.set(gatePt.x + 0.5, 2.85, gatePt.z + 0.5);
-      shed.rotation.set(0.15, -0.7, 0);
-      shed.castShadow = true;
-      baseGroup.add(shed);
-    } else if (b.id === 'B') {
-      // YELLOW (G+1): 2-story block with white vertical bands, balcony, solar panels & Diwali lights
-      addBox(facade, 0.26, 6.2, 0.08, -len * 0.42, 0.4, 0.04, matTrim);
-      addBox(facade, 0.26, 6.2, 0.08, len * 0.08, 0.4, 0.04, matTrim);
-      addBox(facade, len + 0.15, 0.14, 0.22, 0, 3.48, 0.08, matTrim);
-      addWindow(facade, 1.35, 1.2, -len * 0.17, 1.25, 0.04, true);
-      addDoor(facade, 0.95, 2.1, len * 0.28, 0.42, 0.04, matWood);
-
-      // 2nd floor: grilled window + recessed balcony canopy & railing
-      addWindow(facade, 1.3, 1.25, -len * 0.17, 4.4, 0.04, true);
-      addDoor(facade, 1.0, 2.15, len * 0.28, 3.62, 0.04, matWood);
-      addBox(facade, len * 0.45, 0.14, 1.15, len * 0.26, 6.6, 0.55, matTrim);
-      addIronRailing(facade, len * 0.45, len * 0.26, 3.62, 0.95, false);
-      addIronRailing(facade, len, 0, roofY + 0.02, 0.04, true);
-
-      // 2 Tilted Solar Panel Arrays on Block B roof (2025–2026)
-      for (const sx of [-1.05, 1.05]) {
-        const panel = new THREE.Group();
-        panel.position.set(sx, roofY + 0.72, -1.6);
-        addBox(panel, 0.08, 0.65, 0.08, -0.65, -0.65, -0.65, matSilver);
-        addBox(panel, 0.08, 0.65, 0.08, 0.65, -0.65, -0.65, matSilver);
-        addBox(panel, 0.08, 0.35, 0.08, -0.65, -0.65, 0.65, matSilver);
-        addBox(panel, 0.08, 0.35, 0.08, 0.65, -0.65, 0.65, matSilver);
-        const pv = new THREE.Mesh(new THREE.BoxGeometry(1.85, 0.06, 1.95), matSolar);
-        pv.rotation.x = 0.25; pv.castShadow = true;
-        panel.add(pv);
-        solarGroup.add(panel);
-      }
-      facade.add(solarGroup);
-
-      // Diwali 2022 fairy lights on Block B facade
-      const cols = [0xff4d4d, 0xffd23f, 0x4dff88, 0x4db8ff, 0xff66cc];
-      for (let i = 0; i < 6; i++) {
-        const lx = -len * 0.4 + i * (len * 0.16);
-        for (let j = 0; j < 10; j++) {
-          const bulb = new THREE.Mesh(
-            new THREE.SphereGeometry(0.055, 6, 6),
-            new THREE.MeshBasicMaterial({ color: cols[(i + j) % cols.length] })
-          );
-          bulb.position.set(lx, 6.4 - j * 0.45, 0.18);
-          diwaliGroup.add(bulb);
-        }
-      }
-      const warmL = new THREE.PointLight(0xffb85c, 2.8, 18);
-      warmL.position.set(0, 4.2, 2.2);
-      diwaliGroup.add(warmL);
-      facade.add(diwaliGroup);
-    } else {
-      // BLUE (C), GREEN (D), BROWN (E): 1-floor wings with patterned skirting, doors, windows & X-railing
-      addBox(facade, len, 0.6, 0.06, 0, 0.4, 0.03, matSkirting);
-      addDoor(facade, 0.95, 2.1, -len * 0.2, 0.42, 0.04, b.id === 'C' ? matDarkMetal : matWood, b.id === 'C');
-      if (len > 3.2) addWindow(facade, 1.25, 1.15, len * 0.22, 1.22, 0.04, true);
-      addIronRailing(facade, len, 0, roofY + 0.02, 0.04, true);
-    }
-  });
+  }
+  for (let i = 0; i < 24; i++) {
+    const bulb = new THREE.Mesh(
+      new THREE.SphereGeometry(0.055, 6, 6),
+      new THREE.MeshBasicMaterial({ color: cols[i % cols.length] })
+    );
+    bulb.position.set(-0.9 + i * 0.41, 3.66, -6.18);
+    diwaliGroup.add(bulb);
+  }
+  const warmL = new THREE.PointLight(0xffb85c, 2.8, 18);
+  warmL.position.set(3.8, 3.5, -5.0);
+  diwaliGroup.add(warmL);
+  baseGroup.add(diwaliGroup);
 }
 
 // ---------------------------------------------------------------------------
-// 2. Plot Ground, Courtyard Pavers, Boundary Walls, Main Gate & Neighbor Wall
+// 2. Plot Ground, Pavers, Well + Path, Main Gate (Perpendicular to Road) & Neighbours
 // ---------------------------------------------------------------------------
-function buildPlotAndWalls() {
-  // Raised plot plinth & earth surface
-  baseGroup.add(extrudePoly(boundary, -0.4, 0.4, new THREE.MeshStandardMaterial({ color: 0x99835f, roughness: 0.95 }), false, true));
-  const plotEarth = extrudePoly(boundary, 0.002, 0.01, new THREE.MeshStandardMaterial({ map: texDirt, roughness: 0.95 }), false, true);
-  courtyardGroup.add(plotEarth);
+function buildPlotWallsAndWell() {
+  // Base earth plot (-17.5 to +12.5, z = -15.0 to +18.5)
+  addBox(courtyardGroup, 30.2, 0.4, 33.6, -2.5, -0.4, 1.75, new THREE.MeshStandardMaterial({ color: 0x99835f, roughness: 0.95 }), false, true);
+  const earth = new THREE.Mesh(new THREE.PlaneGeometry(30.0, 33.4), new THREE.MeshStandardMaterial({ map: texDirt, roughness: 0.95 }));
+  earth.rotation.x = -Math.PI / 2; earth.position.set(-2.5, 0.005, 1.75); earth.receiveShadow = true;
+  courtyardGroup.add(earth);
 
-  // Courtyard paved polygon (switches between pavers and dirt per era)
+  // Courtyard paved surface (in front of Baramda & rooms, up to Main Gate)
   matCourtyard = new THREE.MeshStandardMaterial({ map: texPavers, roughness: 0.85 });
-  courtyardGroup.add(extrudePoly(pavePoly, 0.02, 0.015, matCourtyard, false, true));
+  const paved = new THREE.Mesh(new THREE.PlaneGeometry(23.5, 8.6), matCourtyard);
+  paved.rotation.x = -Math.PI / 2; paved.position.set(-0.2, 0.015, -1.8); paved.receiveShadow = true;
+  courtyardGroup.add(paved);
 
-  // Monsoon flood water plane (Jul 2020 toggle)
+  // Diagonal 'Way to well' path (from courtyard x = -3, z = +2.5 to Well x = -14.5, z = +14.5)
+  const pathMat = new THREE.MeshStandardMaterial({ color: 0xc2aa84, roughness: 0.95 });
+  const way = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 17.0), pathMat);
+  way.rotation.x = -Math.PI / 2;
+  way.rotation.z = -0.78;
+  way.position.set(-8.6, 0.012, 8.6);
+  way.receiveShadow = true;
+  courtyardGroup.add(way);
+
+  // Well in walled bottom-left corner (x = -17.0 to -12.8, z = +14.2 to +18.4)
+  addBox(courtyardGroup, 4.4, 1.1, 0.22, -14.9, 0, 14.2, matBoundary);
+  addBox(courtyardGroup, 0.22, 1.1, 4.2, -12.7, 0, 16.3, matBoundary);
+  addCyl(courtyardGroup, 1.25, 1.3, 0.85, -14.9, 0, 16.3, new THREE.MeshStandardMaterial({ color: 0xb0a99d, roughness: 0.85 }), 16);
+  addCyl(courtyardGroup, 0.95, 0.95, 0.88, -14.9, 0, 16.3, new THREE.MeshStandardMaterial({ color: 0x20353a, roughness: 0.2 }), 16);
+
+  // Monsoon flood water plane (Jul 2020)
   floodMesh = new THREE.Mesh(
     new THREE.PlaneGeometry(110, 110),
     new THREE.MeshStandardMaterial({ color: 0x8f7454, roughness: 0.15, metalness: 0.15, transparent: true, opacity: 0.82 })
   );
-  floodMesh.rotation.x = -Math.PI / 2;
-  floodMesh.position.set(2, 0.07, 2);
-  floodMesh.visible = false;
+  floodMesh.rotation.x = -Math.PI / 2; floodMesh.position.set(0, 0.07, 4); floodMesh.visible = false;
   courtyardGroup.add(floodMesh);
 
-  // Boundary walls around traced polygon, skipping gate edge (0 -> 1)
-  for (let i = 1; i < boundary.length; i++) {
-    addEdgeWall(wallsGroup, boundary[i], boundary[(i + 1) % boundary.length], 0, 1.25, 0.18, matBoundary);
+  // Boundary Walls
+  // Left (Farm) boundary wall
+  addBox(wallsGroup, 0.24, 1.3, 33.6, -17.5, 0, 1.75, matBoundary);
+  // Bottom boundary wall
+  addBox(wallsGroup, 19.0, 1.3, 0.24, -8.0, 0, 18.5, matBoundary);
+  // Right boundary wall above Main Gate (x = +12.5, z = -15.0 to -3.3)
+  addBox(wallsGroup, 0.24, 1.35, 11.7, 12.5, 0, -9.15, matBoundary);
+
+  // MAIN GATE at x = +12.5, z = -3.3 to +0.3 (PERPENDICULAR to East-West entry Road!)
+  for (const gz of [-3.3, 0.3]) {
+    addBox(wallsGroup, 0.52, 2.0, 0.52, 12.5, 0, gz, matMainPaint);
+    addBox(wallsGroup, 0.64, 0.14, 0.64, 12.5, 2.0, gz, matTrim);
   }
-
-  // Ornate Black-and-White Main Gate at boundary[0] -> boundary[1]
-  const gA = P(...boundary[0]), gB = P(...boundary[1]);
-  addBox(wallsGroup, 0.45, 1.9, 0.45, gA.x, 0, gA.z, matMainPaint);
-  addBox(wallsGroup, 0.58, 0.12, 0.58, gA.x, 1.9, gA.z, matTrim);
-  addBox(wallsGroup, 0.45, 1.9, 0.45, gB.x, 0, gB.z, matMainPaint);
-  addBox(wallsGroup, 0.58, 0.12, 0.58, gB.x, 1.9, gB.z, matTrim);
-  for (let t = 0.08; t <= 0.92; t += 0.08) {
-    addBox(wallsGroup, 0.05, 1.65, 0.05, gA.x + (gB.x - gA.x) * t, 0.1, gA.z + (gB.z - gA.z) * t, matDarkMetal);
+  for (let i = 0; i < 14; i++) {
+    addBox(wallsGroup, 0.05, 1.7, 0.05, 12.5, 0.12, -3.05 + i * 0.24, matDarkMetal);
   }
-  addEdgeWall(wallsGroup, boundary[0], boundary[1], 1.55, 0.08, 0.09, matDarkMetal);
-  addEdgeWall(wallsGroup, boundary[0], boundary[1], 0.12, 0.08, 0.09, matDarkMetal);
+  addBox(wallsGroup, 0.08, 0.08, 3.4, 12.5, 1.6, -1.5, matDarkMetal);
+  addBox(wallsGroup, 0.08, 0.08, 3.4, 12.5, 0.22, -1.5, matDarkMetal);
+  addBox(wallsGroup, 0.09, 0.2, 3.4, 12.5, 1.15, -1.5, matTrim);
 
-  // Neighbor's Tall White Blank 2-Story Wall outside boundary[2] -> boundary[3]
-  const nWallMat = new THREE.MeshStandardMaterial({ color: 0xe8e6e0, roughness: 0.88 });
-  addEdgeWall(wallsGroup, [360, 465], [470, 365], 0, 5.8, 2.2, nWallMat);
+  // 1) "Building of Neighbour" (South-East corner, jutting next to Main Gate: x = +1.5 to +12.5, z = +1.0 to +18.5)
+  const nMat = new THREE.MeshStandardMaterial({ color: 0xe8e6e0, roughness: 0.88 });
+  addBox(wallsGroup, 11.0, 0.45, 17.5, 7.0, 0, 9.75, new THREE.MeshStandardMaterial({ color: 0x9b968e, roughness: 0.9 }));
+  addBox(wallsGroup, 10.8, 5.6, 17.3, 7.0, 0.45, 9.75, nMat);
+  addBox(wallsGroup, 4.0, 1.6, 4.5, 9.5, 6.05, 5.0, nMat);
 
-  // Tall Y-Arm Metal Electric Pole near courtyard/open ground edge
-  const polePt = P(315, 535);
-  addCyl(wallsGroup, 0.06, 0.09, 7.6, polePt.x, 0, polePt.z, matWood, 8);
-  addBox(wallsGroup, 0.06, 1.0, 0.06, polePt.x - 0.32, 7.1, polePt.z, matDarkMetal).rotation.z = 0.6;
-  addBox(wallsGroup, 0.06, 1.0, 0.06, polePt.x + 0.32, 7.1, polePt.z, matDarkMetal).rotation.z = -0.6;
+  // 2) "Neighbour Building" (Top-Right across entry Road: x = +14.5 to +24.5, z = -14.5 to -4.2)
+  addBox(wallsGroup, 10.0, 0.4, 10.3, 19.5, 0, -9.35, new THREE.MeshStandardMaterial({ color: 0xa39e96 }));
+  addBox(wallsGroup, 9.8, 3.4, 10.1, 19.5, 0.4, -9.35, new THREE.MeshStandardMaterial({ color: 0xdad5ca, roughness: 0.85 }));
+  addBox(wallsGroup, 10.0, 0.45, 10.3, 19.5, 3.8, -9.35, new THREE.MeshStandardMaterial({ color: 0xc2bcb0 }));
+
+  // Tall Y-Arm Metal Electric Pole at courtyard/open ground edge
+  const poleX = -2.2, poleZ = 2.8;
+  addCyl(wallsGroup, 0.06, 0.09, 7.6, poleX, 0, poleZ, matWood, 8);
+  addBox(wallsGroup, 0.06, 1.0, 0.06, poleX - 0.32, 7.1, poleZ, matDarkMetal).rotation.z = 0.6;
+  addBox(wallsGroup, 0.06, 1.0, 0.06, poleX + 0.32, 7.1, poleZ, matDarkMetal).rotation.z = -0.6;
   for (const [ox, oy] of [[-0.68, 7.9], [0, 8.2], [0.68, 7.9]]) {
-    addCyl(wallsGroup, 0.08, 0.1, 0.16, polePt.x + ox, oy, polePt.z, matTrim, 8);
+    addCyl(wallsGroup, 0.08, 0.1, 0.16, poleX + ox, oy, poleZ, matTrim, 8);
   }
 }
 
 // ---------------------------------------------------------------------------
-// 3. Surroundings: SH1 Highway, Approach Lane, Shiv Mandir & Fields
+// 3. Surroundings: Back Road, SH1, Entry Road, Shiv Mandir & Farm Fields
 // ---------------------------------------------------------------------------
 function buildSurroundings() {
   const fields = new THREE.Mesh(
-    new THREE.PlaneGeometry(240, 240),
+    new THREE.PlaneGeometry(260, 260),
     new THREE.MeshStandardMaterial({ map: texFields, roughness: 0.95 })
   );
-  fields.rotation.x = -Math.PI / 2;
-  fields.position.set(0, -0.05, 0);
-  fields.receiveShadow = true;
+  fields.rotation.x = -Math.PI / 2; fields.position.set(0, -0.05, 0); fields.receiveShadow = true;
   surroundingsGroup.add(fields);
 
-  // SH1 Highway & Approach Lane from satellite coords
-  surroundingsGroup.add(extrudePoly(roadPoly, -0.02, 0.04, new THREE.MeshStandardMaterial({ color: 0x4b5157, roughness: 0.9 }), false, true));
-  surroundingsGroup.add(extrudePoly(approachPoly, -0.01, 0.04, new THREE.MeshStandardMaterial({ color: 0xc2b299, roughness: 0.92 }), false, true));
+  const roadMat = new THREE.MeshStandardMaterial({ color: 0x4b5157, roughness: 0.9 });
+  const laneMat = new THREE.MeshStandardMaterial({ color: 0xc2b299, roughness: 0.92 });
 
-  // Shiv Mandir landmark near approach lane & gate (from plan.pdf)
-  const mPt = P(248, 305);
+  // Back Road (along top/rear of house & Neighbour Building: z = -17.5)
+  addBox(surroundingsGroup, 56, 0.06, 4.2, 2.0, -0.04, -17.5, laneMat, false, true);
+
+  // SH1 State Highway (along right side: x = +29.0)
+  addBox(surroundingsGroup, 6.0, 0.08, 160, 29.0, -0.04, 0, roadMat, false, true);
+  for (let z = -70; z <= 70; z += 8) {
+    addBox(surroundingsGroup, 0.22, 0.09, 3.5, 29.0, -0.03, z, matTrim, false, false);
+  }
+
+  // Entry Road turning off SH1 straight to Main Gate (x = +12.5 to +26.5, z = -1.5)
+  addBox(surroundingsGroup, 14.5, 0.06, 3.4, 19.5, -0.03, -1.5, laneMat, false, true);
+
+  // Shiv Mandir outside Main Gate on south side of Entry Road (x = +15.8, z = +2.2)
   const mandirMat = new THREE.MeshStandardMaterial({ color: 0xf4e3c8, roughness: 0.8 });
-  addBox(surroundingsGroup, 3.0, 0.38, 3.0, mPt.x, 0, mPt.z, matPlinth);
-  addBox(surroundingsGroup, 2.4, 2.3, 2.4, mPt.x, 0.38, mPt.z, mandirMat);
+  addBox(surroundingsGroup, 3.0, 0.38, 3.0, 15.8, 0, 2.2, matPlinth);
+  addBox(surroundingsGroup, 2.4, 2.3, 2.4, 15.8, 0.38, 2.2, mandirMat);
   const dome = new THREE.Mesh(new THREE.ConeGeometry(1.5, 1.7, 8), new THREE.MeshStandardMaterial({ color: 0xd97336, roughness: 0.6 }));
-  dome.position.set(mPt.x, 3.5, mPt.z); dome.castShadow = true;
+  dome.position.set(15.8, 3.5, 2.2); dome.castShadow = true;
   surroundingsGroup.add(dome);
-  addCyl(surroundingsGroup, 0.025, 0.025, 1.0, mPt.x, 4.3, mPt.z, matSilver, 6);
-  addBox(surroundingsGroup, 0.5, 0.28, 0.02, mPt.x + 0.25, 4.95, mPt.z, new THREE.MeshStandardMaterial({ color: 0xff6b1a }));
+  addCyl(surroundingsGroup, 0.025, 0.025, 1.0, 15.8, 4.3, 2.2, matSilver, 6);
+  addBox(surroundingsGroup, 0.5, 0.28, 0.02, 16.05, 4.95, 2.2, new THREE.MeshStandardMaterial({ color: 0xff6b1a }));
 }
 
 // ---------------------------------------------------------------------------
-// 4. Vegetation (Satellite-traced tree positions scaled by era)
+// 4. Vegetation (Lemon plants, Wheel plant, Gate Plants bed, Guava/Papaya/Banana)
 // ---------------------------------------------------------------------------
 function makeTree(x, z, h, r, palette) {
-  const g = new THREE.Group();
-  g.position.set(x, 0, z);
+  const g = new THREE.Group(); g.position.set(x, 0, z);
   addCyl(g, 0.09, 0.18, h * 0.55, 0, 0, 0, matWood, 7);
   for (let i = 0; i < 8; i++) {
     const a = i * 2.399, rad = i === 0 ? 0 : r * (0.35 + (i % 3) * 0.22);
@@ -858,34 +863,45 @@ function rebuildTrees(era) {
   const s = era.treeScale;
   const neemPal = [0x366138, 0x4a7841, 0x5d874b];
   const guavaPal = [0x4c7a3e, 0x679147, 0x7da34c];
-  const treeCoords = [
-    [377,459],[421,421],[467,385],[510,361],[548,389],[578,466],[627,492],[653,543],
-    [618,592],[577,649],[527,702],[476,756],[422,811],[382,860],[346,710],[324,573],
-    [338,511],[533,530],[554,592],[352,652],[470,699],[391,500],[591,553],[500,470]
-  ];
-  treeCoords.forEach(([tx, tz], i) => {
-    const p = P(tx, tz);
-    const h = (3.8 + (i % 4) * 0.65) * s;
-    const r = (1.35 + (i % 3) * 0.25) * s;
-    treesGroup.add(makeTree(p.x, p.z, h, r, i % 3 === 0 ? guavaPal : neemPal));
-  });
-  for (const [bx, bz] of [[298,474],[307,514],[338,691],[361,737]]) {
-    const p = P(bx, bz);
-    treesGroup.add(makeBanana(p.x, p.z, 3.2 * s));
+  const lemonPal = [0x588c38, 0x75a642, 0xd4c93b];
+
+  // Courtyard neem & guava/papaya trees
+  treesGroup.add(makeTree(3.2, -2.8, 5.2 * s, 1.6 * s, neemPal));
+  treesGroup.add(makeTree(-6.5, 4.5, 4.8 * s, 1.65 * s, guavaPal));
+  treesGroup.add(makePapaya(-4.5, 5.2, 3.8 * s));
+  treesGroup.add(makeBanana(-11.5, 4.0, 3.2 * s));
+  treesGroup.add(makeBanana(-12.5, 5.5, 3.0 * s));
+
+  // 'Lemon plants' along left Farm wall (x = -16.2, z = -3 to +9)
+  for (let z = -3; z <= 9; z += 3.0) {
+    treesGroup.add(makeTree(-16.2, z, 2.6 * s, 0.95 * s, lemonPal));
   }
-  for (const [px, pz] of [[305,610],[322,660]]) {
-    const p = P(px, pz);
-    treesGroup.add(makePapaya(p.x, p.z, 3.8 * s));
+  // 'Wheel plant' near bottom-left Farm wall (x = -16.0, z = +12.0)
+  treesGroup.add(makeTree(-16.0, 12.0, 3.2 * s, 1.15 * s, neemPal));
+
+  // Shrubs inside the raised 'plants' bed by the Main Gate
+  const bushMat = new THREE.MeshStandardMaterial({ color: 0x4b783e, roughness: 0.8 });
+  const flowerMat = new THREE.MeshStandardMaterial({ color: 0xd94862, roughness: 0.6 });
+  for (let px = 9.3; px <= 11.5; px += 0.7) {
+    const b = new THREE.Mesh(new THREE.DodecahedronGeometry(0.32 * s, 0), bushMat);
+    b.position.set(px, 0.65, -3.65); b.castShadow = true;
+    treesGroup.add(b);
+    const fl = new THREE.Mesh(new THREE.SphereGeometry(0.08, 6, 6), flowerMat);
+    fl.position.set(px + 0.1, 0.85, -3.6);
+    treesGroup.add(fl);
+  }
+
+  // Outside farm / road trees
+  for (const [tx, tz, h, r] of [[-23, -6, 5.8, 2.0], [-23, 10, 6.2, 2.1], [-10, 23, 5.6, 1.9], [16, 16, 5.4, 1.8]]) {
+    treesGroup.add(makeTree(tx, tz, h * s, r * s, neemPal));
   }
 }
 
 // ---------------------------------------------------------------------------
-// 5. Vehicles & Courtyard Furniture (Era-dependent)
+// 5. Vehicles & Courtyard Furniture
 // ---------------------------------------------------------------------------
-function makeCar(pt, rotY, colorHex, suv = true) {
-  const g = new THREE.Group();
-  g.position.set(pt.x, 0, pt.z);
-  g.rotation.y = rotY;
+function makeCar(x, z, rotY, colorHex, suv = true) {
+  const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = rotY;
   const bodyMat = new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.35, metalness: 0.45 });
   const h1 = suv ? 0.72 : 0.58, h2 = suv ? 0.58 : 0.48, len = suv ? 3.9 : 3.55;
   addBox(g, 1.78, h1, len, 0, 0.28, 0, bodyMat);
@@ -900,18 +916,16 @@ function makeCar(pt, rotY, colorHex, suv = true) {
   addBox(g, 0.46, 0.13, 0.04, 0, 0.42, len / 2 + 0.02, new THREE.MeshStandardMaterial({ color: 0xe6b422 }));
   return g;
 }
-
-function makeCharpai(pt, rotY = 0) {
-  const g = new THREE.Group(); g.position.set(pt.x, 0, pt.z); g.rotation.y = rotY;
+function makeCharpai(x, z, rotY = 0) {
+  const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = rotY;
   const fm = new THREE.MeshStandardMaterial({ color: 0x6b5040 }), wm = new THREE.MeshStandardMaterial({ color: 0xd4be9b });
   for (const lx of [-0.9, 0.9]) for (const lz of [-0.42, 0.42]) addBox(g, 0.08, 0.48, 0.08, lx, 0, lz, fm);
   addBox(g, 1.98, 0.08, 0.94, 0, 0.44, 0, fm);
   addBox(g, 1.86, 0.04, 0.84, 0, 0.5, 0, wm);
   return g;
 }
-
-function makeChair(pt, color = 0x453d38) {
-  const g = new THREE.Group(); g.position.set(pt.x, 0, pt.z);
+function makeChair(x, z, color = 0x453d38) {
+  const g = new THREE.Group(); g.position.set(x, 0, z);
   const m = new THREE.MeshStandardMaterial({ color, roughness: 0.7 });
   for (const lx of [-0.22, 0.22]) for (const lz of [-0.2, 0.2]) addBox(g, 0.045, 0.44, 0.045, lx, 0, lz, m);
   addBox(g, 0.52, 0.05, 0.48, 0, 0.44, 0, m);
@@ -921,59 +935,48 @@ function makeChair(pt, color = 0x453d38) {
 
 function rebuildFurnitureAndVehicles(era) {
   furnitureGroup.clear();
-  if (era.cars.includes('xuv')) furnitureGroup.add(makeCar(P(265, 465), -0.6, 0x263842, true));
-  if (era.cars.includes('alto')) furnitureGroup.add(makeCar(P(245, 530), -0.7, 0xeaece8, false));
-  if (era.cars.includes('dzire')) furnitureGroup.add(makeCar(P(285, 515), -0.65, 0x6f6e68, false));
-  if (era.cars.includes('ecosport')) furnitureGroup.add(makeCar(P(295, 480), -0.55, 0xf2f3ef, true));
+  if (era.cars.includes('xuv')) furnitureGroup.add(makeCar(-0.5, -1.2, 0.1, 0x263842, true));
+  if (era.cars.includes('alto')) furnitureGroup.add(makeCar(-8.5, -3.5, -0.2, 0xeaece8, false));
+  if (era.cars.includes('dzire')) furnitureGroup.add(makeCar(-4.2, -1.5, 0.05, 0x6f6e68, false));
+  if (era.cars.includes('ecosport')) furnitureGroup.add(makeCar(6.5, -1.2, -0.15, 0xf2f3ef, true));
 
   if (era.moto) {
-    const mPt = P(222, 520);
-    const moto = new THREE.Group(); moto.position.set(mPt.x, 0, mPt.z); moto.rotation.y = 0.5;
+    const moto = new THREE.Group(); moto.position.set(1.8, 0, -4.2); moto.rotation.y = 0.5;
     addBox(moto, 0.26, 0.55, 1.5, 0, 0.35, 0, matDarkMetal);
     addCyl(moto, 0.27, 0.27, 0.12, 0, 0.27, -0.55, matDarkMetal, 10).rotation.z = Math.PI / 2;
     addCyl(moto, 0.27, 0.27, 0.12, 0, 0.27, 0.55, matDarkMetal, 10).rotation.z = Math.PI / 2;
     furnitureGroup.add(moto);
   }
-
-  if (era.shoeRack) {
-    const sPt = P(205, 540);
-    addBox(furnitureGroup, 1.8, 0.7, 0.6, sPt.x, 0, sPt.z, new THREE.MeshStandardMaterial({ color: 0xbcb8ae })).rotation.y = -0.75;
-  }
-
+  if (era.shoeRack) addBox(furnitureGroup, 1.8, 0.7, 0.6, 7.6, 0, -5.2, new THREE.MeshStandardMaterial({ color: 0xbcb8ae }));
   if (era.slide) {
-    const slPt = P(195, 558);
     const chute = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.06, 1.35), new THREE.MeshStandardMaterial({ color: 0xd93644 }));
-    chute.position.set(slPt.x, 0.85, slPt.z); chute.rotation.set(0.6, -0.7, 0); chute.castShadow = true;
+    chute.position.set(6.0, 0.85, -5.6); chute.rotation.x = 0.6; chute.castShadow = true;
     furnitureGroup.add(chute);
   }
-
   if (era.ladder === 'bamboo') {
-    const lPt = P(228, 625);
-    addCyl(furnitureGroup, 0.035, 0.04, 2.7, lPt.x, 0, lPt.z, matWood, 6).rotation.x = 0.28;
-    addCyl(furnitureGroup, 0.035, 0.04, 2.7, lPt.x + 0.5, 0, lPt.z + 0.3, matWood, 6).rotation.x = 0.28;
+    addCyl(furnitureGroup, 0.035, 0.04, 2.7, 8.2, 0, -2.4, matWood, 6).rotation.x = 0.28;
+    addCyl(furnitureGroup, 0.035, 0.04, 2.7, 8.7, 0, -2.4, matWood, 6).rotation.x = 0.28;
   } else if (era.ladder === 'aluminum') {
-    const lPt = P(228, 625);
-    addBox(furnitureGroup, 0.05, 2.5, 0.06, lPt.x, 0, lPt.z, matSilver).rotation.x = 0.2;
-    addBox(furnitureGroup, 0.05, 2.5, 0.06, lPt.x + 0.5, 0, lPt.z, matSilver).rotation.x = 0.2;
+    addBox(furnitureGroup, 0.05, 2.5, 0.06, 8.2, 0, -2.4, matSilver).rotation.x = 0.2;
+    addBox(furnitureGroup, 0.05, 2.5, 0.06, 8.7, 0, -2.4, matSilver).rotation.x = 0.2;
   }
 
-  furnitureGroup.add(makeCharpai(P(235, 572), -0.6));
-  furnitureGroup.add(makeCharpai(P(245, 610), 0.9));
-  furnitureGroup.add(makeChair(P(225, 590), 0x3b3532));
-  furnitureGroup.add(makeChair(P(255, 595), 0xd8d4ca));
+  furnitureGroup.add(makeCharpai(4.5, -3.5, 0.05));
+  furnitureGroup.add(makeCharpai(2.2, -3.0, 1.5));
+  furnitureGroup.add(makeChair(3.2, -4.6, 0x3b3532));
+  furnitureGroup.add(makeChair(-9.2, -7.2, 0xd8d4ca));
 }
 
 // ---------------------------------------------------------------------------
-// Initialize Scene & Apply Era
+// Initialize & Apply Era
 // ---------------------------------------------------------------------------
-buildBlocks();
-buildPlotAndWalls();
+buildHouseFromLayout();
+buildPlotWallsAndWell();
 buildSurroundings();
 
 function applyEra(eraKey) {
   currentEraKey = eraKey;
   const era = ERAS[eraKey];
-  const plan = document.getElementById('planColors').checked;
 
   document.getElementById('eraLabel').textContent = era.label;
   document.getElementById('eraBadge').textContent = era.badge;
@@ -996,16 +999,6 @@ function applyEra(eraKey) {
   matPlinth.color.set(era.plinthPaint);
   matBoundary.color.set(era.boundaryColor);
 
-  blockMaterials.forEach(({ b, matBody, matRoofCol }, idx) => {
-    if (plan) {
-      matBody.color.set(b.sketchColor);
-      matRoofCol.color.set(b.sketchColor);
-    } else {
-      matBody.color.set(idx <= 1 ? mainHex : wingHex);
-      matRoofCol.color.set(0xc2bcb0);
-    }
-  });
-
   matCourtyard.map = era.paved ? texPavers : texDirt;
   matCourtyard.needsUpdate = true;
 
@@ -1015,7 +1008,7 @@ function applyEra(eraKey) {
   diwaliGroup.visible = era.diwali;
 
   scene.background = new THREE.Color(era.sky);
-  scene.fog = new THREE.FogExp2(era.fog, era.night ? 0.006 : 0.0032);
+  scene.fog = new THREE.FogExp2(era.fog, era.night ? 0.006 : 0.003);
   sunLight.color.setHex(era.sunColor);
   sunLight.intensity = era.sunIntensity;
   hemiLight.color.setHex(era.hemiSky);
@@ -1030,12 +1023,12 @@ function applyEra(eraKey) {
 // Camera Views & Area Labels
 // ---------------------------------------------------------------------------
 const VIEWS = {
-  orbit:     { pos: [26, 28, 32],   target: [-1, 1.5, 2] },
-  front:     { pos: [6, 5.5, 9],    target: [-9, 2.2, 5] },
-  gate:      { pos: [4, 12, -26],   target: [-7, 2.0, -3] },
-  rooftop:   { pos: [-11, 9.2, 8],  target: [2, 1.5, 2] },
-  back:      { pos: [-26, 14, -22], target: [-4, 1.5, 2] },
-  top:       { pos: [0, 62, 0.1],   target: [0, 0, -2] }
+  orbit:   { pos: [20, 26, 28],    target: [0, 1.5, -2] },
+  front:   { pos: [3.5, 4.2, 6.5], target: [2.5, 2.8, -10] },
+  gate:    { pos: [28, 8.5, -1.5], target: [10, 2.2, -1.5] },
+  rooftop: { pos: [1.5, 9.0, -10], target: [-6, 1.5, 4] },
+  well:    { pos: [-5, 10, 22],    target: [-13, 1.0, 12] },
+  top:     { pos: [2, 62, 1.1],    target: [2, 0, 1] }
 };
 
 function setView(name) {
@@ -1047,19 +1040,24 @@ function setView(name) {
 }
 
 const pinDefs = [
-  ...blocks.map(b => [b.name, P(...b.label, b.floor * 3.1 + 1.4)]),
-  ['SH1 Highway', P(412, 70, 0.5)],
-  ['Shiv Mandir', P(248, 305, 4.5)],
-  ['Main Gate', P(266, 380, 2.4)],
-  ['Courtyard', P(242, 565, 0.5)],
-  ['Open Ground', P(435, 608, 0.5)],
-  ['Orchard / Garden', P(550, 620, 5.8)]
+  ['H + H (2F & Baramda)', [2.5, 7.6, -11.5]],
+  ['K (Kitchen)', [-4.1, 4.2, -7.8]],
+  ['R · R · R (Rooms)', [-9.5, 4.2, -12.0]],
+  ['R & Plants', [10.5, 4.0, -7.5]],
+  ['Main Gate', [12.5, 2.6, -1.5]],
+  ['Building of Neighbour', [7.0, 6.8, 9.5]],
+  ['Neighbour Building', [19.5, 4.8, -9.3]],
+  ['Shiv Mandir', [15.8, 4.8, 2.2]],
+  ['SH1 Highway', [29.0, 1.2, -2.0]],
+  ['Back Road', [-2.0, 0.8, -17.5]],
+  ['Well & Way to well', [-14.5, 1.8, 16.0]],
+  ['Lemon & Wheel Plants', [-16.0, 2.5, 4.0]]
 ];
 const pins = pinDefs.map(([label, pos]) => {
   const el = document.createElement('div');
   el.className = 'pin'; el.textContent = label;
   document.getElementById('pins').appendChild(el);
-  return { el, pos };
+  return { el, pos: new THREE.Vector3(...pos) };
 });
 
 function updatePins() {
@@ -1085,31 +1083,16 @@ document.getElementById('trees').addEventListener('change', e => treesGroup.visi
 document.getElementById('furniture').addEventListener('change', e => furnitureGroup.visible = e.target.checked);
 document.getElementById('walls').addEventListener('change', e => wallsGroup.visible = e.target.checked);
 document.getElementById('surroundings').addEventListener('change', e => surroundingsGroup.visible = e.target.checked);
-document.getElementById('planColors').addEventListener('change', () => applyEra(currentEraKey));
 
-document.getElementById('paint').addEventListener('input', e => {
-  document.getElementById('planColors').checked = false;
-  customMainPaint = e.target.value;
-  applyEra(currentEraKey);
-});
-document.getElementById('wingPaint').addEventListener('input', e => {
-  document.getElementById('planColors').checked = false;
-  customWingPaint = e.target.value;
-  applyEra(currentEraKey);
-});
-document.getElementById('resetPaint').addEventListener('click', () => {
-  document.getElementById('planColors').checked = false;
-  customMainPaint = null; customWingPaint = null;
-  applyEra(currentEraKey);
-});
+document.getElementById('paint').addEventListener('input', e => { customMainPaint = e.target.value; applyEra(currentEraKey); });
+document.getElementById('wingPaint').addEventListener('input', e => { customWingPaint = e.target.value; applyEra(currentEraKey); });
+document.getElementById('resetPaint').addEventListener('click', () => { customMainPaint = null; customWingPaint = null; applyEra(currentEraKey); });
 document.getElementById('spin').addEventListener('click', e => {
-  autoRotate = !autoRotate;
-  controls.autoRotate = autoRotate; controls.autoRotateSpeed = 1.1;
+  autoRotate = !autoRotate; controls.autoRotate = autoRotate; controls.autoRotateSpeed = 1.1;
   e.target.classList.toggle('active', autoRotate);
 });
 document.getElementById('floodToggle').addEventListener('click', e => {
-  floodEnabled = !floodEnabled;
-  e.target.classList.toggle('active', floodEnabled);
+  floodEnabled = !floodEnabled; e.target.classList.toggle('active', floodEnabled);
   floodMesh.visible = floodEnabled && currentEraKey === '2020-07';
 });
 
