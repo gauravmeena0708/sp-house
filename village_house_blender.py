@@ -200,9 +200,15 @@ def build():
     add_box(col_walls, "Building_of_Neighbour", 10.8, 20.3, 6.0, 9.5, -22.75, 0.0, m_nwall)
     add_box(col_walls, "Neighbour_Building_NE", 10.0, 18.1, 3.8, 21.9, 5.35, 0.0, m_wall)
 
-    # 7. Well, Way to Well & Pond (outside Well-to-Neighbour boundary, green-lichen over blue water)
+    # 7. Well, Way to Well, Electric Pole at (-6.7, 12.4) & Pond
+    add_cyl(col_walls, "Electric_Pole", 0.08, 7.6, -6.7, -12.4, 0.0, m_wood, 8)
     add_cyl(col_roads, "Well_Rim", 1.35, 0.9, -19.2, -30.2, 0.0, m_wall, 20)
     add_box(col_roads, "Way_to_Well", 2.6, 26.0, 0.02, -10.5, -20.0, 0.01, m_lane, rot_z=0.58)
+    for i in range(8):
+        t = i / 7.0
+        cx, cy = -6.7 + (-16.5 + 6.7) * t, -12.4 + (-27.5 + 12.4) * t
+        for side in (-1, 1):
+            add_ico(col_trees, f"WayPlant_{i}_{side}", 0.45, cx + side * 1.85, cy + side * 1.2, 0.45, m_leaf)
     m_pond = make_mat("Pond_Water", (0.537, 0.702, 0.678, 1.0), 0.16, 0.12)
     add_box(col_roads, "Village_Pond", 36.0, 18.0, 0.04, -2.5, -45.0, -0.01, m_pond)
 

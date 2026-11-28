@@ -872,8 +872,8 @@ function buildPlotWallsAndWell() {
   addBox(wallsGroup, 10.0, 3.4, 18.1, 21.9, 0.4, -5.35, new THREE.MeshStandardMaterial({ color: 0xdad5ca, roughness: 0.85 }));
   addBox(wallsGroup, 10.2, 0.45, 18.3, 21.9, 3.8, -5.35, new THREE.MeshStandardMaterial({ color: 0xc2bcb0 }));
 
-  // Tall Y-Arm Metal Electric Pole at courtyard/open ground edge
-  const poleX = -2.2, poleZ = 6.2;
+  // Tall Y-Arm Metal Electric Pole at x=-6.7, z=12.4 (top corner of Way to well start)
+  const poleX = -6.7, poleZ = 12.4;
   addCyl(wallsGroup, 0.06, 0.09, 7.6, poleX, 0, poleZ, matWood, 8);
   addBox(wallsGroup, 0.06, 1.0, 0.06, poleX - 0.32, 7.1, poleZ, matDarkMetal).rotation.z = 0.6;
   addBox(wallsGroup, 0.06, 1.0, 0.06, poleX + 0.32, 7.1, poleZ, matDarkMetal).rotation.z = -0.6;
@@ -1064,6 +1064,28 @@ function rebuildTrees(era) {
       const fl = new THREE.Mesh(new THREE.SphereGeometry(0.08, 6, 6), flowerMat);
       fl.position.set(px + 0.1, 0.88, pz + 0.05);
       treesGroup.add(fl);
+    }
+  }
+
+  // 8) Plants & flowering shrubs along BOTH sides of 'Way to well' (from (-6.7, 12.4) to (-16.5, 27.5))
+  for (let i = 0; i <= 7; i++) {
+    const t = i / 7;
+    const cx = -6.7 + (-16.5 - (-6.7)) * t;
+    const cz = 12.4 + (27.5 - 12.4) * t;
+    for (const side of [-1, 1]) {
+      const px = cx + side * 1.85;
+      const pz = cz - side * 1.2;
+      const sh = new THREE.Mesh(
+        new THREE.DodecahedronGeometry((0.42 + (i % 2) * 0.12) * s, 0),
+        i % 2 === 0 ? bushMat : new THREE.MeshStandardMaterial({ color: 0x628c45, roughness: 0.85 })
+      );
+      sh.position.set(px, 0.42 * s, pz); sh.castShadow = true;
+      treesGroup.add(sh);
+      if (i % 2 === 0) {
+        const fl = new THREE.Mesh(new THREE.SphereGeometry(0.08, 6, 6), flowerMat);
+        fl.position.set(px + 0.1, 0.72 * s, pz + 0.08);
+        treesGroup.add(fl);
+      }
     }
   }
 }
