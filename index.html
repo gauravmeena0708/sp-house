@@ -650,7 +650,13 @@ function buildHouseFromLayout() {
   addBox(baseGroup, 2.9, 3.1, td, tx - 0.8, 3.69, tz, matMainPaint);
   addBox(baseGroup, 1.6, 3.1, td - 2.2, tx + 1.45, 3.69, tz - 1.1, matMainPaint);
   addWindow(baseGroup, 1.35, 1.3, tx - 0.8, 4.65, tz + td / 2, true);
+  // Wall-mounted floodlight beside 1F window
+  addBox(baseGroup, 0.24, 0.18, 0.14, tx - 0.15, 5.25, tz + td / 2 + 0.1, matTrim);
   addDoor(baseGroup, 1.1, 2.15, tx + 1.45, 3.72, tz + td / 2 - 2.2, matWood);
+  // 2 recessed soffit downlights under 1F balcony ceiling
+  for (const dlx of [tx + 1.15, tx + 1.8]) {
+    addCyl(baseGroup, 0.09, 0.09, 0.04, dlx, 6.74, tz + td / 2 - 0.9, matTrim, 10);
+  }
   addIronRailing(baseGroup, 1.6, tx + 1.45, 3.72, tz + td / 2 - 0.08, 'x', false);
   // 1st-floor roof slab & parapet
   addBox(baseGroup, tw + 0.25, 0.18, td + 0.25, tx, 6.79, tz, matTrim);
@@ -690,6 +696,28 @@ function buildHouseFromLayout() {
   const bx = 3.85, bw = 9.9, bz = -8.0, bd = 3.0;
   addBox(baseGroup, bw, 0.4, bd, bx, 0, bz, matPlinth);
   addBox(baseGroup, bw, 0.04, bd, bx, 0.4, bz, matTerrazzo);
+  // Star-patterned terrazzo floor inlay inside Baramda (seen in 2025-10-12_interior_baramda_hall_view_look_from_kitchen_door.jpg)
+  const starMat = new THREE.MeshStandardMaterial({ color: 0x3b4954, roughness: 0.6 });
+  for (const sx of [1.2, 4.4]) {
+    const s1 = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.01, 1.3), starMat);
+    s1.position.set(sx, 0.445, -8.0); s1.rotation.y = 0; baseGroup.add(s1);
+    const s2 = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.01, 1.3), starMat);
+    s2.position.set(sx, 0.446, -8.0); s2.rotation.y = Math.PI / 4; baseGroup.add(s2);
+  }
+  // Hall back-wall doors & grilled windows inside Baramda + Kitchen side door looking down Baramda
+  addDoor(baseGroup, 1.0, 2.15, 0.8, 0.44, -9.48, matWood);
+  addWindow(baseGroup, 1.3, 1.15, 3.0, 1.25, -9.48, false);
+  addDoor(baseGroup, 1.0, 2.15, 5.6, 0.44, -9.48, matWood);
+  addDoor(baseGroup, 0.95, 2.1, -2.56, 0.44, -7.8, matWood).rotation.y = Math.PI / 2;
+  // Baramda ceiling fan & indoor sofa/charpai
+  addCyl(baseGroup, 0.03, 0.03, 0.35, 3.2, 2.95, -8.0, matTrim, 6);
+  for (let f = 0; f < 3; f++) {
+    const blade = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.02, 0.12), matTrim);
+    blade.position.set(3.2, 2.96, -8.0); blade.rotation.y = (f * Math.PI * 2) / 3; baseGroup.add(blade);
+  }
+  addBox(baseGroup, 1.85, 0.45, 0.82, 2.8, 0.44, -7.15, new THREE.MeshStandardMaterial({ color: 0x6b3230, roughness: 0.85 }));
+  addBox(baseGroup, 1.85, 0.45, 0.82, 0.5, 0.44, -8.75, new THREE.MeshStandardMaterial({ color: 0xc9b48d, roughness: 0.9 }));
+
   // Same-height OPEN Platform WITHOUT roof (extends to z = -5.1, ~1.1m past Kitchen face at -6.2)
   addBox(baseGroup, bw + 2.8, 0.4, 1.4, bx - 1.4, 0, -5.8, matPlinth);
   addBox(baseGroup, bw + 2.8, 0.04, 1.4, bx - 1.4, 0.4, -5.8, matTerrazzo);
@@ -708,10 +736,18 @@ function buildHouseFromLayout() {
   addBox(baseGroup, 6.1, 2.35, 0.04, 2.2, 0.45, -6.55, matJali, false, false);
   addDoor(baseGroup, 1.05, 2.2, 7.0, 0.44, -6.55, matSilver);
 
-  // Baramda roof (ONLY over Baramda, NOT over open platform) + parapet tiles + iron railing
+  // Baramda roof (ONLY over Baramda, NOT over open platform) + parapet tiles wrapping corner + iron railing + flags
   addBox(baseGroup, bw + 0.2, 0.16, bd + 0.25, bx, 3.32, bz, matTrim);
   addBox(baseGroup, bw + 0.15, 0.36, 0.18, bx, 3.48, -6.42, matParapetTile);
+  addBox(baseGroup, 0.18, 0.36, bd + 0.15, bx + bw / 2 - 0.04, 3.48, bz, matParapetTile);
   addIronRailing(baseGroup, bw, bx, 3.84, -6.42, 'x', false);
+  addIronRailing(baseGroup, bd, bx + bw / 2 - 0.04, 3.84, bz, 'z', false);
+  // Saffron flags along Baramda rooftop railing
+  const flagMat = new THREE.MeshStandardMaterial({ color: 0xe85a1c, side: THREE.DoubleSide });
+  for (const fx of [0.4, 3.8, 7.2]) {
+    addCyl(baseGroup, 0.018, 0.018, 0.85, fx, 4.34, -6.42, matDarkMetal, 6);
+    addBox(baseGroup, 0.38, 0.22, 0.02, fx + 0.19, 4.92, -6.42, flagMat);
+  }
   // AC unit on wall above Baramda
   addBox(baseGroup, 0.85, 0.56, 0.32, 5.2, 3.84, -9.3, matTrim);
   addCyl(baseGroup, 0.2, 0.2, 0.06, 5.08, 4.12, -9.13, matDarkMetal, 12).rotation.x = Math.PI / 2;
