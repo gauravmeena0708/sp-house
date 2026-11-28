@@ -14,17 +14,8 @@
     overflow: hidden;
     user-select: none;
   }
-  #canvas-wrap {
-    position: fixed;
-    inset: 0;
-  }
-  canvas {
-    display: block;
-    width: 100%;
-    height: 100%;
-    outline: none;
-    cursor: grab;
-  }
+  #canvas-wrap { position: fixed; inset: 0; }
+  canvas { display: block; width: 100%; height: 100%; outline: none; cursor: grab; }
   canvas:active { cursor: grabbing; }
 
   .panel {
@@ -42,9 +33,7 @@
     border-color: rgba(82, 100, 128, 0.45);
     color: #e4ebf5;
   }
-  body.night .sub, body.night .controls h2, body.night .era-desc {
-    color: #a6b7cf;
-  }
+  body.night .sub, body.night .controls h2, body.night .era-desc { color: #a6b7cf; }
   body.night button {
     background: rgba(42, 52, 70, 0.85);
     border-color: rgba(90, 110, 140, 0.5);
@@ -56,239 +45,78 @@
   }
 
   header {
-    top: 14px;
-    left: 14px;
+    top: 14px; left: 14px;
     padding: 13px 16px;
     max-width: min(360px, calc(100vw - 74px));
     pointer-events: none;
   }
-  .eyebrow {
-    font-size: 10px;
-    letter-spacing: 1.8px;
-    font-weight: 700;
-    color: #4f775c;
-    text-transform: uppercase;
-  }
+  .eyebrow { font-size: 10px; letter-spacing: 1.8px; font-weight: 700; color: #4f775c; text-transform: uppercase; }
   body.night .eyebrow { color: #f6b95a; }
-  h1 {
-    font-size: 18px;
-    margin: 2px 0 4px;
-    letter-spacing: -0.4px;
-  }
-  .sub {
-    font-size: 12px;
-    color: #5c6e62;
-  }
+  h1 { font-size: 18px; margin: 2px 0 4px; letter-spacing: -0.4px; }
+  .sub { font-size: 12px; color: #5c6e62; }
 
   .controls {
-    right: 14px;
-    top: 14px;
-    width: 212px;
-    padding: 12px;
-    max-height: calc(100dvh - 130px);
+    right: 14px; top: 14px;
+    width: 214px; padding: 12px;
+    max-height: calc(100dvh - 135px);
     overflow-y: auto;
   }
-  .controls h2 {
-    font-size: 11px;
-    margin: 4px 0 7px;
-    color: #5c6e62;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-  }
-  .buttons {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 5px;
-  }
+  .controls h2 { font-size: 11px; margin: 4px 0 7px; color: #5c6e62; text-transform: uppercase; letter-spacing: 1px; }
+  .buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
   button {
-    font: inherit;
-    font-size: 12px;
-    color: #2c3d32;
-    background: #f2f5f0;
-    border: 1px solid #d7dfd4;
-    border-radius: 8px;
-    padding: 7px 6px;
-    cursor: pointer;
-    touch-action: manipulation;
+    font: inherit; font-size: 12px; color: #2c3d32;
+    background: #f2f5f0; border: 1px solid #d7dfd4; border-radius: 8px;
+    padding: 7px 6px; cursor: pointer; touch-action: manipulation;
     transition: background 0.15s, border-color 0.15s;
   }
-  button:hover, button.active {
-    background: #d7e7d5;
-    border-color: #7ea080;
-  }
+  button:hover, button.active { background: #d7e7d5; border-color: #7ea080; }
   button:focus-visible { outline: 2px solid #476d52; }
 
-  label {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 4px 2px;
-    font-size: 12px;
-    cursor: pointer;
-  }
+  label { display: flex; align-items: center; gap: 8px; padding: 4px 2px; font-size: 12px; cursor: pointer; }
   input[type="checkbox"] { accent-color: #4d7857; }
-  input[type="color"] {
-    width: 28px;
-    height: 22px;
-    border: 0;
-    background: none;
-    padding: 0;
-    cursor: pointer;
-  }
-  .sep {
-    height: 1px;
-    background: rgba(140, 155, 140, 0.28);
-    margin: 8px 0;
-  }
+  input[type="color"] { width: 28px; height: 22px; border: 0; background: none; padding: 0; cursor: pointer; }
+  .sep { height: 1px; background: rgba(140, 155, 140, 0.28); margin: 8px 0; }
 
-  /* Timeline Dock */
   .timeline-dock {
-    left: 50%;
-    bottom: 14px;
-    transform: translateX(-50%);
+    left: 50%; bottom: 14px; transform: translateX(-50%);
     width: min(760px, calc(100vw - 120px));
     padding: 10px 14px;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
+    display: flex; flex-direction: column; gap: 8px;
   }
-  .timeline-top {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    flex-wrap: wrap;
-  }
-  .era-title {
-    font-weight: 700;
-    font-size: 13px;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-  .era-badge {
-    font-size: 10px;
-    padding: 2px 7px;
-    border-radius: 99px;
-    background: #dce9da;
-    color: #2f5439;
-    font-weight: 700;
-    letter-spacing: 0.4px;
-  }
-  body.night .era-badge {
-    background: #463722;
-    color: #ffd085;
-  }
-  .era-desc {
-    font-size: 11.5px;
-    color: #55675b;
-  }
-  .timeline-actions {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-  }
-  .timeline-actions button {
-    padding: 5px 10px;
-    font-size: 11.5px;
-    font-weight: 600;
-  }
-  .era-steps {
-    display: grid;
-    grid-template-columns: repeat(6, 1fr);
-    gap: 5px;
-  }
-  .era-btn {
-    padding: 6px 4px;
-    text-align: center;
-    font-size: 11px;
-    font-weight: 600;
-    border-radius: 9px;
-  }
-  .era-btn small {
-    display: block;
-    font-weight: 400;
-    font-size: 9.5px;
-    opacity: 0.78;
-  }
+  .timeline-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .era-title { font-weight: 700; font-size: 13px; display: flex; align-items: center; gap: 8px; }
+  .era-badge { font-size: 10px; padding: 2px 7px; border-radius: 99px; background: #dce9da; color: #2f5439; font-weight: 700; }
+  body.night .era-badge { background: #463722; color: #ffd085; }
+  .era-desc { font-size: 11.5px; color: #55675b; }
+  .timeline-actions { display: flex; align-items: center; gap: 6px; }
+  .timeline-actions button { padding: 5px 10px; font-size: 11.5px; font-weight: 600; }
+  .era-steps { display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px; }
+  .era-btn { padding: 6px 4px; text-align: center; font-size: 11px; font-weight: 600; border-radius: 9px; }
+  .era-btn small { display: block; font-weight: 400; font-size: 9.5px; opacity: 0.78; }
 
-  .tools {
-    position: absolute;
-    right: 14px;
-    bottom: 14px;
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-  }
-  .tools button {
-    font-size: 16px;
-    width: 38px;
-    height: 38px;
-    padding: 0;
-    background: rgba(255, 255, 255, 0.92);
-    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.12);
-  }
-  body.night .tools button {
-    background: rgba(24, 32, 44, 0.9);
-  }
+  .tools { position: absolute; right: 14px; bottom: 14px; display: flex; flex-direction: column; gap: 6px; }
+  .tools button { font-size: 16px; width: 38px; height: 38px; padding: 0; background: rgba(255, 255, 255, 0.92); box-shadow: 0 3px 12px rgba(0, 0, 0, 0.12); }
+  body.night .tools button { background: rgba(24, 32, 44, 0.9); }
 
   .pin {
-    position: absolute;
-    transform: translate(-50%, -50%);
-    background: rgba(255, 255, 255, 0.9);
-    border: 1px solid #b7c5b5;
-    color: #2c3d32;
-    border-radius: 20px;
-    padding: 4px 9px;
-    white-space: nowrap;
-    font-size: 11px;
-    font-weight: 600;
-    pointer-events: none;
+    position: absolute; transform: translate(-50%, -50%);
+    background: rgba(255, 255, 255, 0.9); border: 1px solid #b7c5b5; color: #2c3d32;
+    border-radius: 20px; padding: 4px 9px; white-space: nowrap;
+    font-size: 11px; font-weight: 600; pointer-events: none;
     box-shadow: 0 3px 8px rgba(0, 0, 0, 0.12);
   }
-  body.night .pin {
-    background: rgba(22, 30, 42, 0.9);
-    border-color: #506684;
-    color: #e4ebf5;
-  }
+  body.night .pin { background: rgba(22, 30, 42, 0.9); border-color: #506684; color: #e4ebf5; }
   .hidden { display: none !important; }
 
-  #togglePanel {
-    display: none;
-    position: absolute;
-    right: 12px;
-    top: 12px;
-    width: 40px;
-    height: 40px;
-    font-size: 18px;
-    z-index: 5;
-  }
-  #err {
-    position: fixed;
-    inset: 35% 15% auto;
-    text-align: center;
-    background: #fff;
-    padding: 20px;
-    border-radius: 14px;
-    box-shadow: 0 10px 40px rgba(0,0,0,0.2);
-    z-index: 10;
-  }
+  #togglePanel { display: none; position: absolute; right: 12px; top: 12px; width: 40px; height: 40px; font-size: 18px; z-index: 5; }
+  #err { position: fixed; inset: 35% 15% auto; text-align: center; background: #fff; padding: 20px; border-radius: 14px; box-shadow: 0 10px 40px rgba(0,0,0,0.2); z-index: 10; }
 
   @media (max-width: 720px) {
     #togglePanel { display: block; }
     .controls.mobileClosed { display: none; }
     .controls { top: 60px; width: 190px; }
-    .timeline-dock {
-      left: 10px;
-      right: 58px;
-      bottom: 10px;
-      transform: none;
-      width: auto;
-      padding: 8px 10px;
-    }
-    .era-steps {
-      grid-template-columns: repeat(3, 1fr);
-    }
+    .timeline-dock { left: 10px; right: 58px; bottom: 10px; transform: none; width: auto; padding: 8px 10px; }
+    .era-steps { grid-template-columns: repeat(3, 1fr); }
     .tools { right: 10px; bottom: 10px; }
     .pin { font-size: 9.5px; padding: 3px 6px; }
   }
@@ -306,9 +134,9 @@
 <div id="canvas-wrap"></div>
 
 <header class="panel">
-  <div class="eyebrow">FAMILY HOME · 3D TIME CAPSULE</div>
+  <div class="eyebrow">FAMILY HOME · SATELLITE LAYOUT + 3D TIME CAPSULE</div>
   <h1>Our Village Home (2020–2026)</h1>
-  <div class="sub">Reconstructed from satellite overlay &amp; photos across years · Drag to orbit, scroll to zoom.</div>
+  <div class="sub">Satellite-traced footprint (5 blocks A–E, SH1, Shiv Mandir) · Drag to orbit, scroll to zoom.</div>
 </header>
 
 <button id="togglePanel" aria-label="Toggle controls">☰</button>
@@ -317,23 +145,25 @@
   <h2>Camera Views</h2>
   <div class="buttons">
     <button data-view="orbit" class="active">3D Aerial</button>
-    <button data-view="front">Main House</button>
-    <button data-view="courtyard">Courtyard</button>
+    <button data-view="front">Courtyard</button>
     <button data-view="gate">Gate &amp; SH1</button>
     <button data-view="rooftop">Rooftop</button>
+    <button data-view="back">Road View</button>
     <button data-view="top">Top Plan</button>
   </div>
   <div class="sep"></div>
   <h2>Layers</h2>
   <label><input type="checkbox" id="trees" checked> Trees &amp; garden</label>
   <label><input type="checkbox" id="furniture" checked> Cars &amp; furniture</label>
-  <label><input type="checkbox" id="walls" checked> Walls &amp; gate</label>
+  <label><input type="checkbox" id="walls" checked> Boundary walls &amp; gate</label>
   <label><input type="checkbox" id="surroundings" checked> SH1, Mandir &amp; fields</label>
   <label><input type="checkbox" id="labels" checked> Area labels</label>
   <div class="sep"></div>
+  <label><input type="checkbox" id="planColors"> Sketch block colours</label>
+  <div class="sep"></div>
   <h2>Paint Preview</h2>
-  <label><input type="color" id="paint" value="#3f5875"> Main house</label>
-  <label><input type="color" id="wingPaint" value="#808b9d"> Side wings</label>
+  <label><input type="color" id="paint" value="#3f5875"> Main house (A–B)</label>
+  <label><input type="color" id="wingPaint" value="#808b9d"> Side wings (C–E)</label>
   <div class="buttons">
     <button id="resetPaint">Era Default</button>
     <button id="spin">Auto Rotate</button>
@@ -371,7 +201,7 @@
 </div>
 
 <div id="pins"></div>
-<div id="err" class="hidden">WebGL is unavailable or failed to initialize. Please open this file in a modern browser (Chrome, Edge, Firefox, Safari) with hardware acceleration enabled.</div>
+<div id="err" class="hidden">WebGL is unavailable or failed to initialize. Please open this file in a modern browser with hardware acceleration enabled.</div>
 
 <script type="module">
 import * as THREE from 'three';
@@ -394,185 +224,110 @@ renderer.toneMappingExposure = 1.05;
 wrap.appendChild(renderer.domElement);
 
 const scene = new THREE.Scene();
-const camera = new THREE.PerspectiveCamera(44, window.innerWidth / window.innerHeight, 0.2, 260);
+const camera = new THREE.PerspectiveCamera(44, window.innerWidth / window.innerHeight, 0.2, 300);
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.enableDamping = true;
 controls.dampingFactor = 0.07;
 controls.maxPolarAngle = Math.PI / 2 - 0.025;
-controls.minDistance = 5;
-controls.maxDistance = 95;
+controls.minDistance = 6;
+controls.maxDistance = 135;
 
 // ---------------------------------------------------------------------------
-// Era Definitions (Reconstructed from images/ & plan.pdf)
+// Satellite-Traced Coordinates from village_house_3d_v2.html (768x1024 map)
+// ---------------------------------------------------------------------------
+const P = (x, z, y = 0) => new THREE.Vector3((x - 380) * 0.058, y, (z - 515) * 0.058);
+
+const boundary = [
+  [255,374],[291,391],[354,482],[535,318],[555,329],[574,375],[584,414],[606,440],
+  [641,461],[674,495],[709,562],[682,600],[643,638],[605,671],[566,701],[533,731],
+  [480,787],[430,840],[384,900],[345,955],[312,941],[281,916],[260,883],[224,831],
+  [181,777],[148,731],[111,684],[75,636],[49,597],[52,569],[79,538],[122,495],
+  [178,445],[215,412]
+];
+
+const blocks = [
+  { id: 'A', name: 'A · Red · G',      sketchColor: '#ce292a', floor: 1, poly: [[57,579],[167,456],[201,491],[145,535],[196,586],[127,660]], front: [3,4], label: [123,570] },
+  { id: 'B', name: 'B · Yellow · G+1', sketchColor: '#f6dc55', floor: 2, poly: [[127,660],[196,586],[245,644],[175,718]], front: [1,2], label: [186,652] },
+  { id: 'C', name: 'C · Blue · G',     sketchColor: '#355be5', floor: 1, poly: [[177,727],[208,686],[280,774],[241,819]], front: [1,2], label: [228,752] },
+  { id: 'D', name: 'D · Green · G',    sketchColor: '#70c943', floor: 1, poly: [[241,819],[309,741],[350,811],[292,883]], front: [1,2], label: [297,812] },
+  { id: 'E', name: 'E · Brown · G',    sketchColor: '#b9873c', floor: 1, poly: [[292,883],[350,811],[405,870],[345,942]], front: [1,2], label: [348,876] }
+];
+
+const courtPoly = [[255,382],[292,424],[318,493],[296,572],[274,644],[302,704],[335,760],[366,817],[343,858],[299,807],[264,750],[230,695],[191,649],[164,596],[152,548],[178,507],[217,458]];
+const pavePoly  = [[160,548],[219,495],[252,515],[280,588],[260,665],[222,684],[180,625]];
+const openPoly  = [[377,548],[453,534],[499,559],[504,613],[454,646],[421,710],[367,661],[363,600]];
+const roadPoly  = [[0,73],[155,38],[325,22],[518,35],[650,13],[768,-30],[768,52],[659,94],[520,115],[322,105],[155,130],[0,164]];
+const approachPoly = [[133,132],[180,121],[281,360],[255,391],[230,355]];
+
+// ---------------------------------------------------------------------------
+// Historical Eras (2020–2026)
 // ---------------------------------------------------------------------------
 const ERAS = {
   '2020-07': {
     label: 'Jul 2020 · Monsoon & Kutcha Courtyard',
     badge: '2020',
     desc: 'Lavender paint, terracotta boundary wall, packed-earth courtyard, younger trees, 4 parked cars & bamboo ladder.',
-    mainPaint: '#cbb8d9',
-    wingPaint: '#d5c4e0',
-    plinthPaint: '#c88088',
-    boundaryColor: '#c87058',
-    paved: false,
-    solar: false,
-    shadeNet: false,
-    garlands: false,
-    diwali: false,
-    shoeRack: false,
-    slide: false,
-    ladder: 'bamboo',
-    treeScale: 0.72,
-    sky: 0xcbd8df,
-    fog: 0xcbd8df,
-    sunColor: 0xfff5e4,
-    sunIntensity: 1.55,
-    hemiSky: 0xdbe8f0,
-    hemiGround: 0x7d705c,
-    hemiIntensity: 0.9,
-    night: false,
-    cars: ['xuv', 'dzire', 'alto', 'ecosport'],
-    moto: false
+    mainPaint: '#cbb8d9', wingPaint: '#d5c4e0', plinthPaint: '#c88088', boundaryColor: '#c87058',
+    paved: false, solar: false, shadeNet: false, garlands: false, diwali: false,
+    shoeRack: false, slide: false, ladder: 'bamboo', treeScale: 0.72,
+    sky: 0xcbd8df, fog: 0xcbd8df, sunColor: 0xfff5e4, sunIntensity: 1.55,
+    hemiSky: 0xdbe8f0, hemiGround: 0x7d705c, hemiIntensity: 0.9, night: false,
+    cars: ['xuv', 'dzire', 'alto', 'ecosport'], moto: false
   },
   '2022-04': {
     label: 'Apr 2022 · Courtyard Paving & Teal Paint',
     badge: '2022',
     desc: 'Repainted cyan-teal, red & grey interlocking brick pavers laid, concrete shoe-rack & kids’ slide added.',
-    mainPaint: '#2b8da8',
-    wingPaint: '#60b8cc',
-    plinthPaint: '#a86464',
-    boundaryColor: '#c4bfb2',
-    paved: true,
-    solar: false,
-    shadeNet: true,
-    garlands: false,
-    diwali: false,
-    shoeRack: true,
-    slide: true,
-    ladder: 'none',
-    treeScale: 0.84,
-    sky: 0xc8e0f0,
-    fog: 0xd6e6f0,
-    sunColor: 0xfff2dc,
-    sunIntensity: 2.0,
-    hemiSky: 0xdaf0ff,
-    hemiGround: 0x8f7a64,
-    hemiIntensity: 0.85,
-    night: false,
-    cars: ['xuv'],
-    moto: false
+    mainPaint: '#2b8da8', wingPaint: '#60b8cc', plinthPaint: '#a86464', boundaryColor: '#c4bfb2',
+    paved: true, solar: false, shadeNet: true, garlands: false, diwali: false,
+    shoeRack: true, slide: true, ladder: 'none', treeScale: 0.84,
+    sky: 0xc8e0f0, fog: 0xd6e6f0, sunColor: 0xfff2dc, sunIntensity: 2.0,
+    hemiSky: 0xdaf0ff, hemiGround: 0x8f7a64, hemiIntensity: 0.85, night: false,
+    cars: ['xuv'], moto: false
   },
   '2022-10': {
     label: 'Oct 2022 · Diwali Night',
     badge: 'Diwali',
     desc: 'Teal facade lit with colorful Diwali fairy lights & diyas along the verandah, green shade net & dark XUV300.',
-    mainPaint: '#236e87',
-    wingPaint: '#4c8ca3',
-    plinthPaint: '#8c5355',
-    boundaryColor: '#9e9b93',
-    paved: true,
-    solar: false,
-    shadeNet: true,
-    garlands: false,
-    diwali: true,
-    shoeRack: true,
-    slide: true,
-    ladder: 'none',
-    treeScale: 0.88,
-    sky: 0x0b1020,
-    fog: 0x0e1428,
-    sunColor: 0x6b82b8,
-    sunIntensity: 0.35,
-    hemiSky: 0x1b2645,
-    hemiGround: 0x1a1512,
-    hemiIntensity: 0.45,
-    night: true,
-    cars: ['xuv'],
-    moto: false
+    mainPaint: '#236e87', wingPaint: '#4c8ca3', plinthPaint: '#8c5355', boundaryColor: '#9e9b93',
+    paved: true, solar: false, shadeNet: true, garlands: false, diwali: true,
+    shoeRack: true, slide: true, ladder: 'none', treeScale: 0.88,
+    sky: 0x0b1020, fog: 0x0e1428, sunColor: 0x6b82b8, sunIntensity: 0.35,
+    hemiSky: 0x1b2645, hemiGround: 0x1a1512, hemiIntensity: 0.45, night: true,
+    cars: ['xuv'], moto: false
   },
   '2023-09': {
     label: 'Sep 2023 · Lush Monsoon Greenery',
     badge: '2023',
-    desc: 'Dense monsoon foliage & flowering vines climbing the electric pole, teal facade, XUV300 & motorcycle.',
-    mainPaint: '#2c8aa6',
-    wingPaint: '#5eaec2',
-    plinthPaint: '#a36262',
-    boundaryColor: '#bab6aa',
-    paved: true,
-    solar: false,
-    shadeNet: true,
-    garlands: false,
-    diwali: false,
-    shoeRack: true,
-    slide: true,
-    ladder: 'none',
-    treeScale: 0.94,
-    sky: 0xc5d1d4,
-    fog: 0xcdd7d9,
-    sunColor: 0xf4f6f8,
-    sunIntensity: 1.45,
-    hemiSky: 0xd6e2e6,
-    hemiGround: 0x6c735a,
-    hemiIntensity: 0.95,
-    night: false,
-    cars: ['xuv'],
-    moto: true
+    desc: 'Dense monsoon foliage & flowering vines, teal facade, dark XUV300 & motorcycle.',
+    mainPaint: '#2c8aa6', wingPaint: '#5eaec2', plinthPaint: '#a36262', boundaryColor: '#bab6aa',
+    paved: true, solar: false, shadeNet: true, garlands: false, diwali: false,
+    shoeRack: true, slide: true, ladder: 'none', treeScale: 0.94,
+    sky: 0xc5d1d4, fog: 0xcdd7d9, sunColor: 0xf4f6f8, sunIntensity: 1.45,
+    hemiSky: 0xd6e2e6, hemiGround: 0x6c735a, hemiIntensity: 0.95, night: false,
+    cars: ['xuv'], moto: true
   },
   '2025-12': {
     label: 'Dec 2025 · Rooftop Solar & Maturing Garden',
     badge: '2025',
-    desc: 'Two tilted solar panel arrays installed on the 2nd-floor roof, tall guava & papaya trees, Alto + XUV300.',
-    mainPaint: '#2c93ad',
-    wingPaint: '#57b5cb',
-    plinthPaint: '#9c5c5c',
-    boundaryColor: '#c0bcb0',
-    paved: true,
-    solar: true,
-    shadeNet: true,
-    garlands: false,
-    diwali: false,
-    shoeRack: true,
-    slide: true,
-    ladder: 'none',
-    treeScale: 1.0,
-    sky: 0xc9dff0,
-    fog: 0xd9e6ee,
-    sunColor: 0xffe9c8,
-    sunIntensity: 1.95,
-    hemiSky: 0xd8ecff,
-    hemiGround: 0x8a7962,
-    hemiIntensity: 0.85,
-    night: false,
-    cars: ['xuv', 'alto'],
-    moto: true
+    desc: 'Two tilted solar panel arrays installed on Block B (2F) roof, tall guava & papaya trees, Alto + XUV300.',
+    mainPaint: '#2c93ad', wingPaint: '#57b5cb', plinthPaint: '#9c5c5c', boundaryColor: '#c0bcb0',
+    paved: true, solar: true, shadeNet: true, garlands: false, diwali: false,
+    shoeRack: true, slide: true, ladder: 'none', treeScale: 1.0,
+    sky: 0xc9dff0, fog: 0xd9e6ee, sunColor: 0xffe9c8, sunIntensity: 1.95,
+    hemiSky: 0xd8ecff, hemiGround: 0x8a7962, hemiIntensity: 0.85, night: false,
+    cars: ['xuv', 'alto'], moto: true
   },
   '2026-11': {
     label: 'Nov 2026 · Present Day',
     badge: 'Latest',
     desc: 'Repainted slate-navy with white bands, cool grey wings, solar panels, marigold garlands & aluminum step-ladder.',
-    mainPaint: '#3f5875',
-    wingPaint: '#808b9d',
-    plinthPaint: '#a86464',
-    boundaryColor: '#c8c3b6',
-    paved: true,
-    solar: true,
-    shadeNet: true,
-    garlands: true,
-    diwali: false,
-    shoeRack: true,
-    slide: true,
-    ladder: 'aluminum',
-    treeScale: 1.05,
-    sky: 0xe6d3ca,
-    fog: 0xe4d9d2,
-    sunColor: 0xffd7b5,
-    sunIntensity: 1.8,
-    hemiSky: 0xf4ded4,
-    hemiGround: 0x877664,
-    hemiIntensity: 0.88,
-    night: false,
-    cars: ['xuv'],
-    moto: true
+    mainPaint: '#3f5875', wingPaint: '#808b9d', plinthPaint: '#a86464', boundaryColor: '#c8c3b6',
+    paved: true, solar: true, shadeNet: true, garlands: true, diwali: false,
+    shoeRack: true, slide: true, ladder: 'aluminum', treeScale: 1.05,
+    sky: 0xe6d3ca, fog: 0xe4d9d2, sunColor: 0xffd7b5, sunIntensity: 1.8,
+    hemiSky: 0xf4ded4, hemiGround: 0x877664, hemiIntensity: 0.88, night: false,
+    cars: ['xuv'], moto: true
   }
 };
 
@@ -584,20 +339,12 @@ let customWingPaint = null;
 let timelapseTimer = null;
 
 // ---------------------------------------------------------------------------
-// Deterministic RNG & Procedural Canvas Textures
+// Procedural Canvas Textures
 // ---------------------------------------------------------------------------
-let seed = 424242;
-function rand() {
-  seed = (1664525 * seed + 1013904223) >>> 0;
-  return seed / 4294967296;
-}
-
 function makeCanvasTex(w, h, drawFn, repeatX = 1, repeatY = 1) {
   const c = document.createElement('canvas');
-  c.width = w;
-  c.height = h;
-  const g = c.getContext('2d');
-  drawFn(g, w, h);
+  c.width = w; c.height = h;
+  drawFn(c.getContext('2d'), w, h);
   const t = new THREE.CanvasTexture(c);
   t.wrapS = THREE.RepeatWrapping;
   t.wrapT = THREE.RepeatWrapping;
@@ -607,111 +354,78 @@ function makeCanvasTex(w, h, drawFn, repeatX = 1, repeatY = 1) {
 }
 
 const texPavers = makeCanvasTex(256, 256, (g, w, h) => {
-  g.fillStyle = '#9a8b7c';
-  g.fillRect(0, 0, w, h);
-  const rows = 8, cols = 4;
-  const rh = h / rows, cw = w / cols;
-  for (let r = 0; r < rows; r++) {
-    for (let c = 0; c < cols; c++) {
-      const isRedRow = (r % 4 === 1 || r % 4 === 2);
-      const x = c * cw + (r % 2) * (cw * 0.5) - cw * 0.25;
-      const y = r * rh;
-      const shade = 0.92 + ((r * 7 + c * 13) % 5) * 0.03;
-      if (isRedRow) {
-        g.fillStyle = `rgb(${Math.round(182 * shade)}, ${Math.round(115 * shade)}, ${Math.round(102 * shade)})`;
-      } else {
-        g.fillStyle = `rgb(${Math.round(196 * shade)}, ${Math.round(186 * shade)}, ${Math.round(170 * shade)})`;
-      }
-      g.fillRect(x + 2, y + 2, cw - 4, rh - 4);
-      g.fillRect(x + w + 2, y + 2, cw - 4, rh - 4);
-    }
+  g.fillStyle = '#9a8b7c'; g.fillRect(0, 0, w, h);
+  const rows = 8, cols = 4, rh = h / rows, cw = w / cols;
+  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+    const isRed = (r % 4 === 1 || r % 4 === 2);
+    const x = c * cw + (r % 2) * (cw * 0.5) - cw * 0.25, y = r * rh;
+    const s = 0.92 + ((r * 7 + c * 13) % 5) * 0.03;
+    g.fillStyle = isRed
+      ? `rgb(${Math.round(182*s)},${Math.round(115*s)},${Math.round(102*s)})`
+      : `rgb(${Math.round(196*s)},${Math.round(186*s)},${Math.round(170*s)})`;
+    g.fillRect(x + 2, y + 2, cw - 4, rh - 4);
+    g.fillRect(x + w + 2, y + 2, cw - 4, rh - 4);
   }
-}, 10, 7);
+}, 0.28, 0.28);
 
 const texDirt = makeCanvasTex(256, 256, (g, w, h) => {
-  g.fillStyle = '#bfa27d';
-  g.fillRect(0, 0, w, h);
+  g.fillStyle = '#bfa27d'; g.fillRect(0, 0, w, h);
   for (let i = 0; i < 900; i++) {
-    const x = (i * 73) % w;
-    const y = (i * 137) % h;
     g.fillStyle = i % 7 === 0 ? 'rgba(105,135,72,0.38)' : (i % 2 === 0 ? 'rgba(165,135,98,0.45)' : 'rgba(212,186,148,0.4)');
-    g.fillRect(x, y, 3 + (i % 6), 2 + (i % 5));
+    g.fillRect((i * 73) % w, (i * 137) % h, 3 + (i % 6), 2 + (i % 5));
   }
-}, 8, 8);
+}, 0.2, 0.2);
 
 const texTerrazzo = makeCanvasTex(128, 128, (g, w, h) => {
-  g.fillStyle = '#cfc8ba';
-  g.fillRect(0, 0, w, h);
+  g.fillStyle = '#cfc8ba'; g.fillRect(0, 0, w, h);
   for (let i = 0; i < 120; i++) {
     g.fillStyle = i % 3 === 0 ? '#f0ede6' : (i % 3 === 1 ? '#8c8881' : '#b2aba0');
     g.fillRect((i * 41) % w, (i * 89) % h, 4 + (i % 5), 3 + (i % 4));
   }
-}, 8, 3);
+}, 4, 2);
 
 const texSkirting = makeCanvasTex(128, 64, (g, w, h) => {
-  g.fillStyle = '#8b857e';
-  g.fillRect(0, 0, w, h);
+  g.fillStyle = '#8b857e'; g.fillRect(0, 0, w, h);
   for (let x = 0; x < w; x += 32) {
-    g.fillStyle = '#dcd4c8';
-    g.fillRect(x + 2, 4, 28, h - 8);
-    g.fillStyle = '#4e5b66';
-    g.beginPath();
-    g.arc(x + 16, h / 2, 9, 0, Math.PI * 2);
-    g.fill();
+    g.fillStyle = '#dcd4c8'; g.fillRect(x + 2, 4, 28, h - 8);
+    g.fillStyle = '#4e5b66'; g.beginPath(); g.arc(x + 16, h / 2, 9, 0, Math.PI * 2); g.fill();
   }
-}, 14, 1);
+}, 8, 1);
 
 const texParapetTiles = makeCanvasTex(128, 64, (g, w, h) => {
-  g.fillStyle = '#e8e4da';
-  g.fillRect(0, 0, w, h);
+  g.fillStyle = '#e8e4da'; g.fillRect(0, 0, w, h);
   for (let i = 0; i < 2; i++) {
     const x = i * 64;
     g.fillStyle = i === 0 ? '#274d8a' : '#d6d4cc';
     g.fillRect(x + 4, 6, 56, h - 12);
-    g.strokeStyle = '#33404d';
-    g.lineWidth = 2;
-    g.strokeRect(x + 4, 6, 56, h - 12);
+    g.strokeStyle = '#33404d'; g.lineWidth = 2; g.strokeRect(x + 4, 6, 56, h - 12);
     g.fillStyle = i === 0 ? '#3a6bb5' : '#e6e4dc';
-    g.beginPath();
-    g.arc(x + 32, h / 2, 18, 0, Math.PI * 2);
-    g.fill();
+    g.beginPath(); g.arc(x + 32, h / 2, 18, 0, Math.PI * 2); g.fill();
   }
-}, 10, 1);
+}, 6, 1);
 
 const texSolar = makeCanvasTex(128, 128, (g, w, h) => {
-  g.fillStyle = '#182b4d';
-  g.fillRect(0, 0, w, h);
-  g.strokeStyle = '#7ea3d4';
-  g.lineWidth = 2;
-  for (let x = 0; x <= w; x += 16) {
-    g.beginPath(); g.moveTo(x, 0); g.lineTo(x, h); g.stroke();
-  }
-  for (let y = 0; y <= h; y += 32) {
-    g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke();
-  }
+  g.fillStyle = '#182b4d'; g.fillRect(0, 0, w, h);
+  g.strokeStyle = '#7ea3d4'; g.lineWidth = 2;
+  for (let x = 0; x <= w; x += 16) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, h); g.stroke(); }
+  for (let y = 0; y <= h; y += 32) { g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke(); }
 }, 3, 2);
 
 const texJali = makeCanvasTex(64, 64, (g, w, h) => {
   g.clearRect(0, 0, w, h);
-  g.strokeStyle = '#ece9df';
-  g.lineWidth = 4;
-  g.beginPath();
-  g.moveTo(0, 0); g.lineTo(w, h);
-  g.moveTo(w, 0); g.lineTo(0, h);
-  g.stroke();
+  g.strokeStyle = '#ece9df'; g.lineWidth = 4;
+  g.beginPath(); g.moveTo(0, 0); g.lineTo(w, h); g.moveTo(w, 0); g.lineTo(0, h); g.stroke();
   g.strokeRect(1, 1, w - 2, h - 2);
-}, 10, 4);
+}, 8, 3);
 
 const texFields = makeCanvasTex(256, 256, (g, w, h) => {
-  g.fillStyle = '#75914b';
-  g.fillRect(0, 0, w, h);
+  g.fillStyle = '#75914b'; g.fillRect(0, 0, w, h);
   for (let y = 0; y < h; y += 32) {
     g.fillStyle = (y / 32) % 3 === 0 ? '#88a152' : ((y / 32) % 3 === 1 ? '#6b8744' : '#96a656');
     g.fillRect(0, y, w, 30);
-    g.fillStyle = 'rgba(60,72,38,0.22)';
-    g.fillRect(0, y + 30, w, 2);
+    g.fillStyle = 'rgba(60,72,38,0.22)'; g.fillRect(0, y + 30, w, 2);
   }
-}, 12, 12);
+}, 14, 14);
 
 // ---------------------------------------------------------------------------
 // Lighting
@@ -720,20 +434,20 @@ const hemiLight = new THREE.HemisphereLight(0xf4ded4, 0x877664, 0.88);
 scene.add(hemiLight);
 
 const sunLight = new THREE.DirectionalLight(0xffd7b5, 1.8);
-sunLight.position.set(22, 34, 24);
+sunLight.position.set(25, 40, 22);
 sunLight.castShadow = true;
 sunLight.shadow.mapSize.set(2048, 2048);
 sunLight.shadow.camera.near = 5;
-sunLight.shadow.camera.far = 110;
-sunLight.shadow.camera.left = -32;
-sunLight.shadow.camera.right = 32;
-sunLight.shadow.camera.top = 32;
-sunLight.shadow.camera.bottom = -32;
+sunLight.shadow.camera.far = 140;
+sunLight.shadow.camera.left = -45;
+sunLight.shadow.camera.right = 45;
+sunLight.shadow.camera.top = 45;
+sunLight.shadow.camera.bottom = -45;
 sunLight.shadow.bias = -0.0005;
 scene.add(sunLight);
 
 // ---------------------------------------------------------------------------
-// Shared Materials (updated dynamically per era / paint picker)
+// Shared Materials
 // ---------------------------------------------------------------------------
 const matMainPaint = new THREE.MeshStandardMaterial({ color: 0x3f5875, roughness: 0.78 });
 const matWingPaint = new THREE.MeshStandardMaterial({ color: 0x808b9d, roughness: 0.78 });
@@ -752,7 +466,26 @@ const matSolar = new THREE.MeshStandardMaterial({ map: texSolar, roughness: 0.25
 const matJali = new THREE.MeshStandardMaterial({ map: texJali, transparent: true, alphaTest: 0.3, side: THREE.DoubleSide, roughness: 0.6 });
 const matShadeNet = new THREE.MeshStandardMaterial({ color: 0x165e33, transparent: true, opacity: 0.88, side: THREE.DoubleSide, roughness: 0.85 });
 
-// Helper to add meshes cleanly
+// ---------------------------------------------------------------------------
+// Geometry Helpers (Polygon Extrusion + Edge-Aligned Facade Builders)
+// ---------------------------------------------------------------------------
+function extrudePoly(poly, yBase, height, mat, cast = true, receive = true) {
+  const shape = new THREE.Shape();
+  poly.forEach(([x, z], i) => {
+    const pt = P(x, z);
+    if (i === 0) shape.moveTo(pt.x, -pt.z);
+    else shape.lineTo(pt.x, -pt.z);
+  });
+  shape.closePath();
+  const geo = new THREE.ExtrudeGeometry(shape, { depth: height, bevelEnabled: false });
+  geo.rotateX(-Math.PI / 2);
+  const mesh = new THREE.Mesh(geo, mat);
+  mesh.position.y = yBase;
+  mesh.castShadow = cast;
+  mesh.receiveShadow = receive;
+  return mesh;
+}
+
 function addBox(parent, w, h, d, x, y, z, mat, cast = true, receive = true) {
   const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
   m.position.set(x, y + h / 2, z);
@@ -769,19 +502,26 @@ function addCyl(parent, rTop, rBot, h, x, y, z, mat, seg = 10) {
   parent.add(m);
   return m;
 }
-function addWindow(parent, w, h, x, y, z, rotY = 0, chhajja = true) {
+function addEdgeWall(parent, ptA, ptB, y, h, thick, mat) {
+  const A = P(...ptA), B = P(...ptB);
+  const dx = B.x - A.x, dz = B.z - A.z;
+  const len = Math.hypot(dx, dz);
+  const m = new THREE.Mesh(new THREE.BoxGeometry(len, h, thick), mat);
+  m.position.set((A.x + B.x) / 2, y + h / 2, (A.z + B.z) / 2);
+  m.rotation.y = -Math.atan2(dz, dx);
+  m.castShadow = true;
+  m.receiveShadow = true;
+  parent.add(m);
+  return m;
+}
+function addWindow(parent, w, h, x, y, z, chhajja = true) {
   const g = new THREE.Group();
   g.position.set(x, y, z);
-  g.rotation.y = rotY;
   addBox(g, w + 0.16, h + 0.14, 0.1, 0, -0.07, 0, matTrim);
   addBox(g, w, h, 0.06, 0, 0, 0.03, matGlass, false, false);
-  for (let i = -2; i <= 2; i++) {
-    addBox(g, 0.03, h, 0.03, (i / 2) * (w * 0.42), 0, 0.07, matSilver, false, false);
-  }
+  for (let i = -2; i <= 2; i++) addBox(g, 0.03, h, 0.03, (i / 2) * (w * 0.42), 0, 0.07, matSilver, false, false);
   addBox(g, w, 0.035, 0.03, 0, h * 0.5, 0.07, matSilver, false, false);
-  if (chhajja) {
-    addBox(g, w + 0.32, 0.08, 0.42, 0, h + 0.07, 0.21, matTrim);
-  }
+  if (chhajja) addBox(g, w + 0.3, 0.08, 0.4, 0, h + 0.07, 0.2, matTrim);
   parent.add(g);
   return g;
 }
@@ -791,31 +531,30 @@ function addDoor(parent, w, h, x, y, z, matPanel = matWood, striped = false) {
   addBox(g, w + 0.14, h + 0.1, 0.12, 0, 0, 0, matTrim);
   addBox(g, w, h, 0.06, 0, 0, 0.04, matPanel);
   if (striped) {
-    addBox(g, 0.12, h * 0.86, 0.02, -w * 0.2, h * 0.07, 0.075, matTrim);
-    addBox(g, 0.12, h * 0.86, 0.02, w * 0.2, h * 0.07, 0.075, matTrim);
+    addBox(g, 0.11, h * 0.86, 0.02, -w * 0.2, h * 0.07, 0.075, matTrim);
+    addBox(g, 0.11, h * 0.86, 0.02, w * 0.2, h * 0.07, 0.075, matTrim);
   }
   addBox(g, 0.05, 0.14, 0.04, w * 0.34, h * 0.46, 0.08, matSilver);
   parent.add(g);
   return g;
 }
-function addIronRailing(parent, len, x, y, z, axis = 'x', xPattern = false) {
+function addIronRailing(parent, len, x, y, z, xPattern = false) {
   const g = new THREE.Group();
   g.position.set(x, y, z);
-  if (axis === 'z') g.rotation.y = Math.PI / 2;
   const count = Math.max(3, Math.round(len / 0.45));
-  addBox(g, len, 0.05, 0.05, 0, 0.52, 0, matDarkMetal);
+  addBox(g, len, 0.05, 0.05, 0, 0.5, 0, matDarkMetal);
   addBox(g, len, 0.04, 0.04, 0, 0.05, 0, matDarkMetal);
   for (let i = 0; i <= count; i++) {
     const px = (i / count - 0.5) * len;
-    addBox(g, 0.04, 0.54, 0.04, px, 0, 0, matDarkMetal);
+    addBox(g, 0.04, 0.52, 0.04, px, 0, 0, matDarkMetal);
     if (i < count) {
       const mx = px + len / count / 2;
       if (xPattern) {
-        addBox(g, 0.025, 0.44, 0.025, mx, 0.07, 0, matDarkMetal).rotation.z = 0.55;
-        addBox(g, 0.025, 0.44, 0.025, mx, 0.07, 0, matDarkMetal).rotation.z = -0.55;
+        addBox(g, 0.025, 0.42, 0.025, mx, 0.07, 0, matDarkMetal).rotation.z = 0.55;
+        addBox(g, 0.025, 0.42, 0.025, mx, 0.07, 0, matDarkMetal).rotation.z = -0.55;
       } else {
-        const ring = new THREE.Mesh(new THREE.TorusGeometry(0.11, 0.018, 6, 12), matDarkMetal);
-        ring.position.set(mx, 0.34, 0);
+        const ring = new THREE.Mesh(new THREE.TorusGeometry(0.1, 0.018, 6, 12), matDarkMetal);
+        ring.position.set(mx, 0.33, 0);
         g.add(ring);
       }
     }
@@ -833,286 +572,219 @@ const wallsGroup = new THREE.Group();
 const surroundingsGroup = new THREE.Group();
 const treesGroup = new THREE.Group();
 const furnitureGroup = new THREE.Group();
-const eraDynamicGroup = new THREE.Group();
 
-scene.add(baseGroup, courtyardGroup, wallsGroup, surroundingsGroup, treesGroup, furnitureGroup, eraDynamicGroup);
+scene.add(baseGroup, courtyardGroup, wallsGroup, surroundingsGroup, treesGroup, furnitureGroup);
 
-// ---------------------------------------------------------------------------
-// 1. Buildings Along the SW Edge (Brown 1F -> Green 1F -> Blue 1F -> Yellow 2F -> Red 1F)
-//    Building line sits around z = -11..-4, facing +Z into the courtyard.
-// ---------------------------------------------------------------------------
+const blockMaterials = [];
 let solarGroup, shadeNetGroup, garlandsGroup, diwaliGroup;
+let matCourtyard, floodMesh;
 
-function buildBuildings() {
-  // --- YELLOW (2-FLOOR MAIN BLOCK): x = -1.2 to +3.4 (width 4.6), z = -12.5 to -4.7 (depth 7.8) ---
-  const yx = 1.1, yz = -8.6, yw = 4.6, yd = 7.8;
-  addBox(baseGroup, yw + 0.15, 0.4, yd + 0.15, yx, 0, yz, matPlinth);
-  // Ground floor
-  addBox(baseGroup, yw, 3.15, yd, yx, 0.4, yz, matMainPaint);
-  addWindow(baseGroup, 1.5, 1.25, yx - 0.7, 1.25, yz + yd / 2, 0, true);
-  // White vertical architectural bands framing the 2-story bay
-  addBox(baseGroup, 0.28, 6.4, 0.08, yx - yw / 2 + 0.16, 0.4, yz + yd / 2 + 0.02, matTrim);
-  addBox(baseGroup, 0.28, 6.4, 0.08, yx + 0.55, 0.4, yz + yd / 2 + 0.02, matTrim);
-  // Horizontal floor-divider cornice
-  addBox(baseGroup, yw + 0.25, 0.14, yd + 0.25, yx, 3.55, yz, matTrim);
-  // 2nd Floor: left room + recessed right balcony
-  addBox(baseGroup, 2.85, 3.1, yd, yx - 0.87, 3.69, yz, matMainPaint);
-  addBox(baseGroup, 1.75, 3.1, yd - 2.3, yx + 1.42, 3.69, yz - 1.15, matMainPaint);
-  // 2nd-floor front grilled window + floodlight
-  addWindow(baseGroup, 1.35, 1.3, yx - 0.85, 4.65, yz + yd / 2, 0, true);
-  addBox(baseGroup, 0.22, 0.16, 0.14, yx - 0.3, 5.2, yz + yd / 2 + 0.12, matDarkMetal);
-  // 2nd-floor balcony double doors + railing
-  addDoor(baseGroup, 1.2, 2.2, yx + 1.4, 3.72, yz + yd / 2 - 2.3, matWood);
-  addIronRailing(baseGroup, 1.75, yx + 1.42, 3.72, yz + yd / 2 - 0.08, 'x', false);
-  // 2nd-floor roof slab & 3rd-level parapet
-  addBox(baseGroup, yw + 0.3, 0.18, yd + 0.3, yx, 6.79, yz, matTrim);
-  addBox(baseGroup, yw + 0.25, 0.12, yd + 0.25, yx, 6.97, yz, matRoof);
-  addBox(baseGroup, yw + 0.2, 0.65, 0.18, yx, 7.09, yz - yd / 2, matMainPaint);
-  addBox(baseGroup, 0.18, 0.65, yd + 0.2, yx - yw / 2, 7.09, yz, matMainPaint);
-  addBox(baseGroup, 1.9, 0.55, 0.18, yx - 1.3, 7.09, yz + yd / 2, matMainPaint);
-  addIronRailing(baseGroup, 2.5, yx + 1.0, 7.09, yz + yd / 2, 'x', true);
-
-  // Solar Panels (toggled in 2025–2026)
+// ---------------------------------------------------------------------------
+// 1. Build 5 Satellite-Traced Blocks (A-E) with Detailed Facades
+// ---------------------------------------------------------------------------
+function buildBlocks() {
   solarGroup = new THREE.Group();
-  for (const sx of [yx - 1.05, yx + 1.1]) {
-    const panel = new THREE.Group();
-    panel.position.set(sx, 7.75, yz - 1.2);
-    addBox(panel, 0.08, 0.65, 0.08, -0.7, -0.65, -0.7, matSilver);
-    addBox(panel, 0.08, 0.65, 0.08, 0.7, -0.65, -0.7, matSilver);
-    addBox(panel, 0.08, 0.35, 0.08, -0.7, -0.65, 0.7, matSilver);
-    addBox(panel, 0.08, 0.35, 0.08, 0.7, -0.65, 0.7, matSilver);
-    const pv = new THREE.Mesh(new THREE.BoxGeometry(1.95, 0.06, 2.05), matSolar);
-    pv.rotation.x = 0.24;
-    pv.castShadow = true;
-    panel.add(pv);
-    solarGroup.add(panel);
-  }
-  baseGroup.add(solarGroup);
-
-  // --- RED (1-FLOOR MAIN VERANDAH & L-SHAPED GATE-SIDE UTILITY): x = +3.4 to +12.6 ---
-  const rx = 7.4, rz = -8.6, rw = 8.0, rd = 7.8;
-  addBox(baseGroup, rw, 0.4, rd, rx, 0, rz, matPlinth);
-  addBox(baseGroup, rw, 3.15, rd - 2.6, rx, 0.4, rz - 1.3, matMainPaint);
-  // Verandah floor & plinth
-  addBox(baseGroup, rw + 0.1, 0.4, 2.7, rx, 0, rz + 2.6, matPlinth);
-  addBox(baseGroup, rw + 0.1, 0.04, 2.7, rx, 0.4, rz + 2.6, matTerrazzo);
-  // Front verandah steps
-  for (let s = 0; s < 2; s++) {
-    addBox(baseGroup, 5.4, 0.18 * (2 - s), 0.36, rx - 0.5, 0, rz + 4.12 + s * 0.34, matMainPaint);
-  }
-  // Verandah pillars & jali lattice front
-  for (const px of [3.55, 6.2, 8.8, 11.25]) {
-    addBox(baseGroup, 0.22, 2.8, 0.22, px, 0.44, rz + 3.82, matTrim);
-  }
-  // Jali screen panels along verandah front
-  addBox(baseGroup, 2.45, 2.35, 0.04, 4.88, 0.45, rz + 3.82, matJali, false, false);
-  addBox(baseGroup, 2.4, 2.35, 0.04, 7.5, 0.45, rz + 3.82, matJali, false, false);
-  addDoor(baseGroup, 1.05, 2.2, 9.55, 0.44, rz + 3.82, matSilver);
-  // Green shade net inside jali (2022–2026)
   shadeNetGroup = new THREE.Group();
-  addBox(shadeNetGroup, 5.1, 1.35, 0.02, 6.15, 1.45, rz + 3.76, matShadeNet, false, false);
-  baseGroup.add(shadeNetGroup);
-
-  // Marigold garlands (2026)
   garlandsGroup = new THREE.Group();
-  const marigoldMat = new THREE.MeshStandardMaterial({ color: 0xe6841c, roughness: 0.7 });
-  for (let g = 0; g < 3; g++) {
-    for (let k = 0; k <= 8; k++) {
-      const t = k / 8;
-      const gx = 4.2 + g * 1.65 + t * 1.4;
-      const gy = 2.75 - Math.sin(t * Math.PI) * 0.45;
-      const bead = new THREE.Mesh(new THREE.SphereGeometry(0.065, 6, 6), marigoldMat);
-      bead.position.set(gx, gy, rz + 3.86);
-      garlandsGroup.add(bead);
-    }
-  }
-  baseGroup.add(garlandsGroup);
-
-  // Verandah roof, decorative blue/white tile fascia, AC unit & ornate iron railing
-  addBox(baseGroup, rw + 0.25, 0.16, 2.95, rx, 3.24, rz + 2.6, matTrim);
-  addBox(baseGroup, rw + 0.2, 0.36, 2.9, rx, 3.4, rz + 2.6, matParapetTile);
-  addBox(baseGroup, rw + 0.2, 0.08, rd + 0.1, rx, 3.76, rz, matRoof);
-  // AC outdoor unit on wall above verandah
-  addBox(baseGroup, 0.85, 0.56, 0.32, 6.5, 3.86, rz + 2.4, matTrim);
-  addCyl(baseGroup, 0.2, 0.2, 0.06, 6.38, 4.14, rz + 2.57, matDarkMetal, 12).rotation.x = Math.PI / 2;
-  // Ornate rooftop iron railing
-  addIronRailing(baseGroup, rw, rx, 3.84, rz + 3.95, 'x', false);
-  addIronRailing(baseGroup, 4.8, rx + rw / 2, 3.84, rz + 1.5, 'z', false);
-  // Back parapet on Red 1F
-  addBox(baseGroup, rw, 0.6, 0.18, rx, 3.84, rz - rd / 2, matMainPaint);
-
-  // Red L-shaped Gate-Side Utility Room + Corrugated Tin Lean-to Shed (x = +11.4 to +13.8)
-  addBox(baseGroup, 2.3, 2.65, 3.2, 12.5, 0.4, rz - 0.5, matMainPaint);
-  addDoor(baseGroup, 1.0, 2.15, 12.1, 0.4, rz + 1.12, matWood);
-  const tinMat = new THREE.MeshStandardMaterial({ color: 0x627378, roughness: 0.65, metalness: 0.3, side: THREE.DoubleSide });
-  const tinRoof = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.06, 3.5), tinMat);
-  tinRoof.position.set(12.6, 2.95, rz + 0.8);
-  tinRoof.rotation.x = 0.14;
-  tinRoof.castShadow = true;
-  baseGroup.add(tinRoof);
-  // Tin shed support poles
-  addCyl(baseGroup, 0.04, 0.04, 2.7, 13.7, 0.1, rz + 2.3, matWood, 6);
-  // Desert cooler on wheels near utility door
-  addBox(baseGroup, 0.68, 1.15, 0.55, 11.15, 0.68, rz + 1.4, new THREE.MeshStandardMaterial({ color: 0xd9cfab, roughness: 0.6 }));
-
-  // --- BLUE (1-FLOOR CONNECTING WING): x = -5.6 to -1.2 (width 4.4), z = -12.3 to -5.5 ---
-  const bx = -3.4, bz = -8.9, bw = 4.4, bd = 6.8;
-  addBox(baseGroup, bw, 0.4, bd, bx, 0, bz, matPlinth);
-  addBox(baseGroup, bw, 3.0, bd, bx, 0.4, bz, matWingPaint);
-  addBox(baseGroup, bw, 0.65, 0.05, bx, 0.4, bz + bd / 2 + 0.02, matSkirting);
-  addDoor(baseGroup, 1.05, 2.15, bx + 0.8, 0.42, bz + bd / 2, matDarkMetal, true);
-  addWindow(baseGroup, 1.2, 1.15, bx - 1.0, 1.25, bz + bd / 2, 0, true);
-  addBox(baseGroup, bw + 0.2, 0.15, bd + 0.2, bx, 3.4, bz, matTrim);
-  addBox(baseGroup, bw, 0.55, 0.18, bx, 3.55, bz - bd / 2, matWingPaint);
-  addIronRailing(baseGroup, bw, bx, 3.55, bz + bd / 2, 'x', true);
-
-  // --- GREEN (1-FLOOR COURTYARD WING): x = -10.8 to -5.6 (width 5.2), z = -12.3 to -5.3 ---
-  const gx = -8.2, gz = -8.8, gw = 5.2, gd = 7.0;
-  addBox(baseGroup, gw + 0.15, 0.4, gd + 0.9, gx, 0, gz + 0.45, matPlinth);
-  addBox(baseGroup, gw + 0.15, 0.04, 0.9, gx, 0.4, gz + gd / 2 + 0.45, matTerrazzo);
-  addBox(baseGroup, gw, 3.0, gd, gx, 0.4, gz, matWingPaint);
-  addBox(baseGroup, gw, 0.65, 0.05, gx, 0.4, gz + gd / 2 + 0.02, matSkirting);
-  // Blue steps in front of Green wing
-  for (let s = 0; s < 2; s++) {
-    addBox(baseGroup, 2.4, 0.18 * (2 - s), 0.34, gx + 0.4, 0, gz + gd / 2 + 1.05 + s * 0.32, matMainPaint);
-  }
-  addDoor(baseGroup, 1.0, 2.1, gx - 0.1, 0.42, gz + gd / 2, matWood);
-  addWindow(baseGroup, 1.35, 1.15, gx - 1.6, 1.25, gz + gd / 2, 0, true);
-  addWindow(baseGroup, 1.2, 1.15, gx + 1.5, 1.25, gz + gd / 2, 0, true);
-  addBox(baseGroup, gw + 0.25, 0.15, gd + 0.25, gx, 3.4, gz, matTrim);
-  addBox(baseGroup, gw, 0.55, 0.18, gx, 3.55, gz - gd / 2, matWingPaint);
-  addIronRailing(baseGroup, gw, gx, 3.55, gz + gd / 2, 'x', true);
-
-  // --- BROWN (1-FLOOR END BLOCK): x = -15.2 to -10.8 (width 4.4), z = -12.3 to -6.2 ---
-  const brx = -13.0, brz = -9.25, brw = 4.4, brd = 6.1;
-  addBox(baseGroup, brw, 0.38, brd, brx, 0, brz, matPlinth);
-  addBox(baseGroup, brw, 2.85, brd, brx, 0.38, brz, matWingPaint);
-  addBox(baseGroup, brw + 0.15, 0.14, brd + 0.15, brx, 3.23, brz, matRoof);
-  addBox(baseGroup, brw, 0.45, 0.16, brx, 3.37, brz - brd / 2, matWingPaint);
-  addBox(baseGroup, 0.16, 0.45, brd, brx - brw / 2, 3.37, brz, matWingPaint);
-  addDoor(baseGroup, 0.95, 2.0, brx + 0.6, 0.38, brz + brd / 2, matWood);
-
-  // --- DIWALI 2022 FAIRY LIGHTS & DIYAS ---
   diwaliGroup = new THREE.Group();
-  const stringColors = [0xff4d4d, 0xffd23f, 0x4dff88, 0x4db8ff, 0xff66cc];
-  // Vertical hanging fairy lights on 2nd-story facade
-  for (let i = 0; i < 6; i++) {
-    const lx = yx - 2.0 + i * 0.78;
-    for (let j = 0; j < 10; j++) {
-      const ly = 6.6 - j * 0.42;
-      const col = stringColors[(i + j) % stringColors.length];
-      const bulb = new THREE.Mesh(
-        new THREE.SphereGeometry(0.055, 6, 6),
-        new THREE.MeshBasicMaterial({ color: col })
-      );
-      bulb.position.set(lx, ly, yz + yd / 2 + 0.14);
-      diwaliGroup.add(bulb);
+
+  blocks.forEach((b, idx) => {
+    const matBody = (idx <= 1 ? matMainPaint : matWingPaint).clone();
+    const matRoofCol = matRoof.clone();
+    blockMaterials.push({ b, matBody, matRoofCol });
+
+    const wallH = b.floor * 3.1;
+    // Plinth, main extruded mass, cornice, roof slab
+    baseGroup.add(extrudePoly(b.poly, 0, 0.38, matPlinth));
+    baseGroup.add(extrudePoly(b.poly, 0.38, wallH, matBody));
+    baseGroup.add(extrudePoly(b.poly, 0.38 + wallH, 0.16, matTrim));
+    baseGroup.add(extrudePoly(b.poly, 0.54 + wallH, 0.08, matRoofCol));
+
+    // Parapet walls around all edges except front (which gets railing)
+    const roofY = 0.62 + wallH;
+    for (let k = 0; k < b.poly.length; k++) {
+      if (k === b.front[0]) continue;
+      addEdgeWall(baseGroup, b.poly[k], b.poly[(k + 1) % b.poly.length], roofY, 0.45, 0.14, matBody);
     }
-  }
-  // Horizontal fairy lights along Red verandah parapet
-  for (let i = 0; i < 24; i++) {
-    const lx = 3.5 + i * 0.33;
-    const col = stringColors[i % stringColors.length];
-    const bulb = new THREE.Mesh(
-      new THREE.SphereGeometry(0.055, 6, 6),
-      new THREE.MeshBasicMaterial({ color: col })
-    );
-    bulb.position.set(lx, 3.65, rz + 4.08);
-    diwaliGroup.add(bulb);
-  }
-  // Warm point lights for Diwali glow
-  const warmLight1 = new THREE.PointLight(0xffb85c, 2.6, 16);
-  warmLight1.position.set(6.8, 3.2, rz + 4.6);
-  diwaliGroup.add(warmLight1);
-  const warmLight2 = new THREE.PointLight(0xffcf7d, 2.2, 14);
-  warmLight2.position.set(yx, 5.2, yz + yd / 2 + 1.2);
-  diwaliGroup.add(warmLight2);
-  baseGroup.add(diwaliGroup);
+
+    // Build edge-aligned facade facing into the courtyard (+local Z)
+    const A = P(...b.poly[b.front[0]]), B = P(...b.poly[b.front[1]]);
+    const dx = B.x - A.x, dz = B.z - A.z;
+    const len = Math.hypot(dx, dz);
+    // Compute outward normal toward courtyard (+local Z)
+    const facade = new THREE.Group();
+    facade.position.set((A.x + B.x) / 2, 0, (A.z + B.z) / 2);
+    facade.rotation.y = Math.atan2(-dz, dx) + Math.PI;
+    baseGroup.add(facade);
+
+    // Raised verandah/apron & steps in front of each block
+    addBox(facade, len, 0.36, 1.35, 0, 0, 0.68, matPlinth);
+    addBox(facade, len, 0.04, 1.35, 0, 0.36, 0.68, matTerrazzo);
+    for (let s = 0; s < 2; s++) {
+      addBox(facade, Math.min(2.6, len * 0.45), 0.18 * (2 - s), 0.32, -len * 0.18, 0, 1.5 + s * 0.3, matBody);
+    }
+
+    if (b.id === 'A') {
+      // RED (G): Main Verandah with pillars, jali, shade net, marigold garlands, AC & ornate railing
+      addBox(facade, len, 0.6, 0.06, 0, 0.4, 0.03, matSkirting);
+      for (const px of [-len * 0.45, -len * 0.15, len * 0.15, len * 0.45]) {
+        addBox(facade, 0.2, 2.9, 0.2, px, 0.4, 1.2, matTrim);
+      }
+      addBox(facade, len * 0.56, 2.3, 0.04, -len * 0.15, 0.42, 1.2, matJali, false, false);
+      addDoor(facade, 1.0, 2.15, len * 0.3, 0.42, 1.18, matSilver);
+
+      // Verandah canopy + decorative blue/white circle parapet fascia + arched railing
+      addBox(facade, len + 0.15, 0.14, 1.45, 0, 3.3, 0.72, matTrim);
+      addBox(facade, len + 0.1, 0.34, 0.16, 0, 3.44, 1.38, matParapetTile);
+      addIronRailing(facade, len, 0, 3.78, 1.38, false);
+
+      // AC outdoor unit above verandah
+      addBox(facade, 0.85, 0.55, 0.32, -len * 0.1, 3.78, 0.2, matTrim);
+      addCyl(facade, 0.19, 0.19, 0.06, -len * 0.1 - 0.12, 4.05, 0.37, matDarkMetal, 12).rotation.x = Math.PI / 2;
+
+      // Green shade net (2022–2026)
+      addBox(shadeNetGroup, len * 0.55, 1.3, 0.02, -len * 0.15, 1.4, 1.14, matShadeNet, false, false);
+      facade.add(shadeNetGroup);
+
+      // Marigold garlands (2026)
+      const marigoldMat = new THREE.MeshStandardMaterial({ color: 0xe6841c, roughness: 0.7 });
+      for (let g = 0; g < 3; g++) {
+        for (let k = 0; k <= 6; k++) {
+          const t = k / 6;
+          const gx = -len * 0.42 + g * (len * 0.24) + t * (len * 0.2);
+          const gy = 2.8 - Math.sin(t * Math.PI) * 0.4;
+          const bead = new THREE.Mesh(new THREE.SphereGeometry(0.06, 6, 6), marigoldMat);
+          bead.position.set(gx, gy, 1.26);
+          garlandsGroup.add(bead);
+        }
+      }
+      facade.add(garlandsGroup);
+
+      // Utility / tin-shed extension on the gate-side wing of Block A
+      const gatePt = P(...b.poly[2]);
+      const tinMat = new THREE.MeshStandardMaterial({ color: 0x627378, roughness: 0.65, metalness: 0.3, side: THREE.DoubleSide });
+      const shed = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.06, 2.4), tinMat);
+      shed.position.set(gatePt.x + 0.5, 2.85, gatePt.z + 0.5);
+      shed.rotation.set(0.15, -0.7, 0);
+      shed.castShadow = true;
+      baseGroup.add(shed);
+    } else if (b.id === 'B') {
+      // YELLOW (G+1): 2-story block with white vertical bands, balcony, solar panels & Diwali lights
+      addBox(facade, 0.26, 6.2, 0.08, -len * 0.42, 0.4, 0.04, matTrim);
+      addBox(facade, 0.26, 6.2, 0.08, len * 0.08, 0.4, 0.04, matTrim);
+      addBox(facade, len + 0.15, 0.14, 0.22, 0, 3.48, 0.08, matTrim);
+      addWindow(facade, 1.35, 1.2, -len * 0.17, 1.25, 0.04, true);
+      addDoor(facade, 0.95, 2.1, len * 0.28, 0.42, 0.04, matWood);
+
+      // 2nd floor: grilled window + recessed balcony canopy & railing
+      addWindow(facade, 1.3, 1.25, -len * 0.17, 4.4, 0.04, true);
+      addDoor(facade, 1.0, 2.15, len * 0.28, 3.62, 0.04, matWood);
+      addBox(facade, len * 0.45, 0.14, 1.15, len * 0.26, 6.6, 0.55, matTrim);
+      addIronRailing(facade, len * 0.45, len * 0.26, 3.62, 0.95, false);
+      addIronRailing(facade, len, 0, roofY + 0.02, 0.04, true);
+
+      // 2 Tilted Solar Panel Arrays on Block B roof (2025–2026)
+      for (const sx of [-1.05, 1.05]) {
+        const panel = new THREE.Group();
+        panel.position.set(sx, roofY + 0.72, -1.6);
+        addBox(panel, 0.08, 0.65, 0.08, -0.65, -0.65, -0.65, matSilver);
+        addBox(panel, 0.08, 0.65, 0.08, 0.65, -0.65, -0.65, matSilver);
+        addBox(panel, 0.08, 0.35, 0.08, -0.65, -0.65, 0.65, matSilver);
+        addBox(panel, 0.08, 0.35, 0.08, 0.65, -0.65, 0.65, matSilver);
+        const pv = new THREE.Mesh(new THREE.BoxGeometry(1.85, 0.06, 1.95), matSolar);
+        pv.rotation.x = 0.25; pv.castShadow = true;
+        panel.add(pv);
+        solarGroup.add(panel);
+      }
+      facade.add(solarGroup);
+
+      // Diwali 2022 fairy lights on Block B facade
+      const cols = [0xff4d4d, 0xffd23f, 0x4dff88, 0x4db8ff, 0xff66cc];
+      for (let i = 0; i < 6; i++) {
+        const lx = -len * 0.4 + i * (len * 0.16);
+        for (let j = 0; j < 10; j++) {
+          const bulb = new THREE.Mesh(
+            new THREE.SphereGeometry(0.055, 6, 6),
+            new THREE.MeshBasicMaterial({ color: cols[(i + j) % cols.length] })
+          );
+          bulb.position.set(lx, 6.4 - j * 0.45, 0.18);
+          diwaliGroup.add(bulb);
+        }
+      }
+      const warmL = new THREE.PointLight(0xffb85c, 2.8, 18);
+      warmL.position.set(0, 4.2, 2.2);
+      diwaliGroup.add(warmL);
+      facade.add(diwaliGroup);
+    } else {
+      // BLUE (C), GREEN (D), BROWN (E): 1-floor wings with patterned skirting, doors, windows & X-railing
+      addBox(facade, len, 0.6, 0.06, 0, 0.4, 0.03, matSkirting);
+      addDoor(facade, 0.95, 2.1, -len * 0.2, 0.42, 0.04, b.id === 'C' ? matDarkMetal : matWood, b.id === 'C');
+      if (len > 3.2) addWindow(facade, 1.25, 1.15, len * 0.22, 1.22, 0.04, true);
+      addIronRailing(facade, len, 0, roofY + 0.02, 0.04, true);
+    }
+  });
 }
 
 // ---------------------------------------------------------------------------
-// 2. Courtyard, Boundary Walls, Main Gate, Neighbor White Wall & Electric Pole
+// 2. Plot Ground, Courtyard Pavers, Boundary Walls, Main Gate & Neighbor Wall
 // ---------------------------------------------------------------------------
-let matCourtyard, floodMesh;
+function buildPlotAndWalls() {
+  // Raised plot plinth & earth surface
+  baseGroup.add(extrudePoly(boundary, -0.4, 0.4, new THREE.MeshStandardMaterial({ color: 0x99835f, roughness: 0.95 }), false, true));
+  const plotEarth = extrudePoly(boundary, 0.002, 0.01, new THREE.MeshStandardMaterial({ map: texDirt, roughness: 0.95 }), false, true);
+  courtyardGroup.add(plotEarth);
 
-function buildCourtyardAndWalls() {
-  // Base earth ground
-  const ground = new THREE.Mesh(
-    new THREE.PlaneGeometry(36, 36),
-    new THREE.MeshStandardMaterial({ map: texDirt, roughness: 0.95 })
-  );
-  ground.rotation.x = -Math.PI / 2;
-  ground.position.set(0, 0, 2);
-  ground.receiveShadow = true;
-  courtyardGroup.add(ground);
-
-  // Courtyard paved area (in front of buildings)
+  // Courtyard paved polygon (switches between pavers and dirt per era)
   matCourtyard = new THREE.MeshStandardMaterial({ map: texPavers, roughness: 0.85 });
-  const pavedMesh = new THREE.Mesh(new THREE.PlaneGeometry(25.5, 14.5), matCourtyard);
-  pavedMesh.rotation.x = -Math.PI / 2;
-  pavedMesh.position.set(-0.5, 0.015, 2.2);
-  pavedMesh.receiveShadow = true;
-  courtyardGroup.add(pavedMesh);
+  courtyardGroup.add(extrudePoly(pavePoly, 0.02, 0.015, matCourtyard, false, true));
 
-  // Monsoon flood water plane (July 9, 2020)
+  // Monsoon flood water plane (Jul 2020 toggle)
   floodMesh = new THREE.Mesh(
-    new THREE.PlaneGeometry(90, 90),
+    new THREE.PlaneGeometry(110, 110),
     new THREE.MeshStandardMaterial({ color: 0x8f7454, roughness: 0.15, metalness: 0.15, transparent: true, opacity: 0.82 })
   );
   floodMesh.rotation.x = -Math.PI / 2;
-  floodMesh.position.set(0, 0.08, 6);
+  floodMesh.position.set(2, 0.07, 2);
   floodMesh.visible = false;
   courtyardGroup.add(floodMesh);
 
-  // Boundary walls
-  // SW back wall behind buildings
-  addBox(wallsGroup, 31.5, 1.4, 0.25, -0.5, 0, -12.6, matBoundary);
-  // SE left/back boundary wall
-  addBox(wallsGroup, 0.25, 1.35, 29.0, -16.0, 0, 1.9, matBoundary);
-  // NE / South orchard boundary wall
-  addBox(wallsGroup, 31.5, 1.35, 0.25, -0.5, 0, 16.4, matBoundary);
-  // NW / Gate-side boundary wall (+X side) with Main Gate gap at z = -3.8 to +0.2
-  addBox(wallsGroup, 0.25, 1.4, 8.8, 15.2, 0, -8.2, matBoundary);
-  addBox(wallsGroup, 0.25, 1.4, 16.2, 15.2, 0, 8.3, matBoundary);
-
-  // Ornate Black-and-White Main Gate (at x = +15.2, z = -1.8)
-  for (const gz of [-3.7, 0.1]) {
-    addBox(wallsGroup, 0.55, 2.05, 0.55, 15.2, 0, gz, matMainPaint);
-    addBox(wallsGroup, 0.68, 0.14, 0.68, 15.2, 2.05, gz, matTrim);
+  // Boundary walls around traced polygon, skipping gate edge (0 -> 1)
+  for (let i = 1; i < boundary.length; i++) {
+    addEdgeWall(wallsGroup, boundary[i], boundary[(i + 1) % boundary.length], 0, 1.25, 0.18, matBoundary);
   }
-  for (let i = 0; i < 14; i++) {
-    addBox(wallsGroup, 0.05, 1.75, 0.04, 15.2, 0.12, -3.45 + i * 0.25, matDarkMetal);
-  }
-  for (const gy of [0.22, 0.85, 1.55]) {
-    addBox(wallsGroup, 0.07, 0.08, 3.6, 15.2, gy, -1.8, matDarkMetal);
-  }
-  addBox(wallsGroup, 0.08, 0.22, 3.6, 15.2, 1.2, -1.8, matTrim);
 
-  // Neighbor's Tall White Blank 2-Story Wall next to Main Gate (x = +15.6, z = +5.2)
-  const whiteWallMat = new THREE.MeshStandardMaterial({ color: 0xe9e7e2, roughness: 0.88 });
-  addBox(wallsGroup, 3.2, 0.45, 7.6, 16.6, 0, 5.2, new THREE.MeshStandardMaterial({ color: 0x9b968e, roughness: 0.9 }));
-  addBox(wallsGroup, 3.0, 5.6, 7.4, 16.6, 0.45, 5.2, whiteWallMat);
-  addBox(wallsGroup, 2.2, 1.6, 3.0, 16.6, 6.05, 6.5, whiteWallMat);
+  // Ornate Black-and-White Main Gate at boundary[0] -> boundary[1]
+  const gA = P(...boundary[0]), gB = P(...boundary[1]);
+  addBox(wallsGroup, 0.45, 1.9, 0.45, gA.x, 0, gA.z, matMainPaint);
+  addBox(wallsGroup, 0.58, 0.12, 0.58, gA.x, 1.9, gA.z, matTrim);
+  addBox(wallsGroup, 0.45, 1.9, 0.45, gB.x, 0, gB.z, matMainPaint);
+  addBox(wallsGroup, 0.58, 0.12, 0.58, gB.x, 1.9, gB.z, matTrim);
+  for (let t = 0.08; t <= 0.92; t += 0.08) {
+    addBox(wallsGroup, 0.05, 1.65, 0.05, gA.x + (gB.x - gA.x) * t, 0.1, gA.z + (gB.z - gA.z) * t, matDarkMetal);
+  }
+  addEdgeWall(wallsGroup, boundary[0], boundary[1], 1.55, 0.08, 0.09, matDarkMetal);
+  addEdgeWall(wallsGroup, boundary[0], boundary[1], 0.12, 0.08, 0.09, matDarkMetal);
 
-  // Tall Metal Y-Arm Electric Pole with 3 Ceramic Insulators (courtyard/garden edge)
-  const poleX = 6.6, poleZ = 8.4;
-  addCyl(wallsGroup, 0.06, 0.09, 7.8, poleX, 0, poleZ, matWood, 8);
-  const armL = addBox(wallsGroup, 0.06, 1.1, 0.06, poleX - 0.35, 7.2, poleZ, matDarkMetal);
-  armL.rotation.z = 0.6;
-  const armR = addBox(wallsGroup, 0.06, 1.1, 0.06, poleX + 0.35, 7.2, poleZ, matDarkMetal);
-  armR.rotation.z = -0.6;
-  for (const [ix, iy] of [[poleX - 0.72, 8.05], [poleX, 8.35], [poleX + 0.72, 8.05]]) {
-    addCyl(wallsGroup, 0.08, 0.1, 0.16, ix, iy, poleZ, matTrim, 8);
+  // Neighbor's Tall White Blank 2-Story Wall outside boundary[2] -> boundary[3]
+  const nWallMat = new THREE.MeshStandardMaterial({ color: 0xe8e6e0, roughness: 0.88 });
+  addEdgeWall(wallsGroup, [360, 465], [470, 365], 0, 5.8, 2.2, nWallMat);
+
+  // Tall Y-Arm Metal Electric Pole near courtyard/open ground edge
+  const polePt = P(315, 535);
+  addCyl(wallsGroup, 0.06, 0.09, 7.6, polePt.x, 0, polePt.z, matWood, 8);
+  addBox(wallsGroup, 0.06, 1.0, 0.06, polePt.x - 0.32, 7.1, polePt.z, matDarkMetal).rotation.z = 0.6;
+  addBox(wallsGroup, 0.06, 1.0, 0.06, polePt.x + 0.32, 7.1, polePt.z, matDarkMetal).rotation.z = -0.6;
+  for (const [ox, oy] of [[-0.68, 7.9], [0, 8.2], [0.68, 7.9]]) {
+    addCyl(wallsGroup, 0.08, 0.1, 0.16, polePt.x + ox, oy, polePt.z, matTrim, 8);
   }
 }
 
 // ---------------------------------------------------------------------------
-// 3. Surroundings: SH1 Highway, Approach Lane, Shiv Mandir & Agricultural Fields
+// 3. Surroundings: SH1 Highway, Approach Lane, Shiv Mandir & Fields
 // ---------------------------------------------------------------------------
 function buildSurroundings() {
-  // Infinite rural terrain fields
   const fields = new THREE.Mesh(
-    new THREE.PlaneGeometry(220, 220),
+    new THREE.PlaneGeometry(240, 240),
     new THREE.MeshStandardMaterial({ map: texFields, roughness: 0.95 })
   );
   fields.rotation.x = -Math.PI / 2;
@@ -1120,93 +792,63 @@ function buildSurroundings() {
   fields.receiveShadow = true;
   surroundingsGroup.add(fields);
 
-  // SH1 State Highway along the north/right approach (x = +34)
-  const roadMat = new THREE.MeshStandardMaterial({ color: 0x45494f, roughness: 0.9 });
-  addBox(surroundingsGroup, 6.5, 0.08, 160, 35, -0.04, 0, roadMat, false, true);
-  // Highway dashed center line
-  for (let z = -70; z <= 70; z += 8) {
-    addBox(surroundingsGroup, 0.22, 0.09, 3.5, 35, -0.03, z, matTrim, false, false);
-  }
+  // SH1 Highway & Approach Lane from satellite coords
+  surroundingsGroup.add(extrudePoly(roadPoly, -0.02, 0.04, new THREE.MeshStandardMaterial({ color: 0x4b5157, roughness: 0.9 }), false, true));
+  surroundingsGroup.add(extrudePoly(approachPoly, -0.01, 0.04, new THREE.MeshStandardMaterial({ color: 0xc2b299, roughness: 0.92 }), false, true));
 
-  // Approach lane from SH1 to Main Gate (x = +15.2 to +32, z = -1.8)
-  const laneMat = new THREE.MeshStandardMaterial({ color: 0xc2ab8a, roughness: 0.92 });
-  addBox(surroundingsGroup, 18.0, 0.06, 3.4, 24.0, -0.03, -1.8, laneMat, false, true);
-
-  // Shiv Mandir landmark beside the approach lane (x = +21.5, z = -5.8)
+  // Shiv Mandir landmark near approach lane & gate (from plan.pdf)
+  const mPt = P(248, 305);
   const mandirMat = new THREE.MeshStandardMaterial({ color: 0xf4e3c8, roughness: 0.8 });
-  addBox(surroundingsGroup, 3.2, 0.4, 3.2, 21.5, 0, -5.8, matPlinth);
-  addBox(surroundingsGroup, 2.6, 2.4, 2.6, 21.5, 0.4, -5.8, mandirMat);
-  const dome = new THREE.Mesh(new THREE.ConeGeometry(1.6, 1.8, 8), new THREE.MeshStandardMaterial({ color: 0xd97336, roughness: 0.6 }));
-  dome.position.set(21.5, 3.7, -5.8);
-  dome.castShadow = true;
+  addBox(surroundingsGroup, 3.0, 0.38, 3.0, mPt.x, 0, mPt.z, matPlinth);
+  addBox(surroundingsGroup, 2.4, 2.3, 2.4, mPt.x, 0.38, mPt.z, mandirMat);
+  const dome = new THREE.Mesh(new THREE.ConeGeometry(1.5, 1.7, 8), new THREE.MeshStandardMaterial({ color: 0xd97336, roughness: 0.6 }));
+  dome.position.set(mPt.x, 3.5, mPt.z); dome.castShadow = true;
   surroundingsGroup.add(dome);
-  // Saffron flag on Mandir
-  addCyl(surroundingsGroup, 0.025, 0.025, 1.1, 21.5, 4.5, -5.8, matSilver, 6);
-  addBox(surroundingsGroup, 0.55, 0.3, 0.02, 21.78, 5.2, -5.8, new THREE.MeshStandardMaterial({ color: 0xff6b1a }));
-
-  // Distant pond / water body (seen from rooftop in IMG_20251225163611)
-  const pond = new THREE.Mesh(
-    new THREE.CircleGeometry(14, 24),
-    new THREE.MeshStandardMaterial({ color: 0x628c8e, roughness: 0.2, metalness: 0.1 })
-  );
-  pond.rotation.x = -Math.PI / 2;
-  pond.position.set(-28, 0.02, 28);
-  surroundingsGroup.add(pond);
+  addCyl(surroundingsGroup, 0.025, 0.025, 1.0, mPt.x, 4.3, mPt.z, matSilver, 6);
+  addBox(surroundingsGroup, 0.5, 0.28, 0.02, mPt.x + 0.25, 4.95, mPt.z, new THREE.MeshStandardMaterial({ color: 0xff6b1a }));
 }
 
 // ---------------------------------------------------------------------------
-// 4. Vegetation (Trees, Guava, Papaya, Banana, Shrubs, Planters)
+// 4. Vegetation (Satellite-traced tree positions scaled by era)
 // ---------------------------------------------------------------------------
 function makeTree(x, z, h, r, palette) {
   const g = new THREE.Group();
   g.position.set(x, 0, z);
   addCyl(g, 0.09, 0.18, h * 0.55, 0, 0, 0, matWood, 7);
   for (let i = 0; i < 8; i++) {
-    const a = i * 2.399;
-    const rad = i === 0 ? 0 : r * (0.35 + (i % 3) * 0.22);
-    const leafMat = new THREE.MeshStandardMaterial({ color: palette[i % palette.length], roughness: 0.85 });
-    const puff = new THREE.Mesh(new THREE.DodecahedronGeometry(r * (0.48 + (i % 2) * 0.14), 1), leafMat);
+    const a = i * 2.399, rad = i === 0 ? 0 : r * (0.35 + (i % 3) * 0.22);
+    const puff = new THREE.Mesh(
+      new THREE.DodecahedronGeometry(r * (0.48 + (i % 2) * 0.14), 1),
+      new THREE.MeshStandardMaterial({ color: palette[i % palette.length], roughness: 0.85 })
+    );
     puff.scale.set(1, 0.72, 1);
     puff.position.set(Math.cos(a) * rad, h * (0.64 + (i % 3) * 0.12), Math.sin(a) * rad);
-    puff.castShadow = true;
-    puff.receiveShadow = true;
+    puff.castShadow = true; puff.receiveShadow = true;
     g.add(puff);
   }
   return g;
 }
-
 function makeBanana(x, z, h = 3.2) {
-  const g = new THREE.Group();
-  g.position.set(x, 0, z);
-  const stemMat = new THREE.MeshStandardMaterial({ color: 0x7b8f48, roughness: 0.8 });
-  const leafMat = new THREE.MeshStandardMaterial({ color: 0x5c8a3c, roughness: 0.7, side: THREE.DoubleSide });
-  addCyl(g, 0.06, 0.12, h * 0.78, 0, 0, 0, stemMat, 7);
+  const g = new THREE.Group(); g.position.set(x, 0, z);
+  addCyl(g, 0.06, 0.12, h * 0.78, 0, 0, 0, new THREE.MeshStandardMaterial({ color: 0x7b8f48 }), 7);
+  const lm = new THREE.MeshStandardMaterial({ color: 0x5c8a3c, roughness: 0.7, side: THREE.DoubleSide });
   for (let i = 0; i < 8; i++) {
-    const a = i * 2.399;
-    const leaf = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 1.65), leafMat);
-    leaf.position.set(Math.cos(a) * 0.75, h * 0.78, Math.sin(a) * 0.75);
-    leaf.rotation.order = 'YXZ';
-    leaf.rotation.y = -a + Math.PI / 2;
-    leaf.rotation.x = 1.18;
-    leaf.castShadow = true;
-    g.add(leaf);
+    const a = i * 2.399, leaf = new THREE.Mesh(new THREE.PlaneGeometry(0.48, 1.6), lm);
+    leaf.position.set(Math.cos(a) * 0.72, h * 0.78, Math.sin(a) * 0.72);
+    leaf.rotation.order = 'YXZ'; leaf.rotation.y = -a + Math.PI / 2; leaf.rotation.x = 1.18;
+    leaf.castShadow = true; g.add(leaf);
   }
   return g;
 }
-
 function makePapaya(x, z, h = 3.8) {
-  const g = new THREE.Group();
-  g.position.set(x, 0, z);
-  addCyl(g, 0.07, 0.11, h, 0, 0, 0, new THREE.MeshStandardMaterial({ color: 0x87825e, roughness: 0.85 }), 7);
-  const leafMat = new THREE.MeshStandardMaterial({ color: 0x4f7846, roughness: 0.75 });
+  const g = new THREE.Group(); g.position.set(x, 0, z);
+  addCyl(g, 0.07, 0.11, h, 0, 0, 0, new THREE.MeshStandardMaterial({ color: 0x87825e }), 7);
+  const lm = new THREE.MeshStandardMaterial({ color: 0x4f7846, roughness: 0.75 });
   for (let i = 0; i < 9; i++) {
-    const a = i * 2.399;
-    const frond = new THREE.Mesh(new THREE.ConeGeometry(0.45, 1.3, 5), leafMat);
-    frond.position.set(Math.cos(a) * 0.65, h - 0.1, Math.sin(a) * 0.65);
-    frond.rotation.z = -Math.cos(a) * 1.25;
-    frond.rotation.x = Math.sin(a) * 1.25;
-    frond.castShadow = true;
-    g.add(frond);
+    const a = i * 2.399, frond = new THREE.Mesh(new THREE.ConeGeometry(0.42, 1.25, 5), lm);
+    frond.position.set(Math.cos(a) * 0.62, h - 0.1, Math.sin(a) * 0.62);
+    frond.rotation.z = -Math.cos(a) * 1.25; frond.rotation.x = Math.sin(a) * 1.25;
+    frond.castShadow = true; g.add(frond);
   }
   return g;
 }
@@ -1216,107 +858,62 @@ function rebuildTrees(era) {
   const s = era.treeScale;
   const neemPal = [0x366138, 0x4a7841, 0x5d874b];
   const guavaPal = [0x4c7a3e, 0x679147, 0x7da34c];
-
-  // Key courtyard / compound trees observed in photos
-  const specs = [
-    // Neem / Ashoka tree in front of Red verandah (IMG20261128173914, IMG20230917_170158)
-    [3.8, 1.8, 5.4, 1.65, neemPal],
-    // Guava & Papaya cluster on right-center garden island (IMG20261128173925)
-    [9.2, 2.2, 5.2, 1.85, guavaPal],
-    [7.2, 3.6, 4.3, 1.45, guavaPal],
-    // Orchard / perimeter trees (NE & SE)
-    [13.4, 11.8, 5.5, 1.9, neemPal],
-    [6.5, 14.5, 5.8, 2.0, neemPal],
-    [-1.5, 14.8, 5.4, 1.85, guavaPal],
-    [-9.5, 14.4, 5.6, 1.9, neemPal],
-    [-14.6, 11.5, 5.2, 1.7, neemPal],
-    [-14.8, 2.5, 5.0, 1.65, guavaPal],
-    // Outside-plot village trees
-    [-22, -6, 6.2, 2.1, neemPal],
-    [-20, 18, 6.5, 2.2, neemPal],
-    [22, 16, 6.0, 2.0, neemPal],
-    [25, -14, 5.8, 1.9, guavaPal]
+  const treeCoords = [
+    [377,459],[421,421],[467,385],[510,361],[548,389],[578,466],[627,492],[653,543],
+    [618,592],[577,649],[527,702],[476,756],[422,811],[382,860],[346,710],[324,573],
+    [338,511],[533,530],[554,592],[352,652],[470,699],[391,500],[591,553],[500,470]
   ];
-  for (const [x, z, h, r, pal] of specs) {
-    const t = makeTree(x, z, h * s, r * s, pal);
-    treesGroup.add(t);
+  treeCoords.forEach(([tx, tz], i) => {
+    const p = P(tx, tz);
+    const h = (3.8 + (i % 4) * 0.65) * s;
+    const r = (1.35 + (i % 3) * 0.25) * s;
+    treesGroup.add(makeTree(p.x, p.z, h, r, i % 3 === 0 ? guavaPal : neemPal));
+  });
+  for (const [bx, bz] of [[298,474],[307,514],[338,691],[361,737]]) {
+    const p = P(bx, bz);
+    treesGroup.add(makeBanana(p.x, p.z, 3.2 * s));
   }
-
-  // Papaya & Banana clumps near NE/Gate garden (IMG20261128173925, IMG20261128173930)
-  treesGroup.add(makePapaya(10.6, 3.4, 3.9 * s));
-  treesGroup.add(makeBanana(13.6, 8.8, 3.4 * s));
-  treesGroup.add(makeBanana(14.0, 7.2, 3.1 * s));
-  treesGroup.add(makeBanana(-14.6, 6.5, 3.2 * s));
-
-  // Potted planters along Red verandah & Green wing
-  const potMat = new THREE.MeshStandardMaterial({ color: 0xac6b47, roughness: 0.8 });
-  const bushMat = new THREE.MeshStandardMaterial({ color: 0x4b783e, roughness: 0.8 });
-  for (let i = 0; i < 7; i++) {
-    const px = 4.0 + i * 1.15;
-    addCyl(treesGroup, 0.22, 0.16, 0.3, px, 0.42, -4.3, potMat, 8);
-    const b = new THREE.Mesh(new THREE.DodecahedronGeometry(0.24, 0), bushMat);
-    b.position.set(px, 0.85, -4.3);
-    treesGroup.add(b);
+  for (const [px, pz] of [[305,610],[322,660]]) {
+    const p = P(px, pz);
+    treesGroup.add(makePapaya(p.x, p.z, 3.8 * s));
   }
 }
 
 // ---------------------------------------------------------------------------
 // 5. Vehicles & Courtyard Furniture (Era-dependent)
 // ---------------------------------------------------------------------------
-function makeCar(x, z, rotY, colorHex, suv = true) {
+function makeCar(pt, rotY, colorHex, suv = true) {
   const g = new THREE.Group();
-  g.position.set(x, 0, z);
+  g.position.set(pt.x, 0, pt.z);
   g.rotation.y = rotY;
   const bodyMat = new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.35, metalness: 0.45 });
-  const h1 = suv ? 0.72 : 0.58;
-  const h2 = suv ? 0.58 : 0.48;
-  const len = suv ? 4.05 : 3.65;
-  addBox(g, 1.82, h1, len, 0, 0.28, 0, bodyMat);
-  addBox(g, 1.58, h2, len * 0.56, 0, 0.28 + h1, -0.15, bodyMat);
-  addBox(g, 1.48, h2 * 0.65, 0.08, 0, 0.34 + h1, len * 0.28, matGlass);
-  addBox(g, 1.48, h2 * 0.65, 0.08, 0, 0.34 + h1, -len * 0.28 - 0.15, matGlass);
-  // Wheels
+  const h1 = suv ? 0.72 : 0.58, h2 = suv ? 0.58 : 0.48, len = suv ? 3.9 : 3.55;
+  addBox(g, 1.78, h1, len, 0, 0.28, 0, bodyMat);
+  addBox(g, 1.54, h2, len * 0.56, 0, 0.28 + h1, -0.15, bodyMat);
+  addBox(g, 1.44, h2 * 0.65, 0.08, 0, 0.34 + h1, len * 0.28, matGlass);
+  addBox(g, 1.44, h2 * 0.65, 0.08, 0, 0.34 + h1, -len * 0.28 - 0.15, matGlass);
   const tireMat = new THREE.MeshStandardMaterial({ color: 0x1e2224, roughness: 0.85 });
-  for (const sx of [-0.88, 0.88]) {
-    for (const sz of [-len * 0.32, len * 0.32]) {
-      const w = addCyl(g, 0.34, 0.34, 0.22, sx, 0.34, sz, tireMat, 12);
-      w.rotation.z = Math.PI / 2;
-      w.position.y = 0.34;
-    }
+  for (const sx of [-0.85, 0.85]) for (const sz of [-len * 0.32, len * 0.32]) {
+    const w = addCyl(g, 0.33, 0.33, 0.22, sx, 0.33, sz, tireMat, 12);
+    w.rotation.z = Math.PI / 2; w.position.y = 0.33;
   }
-  // Yellow/white number plate & headlights
-  addBox(g, 0.48, 0.13, 0.04, 0, 0.42, len / 2 + 0.02, new THREE.MeshStandardMaterial({ color: 0xe6b422 }));
-  const lightMat = new THREE.MeshStandardMaterial({ color: 0xf5f2dc, emissive: 0x333020 });
-  addBox(g, 0.36, 0.14, 0.04, -0.62, 0.68, len / 2 + 0.02, lightMat);
-  addBox(g, 0.36, 0.14, 0.04, 0.62, 0.68, len / 2 + 0.02, lightMat);
+  addBox(g, 0.46, 0.13, 0.04, 0, 0.42, len / 2 + 0.02, new THREE.MeshStandardMaterial({ color: 0xe6b422 }));
   return g;
 }
 
-function makeCharpai(x, z, rotY = 0) {
-  const g = new THREE.Group();
-  g.position.set(x, 0, z);
-  g.rotation.y = rotY;
-  const frameMat = new THREE.MeshStandardMaterial({ color: 0x6b5040, roughness: 0.8 });
-  const weaveMat = new THREE.MeshStandardMaterial({ color: 0xd4be9b, roughness: 0.9 });
-  for (const lx of [-0.92, 0.92]) {
-    for (const lz of [-0.42, 0.42]) {
-      addBox(g, 0.08, 0.48, 0.08, lx, 0, lz, frameMat);
-    }
-  }
-  addBox(g, 2.0, 0.08, 0.96, 0, 0.44, 0, frameMat);
-  addBox(g, 1.88, 0.04, 0.86, 0, 0.5, 0, weaveMat);
+function makeCharpai(pt, rotY = 0) {
+  const g = new THREE.Group(); g.position.set(pt.x, 0, pt.z); g.rotation.y = rotY;
+  const fm = new THREE.MeshStandardMaterial({ color: 0x6b5040 }), wm = new THREE.MeshStandardMaterial({ color: 0xd4be9b });
+  for (const lx of [-0.9, 0.9]) for (const lz of [-0.42, 0.42]) addBox(g, 0.08, 0.48, 0.08, lx, 0, lz, fm);
+  addBox(g, 1.98, 0.08, 0.94, 0, 0.44, 0, fm);
+  addBox(g, 1.86, 0.04, 0.84, 0, 0.5, 0, wm);
   return g;
 }
 
-function makeChair(x, z, color = 0x453d38) {
-  const g = new THREE.Group();
-  g.position.set(x, 0, z);
+function makeChair(pt, color = 0x453d38) {
+  const g = new THREE.Group(); g.position.set(pt.x, 0, pt.z);
   const m = new THREE.MeshStandardMaterial({ color, roughness: 0.7 });
-  for (const lx of [-0.22, 0.22]) {
-    for (const lz of [-0.2, 0.2]) {
-      addBox(g, 0.045, 0.44, 0.045, lx, 0, lz, m);
-    }
-  }
+  for (const lx of [-0.22, 0.22]) for (const lz of [-0.2, 0.2]) addBox(g, 0.045, 0.44, 0.045, lx, 0, lz, m);
   addBox(g, 0.52, 0.05, 0.48, 0, 0.44, 0, m);
   addBox(g, 0.52, 0.46, 0.06, 0, 0.49, -0.21, m);
   return g;
@@ -1324,82 +921,60 @@ function makeChair(x, z, color = 0x453d38) {
 
 function rebuildFurnitureAndVehicles(era) {
   furnitureGroup.clear();
+  if (era.cars.includes('xuv')) furnitureGroup.add(makeCar(P(265, 465), -0.6, 0x263842, true));
+  if (era.cars.includes('alto')) furnitureGroup.add(makeCar(P(245, 530), -0.7, 0xeaece8, false));
+  if (era.cars.includes('dzire')) furnitureGroup.add(makeCar(P(285, 515), -0.65, 0x6f6e68, false));
+  if (era.cars.includes('ecosport')) furnitureGroup.add(makeCar(P(295, 480), -0.55, 0xf2f3ef, true));
 
-  // Parked cars per era
-  if (era.cars.includes('xuv')) furnitureGroup.add(makeCar(-0.5, 5.2, 0.25, 0x263842, true));
-  if (era.cars.includes('alto')) furnitureGroup.add(makeCar(-5.2, 2.8, -0.35, 0xeaece8, false));
-  if (era.cars.includes('dzire')) furnitureGroup.add(makeCar(3.2, 6.2, 0.12, 0x6f6e68, false));
-  if (era.cars.includes('ecosport')) furnitureGroup.add(makeCar(7.5, 5.5, -0.2, 0xf2f3ef, true));
-
-  // Motorcycle
   if (era.moto) {
-    const moto = new THREE.Group();
-    moto.position.set(1.8, 0, 1.6);
-    moto.rotation.y = 0.6;
-    addBox(moto, 0.26, 0.55, 1.55, 0, 0.35, 0, matDarkMetal);
-    addCyl(moto, 0.28, 0.28, 0.12, 0, 0.28, -0.58, matDarkMetal, 10).rotation.z = Math.PI / 2;
-    addCyl(moto, 0.28, 0.28, 0.12, 0, 0.28, 0.58, matDarkMetal, 10).rotation.z = Math.PI / 2;
+    const mPt = P(222, 520);
+    const moto = new THREE.Group(); moto.position.set(mPt.x, 0, mPt.z); moto.rotation.y = 0.5;
+    addBox(moto, 0.26, 0.55, 1.5, 0, 0.35, 0, matDarkMetal);
+    addCyl(moto, 0.27, 0.27, 0.12, 0, 0.27, -0.55, matDarkMetal, 10).rotation.z = Math.PI / 2;
+    addCyl(moto, 0.27, 0.27, 0.12, 0, 0.27, 0.55, matDarkMetal, 10).rotation.z = Math.PI / 2;
     furnitureGroup.add(moto);
   }
 
-  // Concrete shoe-rack / counter near Red verandah (2022–2026)
   if (era.shoeRack) {
-    addBox(furnitureGroup, 1.9, 0.72, 0.62, 10.6, 0, -2.5, new THREE.MeshStandardMaterial({ color: 0xbcb8ae, roughness: 0.85 }));
+    const sPt = P(205, 540);
+    addBox(furnitureGroup, 1.8, 0.7, 0.6, sPt.x, 0, sPt.z, new THREE.MeshStandardMaterial({ color: 0xbcb8ae })).rotation.y = -0.75;
   }
 
-  // Red & blue kids' slide (2022–2026)
   if (era.slide) {
-    const slideMat = new THREE.MeshStandardMaterial({ color: 0xd93644, roughness: 0.4 });
-    const blueMat = new THREE.MeshStandardMaterial({ color: 0x2359a8, roughness: 0.5 });
-    addBox(furnitureGroup, 0.5, 1.0, 0.12, 8.8, 0.42, -5.6, blueMat);
-    const chute = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.06, 1.4), slideMat);
-    chute.position.set(8.8, 0.92, -4.95);
-    chute.rotation.x = 0.62;
-    chute.castShadow = true;
+    const slPt = P(195, 558);
+    const chute = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.06, 1.35), new THREE.MeshStandardMaterial({ color: 0xd93644 }));
+    chute.position.set(slPt.x, 0.85, slPt.z); chute.rotation.set(0.6, -0.7, 0); chute.castShadow = true;
     furnitureGroup.add(chute);
   }
 
-  // Ladders (Bamboo A-frame in 2020, White Aluminum Step-ladder in 2026)
   if (era.ladder === 'bamboo') {
-    for (const lx of [10.4, 11.0]) {
-      const pole = addCyl(furnitureGroup, 0.035, 0.04, 2.8, lx, 0, 2.2, matWood, 6);
-      pole.rotation.x = 0.28;
-    }
+    const lPt = P(228, 625);
+    addCyl(furnitureGroup, 0.035, 0.04, 2.7, lPt.x, 0, lPt.z, matWood, 6).rotation.x = 0.28;
+    addCyl(furnitureGroup, 0.035, 0.04, 2.7, lPt.x + 0.5, 0, lPt.z + 0.3, matWood, 6).rotation.x = 0.28;
   } else if (era.ladder === 'aluminum') {
-    for (const lx of [10.8, 11.35]) {
-      const rail = addBox(furnitureGroup, 0.05, 2.6, 0.06, lx, 0, 2.2, matSilver);
-      rail.rotation.x = 0.2;
-    }
-    for (let s = 1; s <= 5; s++) {
-      addBox(furnitureGroup, 0.56, 0.04, 0.12, 11.075, s * 0.42, 2.0 + s * 0.08, matSilver);
-    }
+    const lPt = P(228, 625);
+    addBox(furnitureGroup, 0.05, 2.5, 0.06, lPt.x, 0, lPt.z, matSilver).rotation.x = 0.2;
+    addBox(furnitureGroup, 0.05, 2.5, 0.06, lPt.x + 0.5, 0, lPt.z, matSilver).rotation.x = 0.2;
   }
 
-  // Charpais, plastic chairs & moodha stools
-  furnitureGroup.add(makeCharpai(4.8, -1.5, 0.1));
-  furnitureGroup.add(makeCharpai(6.5, 0.2, 1.45));
-  furnitureGroup.add(makeChair(3.4, -1.8, 0x3b3532));
-  furnitureGroup.add(makeChair(6.2, -2.2, 0x3b3532));
-  furnitureGroup.add(makeChair(-5.0, -3.2, 0xd8d4ca));
-
-  // Moodha stools
-  const moodhaMat = new THREE.MeshStandardMaterial({ color: 0xc2955e, roughness: 0.85 });
-  addCyl(furnitureGroup, 0.34, 0.28, 0.48, 11.6, 0, 6.2, moodhaMat, 10);
-  addCyl(furnitureGroup, 0.34, 0.28, 0.48, 12.4, 0, 6.4, moodhaMat, 10);
+  furnitureGroup.add(makeCharpai(P(235, 572), -0.6));
+  furnitureGroup.add(makeCharpai(P(245, 610), 0.9));
+  furnitureGroup.add(makeChair(P(225, 590), 0x3b3532));
+  furnitureGroup.add(makeChair(P(255, 595), 0xd8d4ca));
 }
 
 // ---------------------------------------------------------------------------
-// Build Static Structures Once, Then Apply Era
+// Initialize Scene & Apply Era
 // ---------------------------------------------------------------------------
-buildBuildings();
-buildCourtyardAndWalls();
+buildBlocks();
+buildPlotAndWalls();
 buildSurroundings();
 
 function applyEra(eraKey) {
   currentEraKey = eraKey;
   const era = ERAS[eraKey];
+  const plan = document.getElementById('planColors').checked;
 
-  // UI Updates
   document.getElementById('eraLabel').textContent = era.label;
   document.getElementById('eraBadge').textContent = era.badge;
   document.getElementById('eraDesc').textContent = era.desc;
@@ -1407,37 +982,40 @@ function applyEra(eraKey) {
   document.querySelectorAll('.era-btn').forEach(b => b.classList.toggle('active', b.dataset.era === eraKey));
 
   const floodBtn = document.getElementById('floodToggle');
-  if (eraKey === '2020-07') {
-    floodBtn.classList.remove('hidden');
-  } else {
-    floodBtn.classList.add('hidden');
-    floodEnabled = false;
-    floodBtn.classList.remove('active');
-  }
+  if (eraKey === '2020-07') floodBtn.classList.remove('hidden');
+  else { floodBtn.classList.add('hidden'); floodEnabled = false; floodBtn.classList.remove('active'); }
   floodMesh.visible = floodEnabled && eraKey === '2020-07';
 
-  // Paint & Surface Updates
   const mainHex = customMainPaint || era.mainPaint;
   const wingHex = customWingPaint || era.wingPaint;
   document.getElementById('paint').value = mainHex;
   document.getElementById('wingPaint').value = wingHex;
+
   matMainPaint.color.set(mainHex);
   matWingPaint.color.set(wingHex);
   matPlinth.color.set(era.plinthPaint);
   matBoundary.color.set(era.boundaryColor);
 
+  blockMaterials.forEach(({ b, matBody, matRoofCol }, idx) => {
+    if (plan) {
+      matBody.color.set(b.sketchColor);
+      matRoofCol.color.set(b.sketchColor);
+    } else {
+      matBody.color.set(idx <= 1 ? mainHex : wingHex);
+      matRoofCol.color.set(0xc2bcb0);
+    }
+  });
+
   matCourtyard.map = era.paved ? texPavers : texDirt;
   matCourtyard.needsUpdate = true;
 
-  // Toggle Era Features
   solarGroup.visible = era.solar;
   shadeNetGroup.visible = era.shadeNet;
   garlandsGroup.visible = era.garlands;
   diwaliGroup.visible = era.diwali;
 
-  // Sky & Lighting
   scene.background = new THREE.Color(era.sky);
-  scene.fog = new THREE.FogExp2(era.fog, era.night ? 0.008 : 0.0045);
+  scene.fog = new THREE.FogExp2(era.fog, era.night ? 0.006 : 0.0032);
   sunLight.color.setHex(era.sunColor);
   sunLight.intensity = era.sunIntensity;
   hemiLight.color.setHex(era.hemiSky);
@@ -1449,15 +1027,15 @@ function applyEra(eraKey) {
 }
 
 // ---------------------------------------------------------------------------
-// Camera Presets & Area Labels
+// Camera Views & Area Labels
 // ---------------------------------------------------------------------------
 const VIEWS = {
-  orbit:     { pos: [20, 17, 25],   target: [1, 1.5, -1] },
-  front:     { pos: [4.5, 4.2, 13], target: [4.5, 2.8, -8] },
-  courtyard: { pos: [-9, 2.4, 7.5], target: [4, 2.4, -7] },
-  gate:      { pos: [26, 7.5, 8],   target: [13, 2.0, -1.5] },
-  rooftop:   { pos: [1.5, 8.6, -7], target: [-6, 1.8, 2] },
-  top:       { pos: [0, 44, 0.1],   target: [0, 0, 0] }
+  orbit:     { pos: [26, 28, 32],   target: [-1, 1.5, 2] },
+  front:     { pos: [6, 5.5, 9],    target: [-9, 2.2, 5] },
+  gate:      { pos: [4, 12, -26],   target: [-7, 2.0, -3] },
+  rooftop:   { pos: [-11, 9.2, 8],  target: [2, 1.5, 2] },
+  back:      { pos: [-26, 14, -22], target: [-4, 1.5, 2] },
+  top:       { pos: [0, 62, 0.1],   target: [0, 0, -2] }
 };
 
 function setView(name) {
@@ -1469,21 +1047,19 @@ function setView(name) {
 }
 
 const pinDefs = [
-  ['Main 2F House (Yellow)', [1.1, 7.6, -8.5]],
-  ['Verandah & Jali (Red)', [7.4, 4.4, -6.0]],
-  ['Side Wings (Blue/Green/Brown)', [-8.2, 4.2, -8.5]],
-  ['Courtyard', [1.5, 0.5, 2.0]],
-  ['Main Gate', [15.2, 2.6, -1.8]],
-  ['Shiv Mandir', [21.5, 5.5, -5.8]],
-  ['SH1 Highway', [34.5, 1.2, -4.0]],
-  ['Orchard / Open Ground', [6.5, 1.2, 12.0]]
+  ...blocks.map(b => [b.name, P(...b.label, b.floor * 3.1 + 1.4)]),
+  ['SH1 Highway', P(412, 70, 0.5)],
+  ['Shiv Mandir', P(248, 305, 4.5)],
+  ['Main Gate', P(266, 380, 2.4)],
+  ['Courtyard', P(242, 565, 0.5)],
+  ['Open Ground', P(435, 608, 0.5)],
+  ['Orchard / Garden', P(550, 620, 5.8)]
 ];
-const pins = pinDefs.map(([label, xyz]) => {
+const pins = pinDefs.map(([label, pos]) => {
   const el = document.createElement('div');
-  el.className = 'pin';
-  el.textContent = label;
+  el.className = 'pin'; el.textContent = label;
   document.getElementById('pins').appendChild(el);
-  return { el, pos: new THREE.Vector3(...xyz) };
+  return { el, pos };
 });
 
 function updatePins() {
@@ -1492,56 +1068,45 @@ function updatePins() {
   for (const { el, pos } of pins) {
     if (!show) { el.classList.add('hidden'); continue; }
     const p = pos.clone().project(camera);
-    const x = (p.x * 0.5 + 0.5) * w;
-    const y = (-p.y * 0.5 + 0.5) * h;
+    const x = (p.x * 0.5 + 0.5) * w, y = (-p.y * 0.5 + 0.5) * h;
     const visible = p.z < 1 && x > 40 && x < w - 40 && y > 60 && y < h - 100;
     el.classList.toggle('hidden', !visible);
-    if (visible) {
-      el.style.left = `${x}px`;
-      el.style.top = `${y}px`;
-    }
+    if (visible) { el.style.left = `${x}px`; el.style.top = `${y}px`; }
   }
 }
 
 // ---------------------------------------------------------------------------
 // Event Wiring
 // ---------------------------------------------------------------------------
-document.querySelectorAll('[data-view]').forEach(btn => {
-  btn.addEventListener('click', () => setView(btn.dataset.view));
-});
-document.querySelectorAll('.era-btn').forEach(btn => {
-  btn.addEventListener('click', () => {
-    stopTimelapse();
-    applyEra(btn.dataset.era);
-  });
-});
+document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => setView(b.dataset.view)));
+document.querySelectorAll('.era-btn').forEach(b => b.addEventListener('click', () => { stopTimelapse(); applyEra(b.dataset.era); }));
 
 document.getElementById('trees').addEventListener('change', e => treesGroup.visible = e.target.checked);
 document.getElementById('furniture').addEventListener('change', e => furnitureGroup.visible = e.target.checked);
 document.getElementById('walls').addEventListener('change', e => wallsGroup.visible = e.target.checked);
 document.getElementById('surroundings').addEventListener('change', e => surroundingsGroup.visible = e.target.checked);
+document.getElementById('planColors').addEventListener('change', () => applyEra(currentEraKey));
 
 document.getElementById('paint').addEventListener('input', e => {
+  document.getElementById('planColors').checked = false;
   customMainPaint = e.target.value;
-  matMainPaint.color.set(customMainPaint);
-});
-document.getElementById('wingPaint').addEventListener('input', e => {
-  customWingPaint = e.target.value;
-  matWingPaint.color.set(customWingPaint);
-});
-document.getElementById('resetPaint').addEventListener('click', () => {
-  customMainPaint = null;
-  customWingPaint = null;
   applyEra(currentEraKey);
 });
-
+document.getElementById('wingPaint').addEventListener('input', e => {
+  document.getElementById('planColors').checked = false;
+  customWingPaint = e.target.value;
+  applyEra(currentEraKey);
+});
+document.getElementById('resetPaint').addEventListener('click', () => {
+  document.getElementById('planColors').checked = false;
+  customMainPaint = null; customWingPaint = null;
+  applyEra(currentEraKey);
+});
 document.getElementById('spin').addEventListener('click', e => {
   autoRotate = !autoRotate;
-  controls.autoRotate = autoRotate;
-  controls.autoRotateSpeed = 1.2;
+  controls.autoRotate = autoRotate; controls.autoRotateSpeed = 1.1;
   e.target.classList.toggle('active', autoRotate);
 });
-
 document.getElementById('floodToggle').addEventListener('click', e => {
   floodEnabled = !floodEnabled;
   e.target.classList.toggle('active', floodEnabled);
@@ -1550,8 +1115,7 @@ document.getElementById('floodToggle').addEventListener('click', e => {
 
 function stopTimelapse() {
   if (timelapseTimer) {
-    clearInterval(timelapseTimer);
-    timelapseTimer = null;
+    clearInterval(timelapseTimer); timelapseTimer = null;
     document.getElementById('playTimeline').textContent = '▶ Timelapse';
     document.getElementById('playTimeline').classList.remove('active');
   }
@@ -1560,27 +1124,19 @@ document.getElementById('playTimeline').addEventListener('click', e => {
   if (timelapseTimer) { stopTimelapse(); return; }
   const keys = Object.keys(ERAS);
   let idx = keys.indexOf(currentEraKey);
-  e.target.textContent = '⏸ Pause';
-  e.target.classList.add('active');
-  timelapseTimer = setInterval(() => {
-    idx = (idx + 1) % keys.length;
-    applyEra(keys[idx]);
-  }, 2400);
+  e.target.textContent = '⏸ Pause'; e.target.classList.add('active');
+  timelapseTimer = setInterval(() => { idx = (idx + 1) % keys.length; applyEra(keys[idx]); }, 2400);
 });
 
 function zoomBy(factor) {
   const offset = camera.position.clone().sub(controls.target).multiplyScalar(factor);
   const len = offset.length();
-  if (len >= controls.minDistance && len <= controls.maxDistance) {
-    camera.position.copy(controls.target).add(offset);
-  }
+  if (len >= controls.minDistance && len <= controls.maxDistance) camera.position.copy(controls.target).add(offset);
 }
 document.getElementById('plus').addEventListener('click', () => zoomBy(0.84));
 document.getElementById('minus').addEventListener('click', () => zoomBy(1.18));
 document.getElementById('reset').addEventListener('click', () => setView('orbit'));
-document.getElementById('togglePanel').addEventListener('click', () => {
-  document.getElementById('controls').classList.toggle('mobileClosed');
-});
+document.getElementById('togglePanel').addEventListener('click', () => document.getElementById('controls').classList.toggle('mobileClosed'));
 
 window.addEventListener('resize', () => {
   camera.aspect = window.innerWidth / window.innerHeight;
@@ -1588,7 +1144,6 @@ window.addEventListener('resize', () => {
   renderer.setSize(window.innerWidth, window.innerHeight);
 });
 
-// Initialize & Animate
 applyEra('2026-11');
 setView('orbit');
 
