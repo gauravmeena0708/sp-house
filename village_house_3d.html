@@ -543,28 +543,28 @@ function buildHouseFromLayout() {
   addBox(baseGroup, 1.2, 0.65, 0.8, -19.8, 0, -14.3, new THREE.MeshStandardMaterial({ color: 0x456b8c, roughness: 0.8 }));
   addCyl(baseGroup, 0.36, 0.36, 0.24, -18.0, 0, -14.2, matDarkMetal, 12);
 
-  // --- Far Left Room R1 + Front Baramda (x = -16.8 to -12.6) ---
-  addBox(baseGroup, 4.2, 0.38, 5.2, -14.7, 0, -12.2, matPlinth);
-  addBox(baseGroup, 4.2, 2.95, 5.2, -14.7, 0.38, -12.2, matWingPaint);
-  addBox(baseGroup, 4.35, 0.14, 5.35, -14.7, 3.33, -12.2, matRoof);
+  // --- Far Left Room R1 + Front Baramda (x = -17.7 to -13.5) ---
+  addBox(baseGroup, 4.2, 0.38, 5.2, -15.6, 0, -12.2, matPlinth);
+  addBox(baseGroup, 4.2, 2.95, 5.2, -15.6, 0.38, -12.2, matWingPaint);
+  addBox(baseGroup, 4.35, 0.14, 5.35, -15.6, 3.33, -12.2, matRoof);
   // Left Baramda in front of R1
-  addBox(baseGroup, 3.8, 0.38, 2.0, -14.5, 0, -8.6, matPlinth);
-  addBox(baseGroup, 3.8, 0.04, 2.0, -14.5, 0.38, -8.6, matTerrazzo);
-  addBox(baseGroup, 3.8, 0.14, 2.1, -14.5, 3.25, -8.6, matTrim);
-  addBox(baseGroup, 0.18, 2.85, 0.18, -16.2, 0.4, -7.7, matTrim);
-  addBox(baseGroup, 0.18, 2.85, 0.18, -12.8, 0.4, -7.7, matTrim);
-  addDoor(baseGroup, 0.95, 2.1, -14.5, 0.42, -9.6, matWood);
+  addBox(baseGroup, 3.8, 0.38, 2.0, -15.4, 0, -8.6, matPlinth);
+  addBox(baseGroup, 3.8, 0.04, 2.0, -15.4, 0.38, -8.6, matTerrazzo);
+  addBox(baseGroup, 3.8, 0.14, 2.1, -15.4, 3.25, -8.6, matTrim);
+  addBox(baseGroup, 0.18, 2.85, 0.18, -17.1, 0.4, -7.7, matTrim);
+  addBox(baseGroup, 0.18, 2.85, 0.18, -13.7, 0.4, -7.7, matTrim);
+  addDoor(baseGroup, 0.95, 2.1, -15.4, 0.42, -9.6, matWood);
 
-  // --- Rooms R2, R3 (x = -12.6 to -5.6, z = -14.8 to -9.6) with traditional overlapping stone-slab roof (5ft x 1.5ft x 2in) ---
-  addBox(baseGroup, 7.0, 0.38, 5.2, -9.1, 0, -12.2, matPlinth);
-  addBox(baseGroup, 7.0, 3.05, 5.2, -9.1, 0.38, -12.2, matWingPaint);
-  // R4 (x = -5.6 to -2.4) keeps pakka connection to K/H
+  // --- Rooms R2, R3 (x = -13.5 to -6.5, leaving ~3ft / 0.9m gap before pakka R4/K at x = -5.6) ---
+  addBox(baseGroup, 7.0, 0.38, 5.2, -10.0, 0, -12.2, matPlinth);
+  addBox(baseGroup, 7.0, 3.05, 5.2, -10.0, 0.38, -12.2, matWingPaint);
+  // R4 (x = -5.6 to -2.4) keeps pakka connection to K/H (separated from R2-R3 by 0.9m / 3ft gap)
   addBox(baseGroup, 3.2, 0.38, 5.2, -4.0, 0, -12.2, matPlinth);
   addBox(baseGroup, 3.2, 3.05, 5.2, -4.0, 0.38, -12.2, matWingPaint);
 
-  // Stone-slab ('patti') roof over R2, R3: wooden/stone rafters + overlapping 1.5m x 0.46m x 0.06m rock plates
-  for (let bz = -14.4; bz <= -10.0; bz += 1.45) {
-    addBox(baseGroup, 7.0, 0.12, 0.14, -9.1, 3.38, bz, matWood);
+  // Stone-slab ('patti') roof over R2, R3: rafters along Z, overlapping 5ft (1.52m) slabs oriented horizontally along X
+  for (let bx = -13.2; bx <= -6.8; bx += 1.55) {
+    addBox(baseGroup, 0.14, 0.12, 5.2, bx, 3.38, -12.2, matWood);
   }
   const stoneMats = [
     new THREE.MeshStandardMaterial({ color: 0x8e8376, roughness: 0.92 }),
@@ -572,27 +572,27 @@ function buildHouseFromLayout() {
     new THREE.MeshStandardMaterial({ color: 0x7f756a, roughness: 0.94 })
   ];
   let slabIdx = 0;
-  for (let rowZ = -14.1; rowZ <= -10.2; rowZ += 1.32) {
-    for (let colX = -12.35; colX <= -5.85; colX += 0.47) {
+  for (let colX = -12.7; colX <= -7.2; colX += 1.48) {
+    for (let rowZ = -14.55; rowZ <= -9.85; rowZ += 0.47) {
       const slab = new THREE.Mesh(
-        new THREE.BoxGeometry(0.45, 0.06, 1.52),
+        new THREE.BoxGeometry(1.52, 0.06, 0.45),
         stoneMats[slabIdx % stoneMats.length]
       );
       slab.position.set(colX, 3.52 + (slabIdx % 2) * 0.025, rowZ);
-      slab.rotation.x = 0.035;
+      slab.rotation.z = 0.03;
       slab.castShadow = true; slab.receiveShadow = true;
       baseGroup.add(slab);
       slabIdx++;
     }
   }
   // Low parapet border around stone-slab roof
-  addBox(baseGroup, 7.0, 0.35, 0.16, -9.1, 3.55, -14.72, matWingPaint);
+  addBox(baseGroup, 7.0, 0.35, 0.16, -10.0, 3.55, -14.72, matWingPaint);
 
   // Skirting, doors & windows on R2, R3
-  addBox(baseGroup, 6.6, 0.65, 0.05, -9.3, 0.38, -9.58, matSkirting);
-  addDoor(baseGroup, 0.95, 2.1, -10.8, 0.4, -9.58, matWood);
-  addWindow(baseGroup, 1.25, 1.15, -8.8, 1.2, -9.58, true);
-  addDoor(baseGroup, 0.95, 2.1, -7.0, 0.4, -9.58, matDarkMetal, true);
+  addBox(baseGroup, 6.6, 0.65, 0.05, -10.2, 0.38, -9.58, matSkirting);
+  addDoor(baseGroup, 0.95, 2.1, -11.7, 0.4, -9.58, matWood);
+  addWindow(baseGroup, 1.25, 1.15, -9.7, 1.2, -9.58, true);
+  addDoor(baseGroup, 0.95, 2.1, -7.9, 0.4, -9.58, matDarkMetal, true);
 
   // --- Ground Floor Connected Roof for R4 + K + H + H + R (x = -5.6 to +12.2) ---
   // Continuous plinth & ground floor massing
