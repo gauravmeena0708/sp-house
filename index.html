@@ -637,12 +637,12 @@ function buildHouseFromLayout() {
   addBox(baseGroup, 3.0, 3.15, 3.3, -4.1, 0.38, -7.85, matMainPaint);
   addBox(baseGroup, 3.0, 0.6, 0.05, -4.1, 0.38, -6.18, matSkirting);
   addWindow(baseGroup, 1.15, 1.1, -4.1, 1.25, -6.18, true);
-  // Kitchen outdoor granite-topped counter/ledge with water campers & steel bucket (IMG20261128175054.jpg)
-  addBox(baseGroup, 2.8, 0.72, 0.65, -4.1, 0.38, -5.82, matWingPaint);
-  addBox(baseGroup, 2.86, 0.06, 0.7, -4.1, 1.1, -5.82, new THREE.MeshStandardMaterial({ color: 0x22262a, roughness: 0.3 }));
-  addCyl(baseGroup, 0.16, 0.16, 0.34, -4.8, 1.16, -5.82, new THREE.MeshStandardMaterial({ color: 0x2b6cb0 }), 10);
-  addCyl(baseGroup, 0.18, 0.18, 0.4, -4.3, 1.16, -5.82, new THREE.MeshStandardMaterial({ color: 0xd96b78 }), 10);
-  addCyl(baseGroup, 0.14, 0.11, 0.26, -3.5, 1.16, -5.82, matSilver, 10);
+  // Kitchen outdoor granite-topped counter/ledge sitting cleanly on the platform flush to K wall (IMG20261128175054.jpg)
+  addBox(baseGroup, 2.7, 0.68, 0.5, -4.1, 0.44, -5.92, matWingPaint);
+  addBox(baseGroup, 2.76, 0.06, 0.56, -4.1, 1.12, -5.92, new THREE.MeshStandardMaterial({ color: 0x22262a, roughness: 0.3 }));
+  addCyl(baseGroup, 0.16, 0.16, 0.34, -4.8, 1.18, -5.92, new THREE.MeshStandardMaterial({ color: 0x2b6cb0 }), 10);
+  addCyl(baseGroup, 0.18, 0.18, 0.4, -4.3, 1.18, -5.92, new THREE.MeshStandardMaterial({ color: 0xd96b78 }), 10);
+  addCyl(baseGroup, 0.14, 0.11, 0.26, -3.5, 1.18, -5.92, matSilver, 10);
 
   // Stairs between K/R4 and H (x = -2.6 to -1.1)
   for (let s = 0; s < 10; s++) {
@@ -734,9 +734,9 @@ function buildHouseFromLayout() {
   addBox(baseGroup, 1.85, 0.45, 0.82, 2.8, 0.44, -7.15, new THREE.MeshStandardMaterial({ color: 0x6b3230, roughness: 0.85 }));
   addBox(baseGroup, 1.85, 0.45, 0.82, 0.5, 0.44, -8.75, new THREE.MeshStandardMaterial({ color: 0xc9b48d, roughness: 0.9 }));
 
-  // Same-height OPEN Platform WITHOUT roof (extends to z = -5.1, ~1.1m past Kitchen face at -6.2)
-  addBox(baseGroup, bw + 2.8, 0.4, 1.4, bx - 1.4, 0, -5.8, matPlinth);
-  addBox(baseGroup, bw + 2.8, 0.04, 1.4, bx - 1.4, 0.4, -5.8, matTerrazzo);
+  // Same-height OPEN Platform WITHOUT roof (extends across K x=-5.6..+8.8 to z=-5.1)
+  addBox(baseGroup, 14.4, 0.4, 1.4, 1.6, 0, -5.8, matPlinth);
+  addBox(baseGroup, 14.4, 0.04, 1.4, 1.6, 0.4, -5.8, matTerrazzo);
   // Front stairs & Red/Blue Ramp with green turf mat + green runner mat on platform (kitchen.jpeg)
   for (let s = 0; s < 2; s++) {
     addBox(baseGroup, 3.6, 0.18 * (2 - s), 0.36, 4.6, 0, -4.92 + s * 0.34, matMainPaint);
