@@ -106,14 +106,6 @@
     box-shadow: 0 3px 8px rgba(0, 0, 0, 0.12);
   }
   body.night .pin { background: rgba(22, 30, 42, 0.9); border-color: #506684; color: #e4ebf5; }
-  .pin.coord-tick { background: rgba(34, 48, 40, 0.78); color: #eef5ee; border-color: rgba(255,255,255,0.25); font-size: 10px; padding: 2px 6px; }
-  .pin.user-pin { background: #fff3d6; border-color: #d9822b; color: #5c2d00; font-family: ui-monospace, monospace; font-size: 10.5px; }
-  #coordHud {
-    position: absolute; top: 14px; left: 50%; transform: translateX(-50%);
-    padding: 6px 12px; font-size: 11.5px; font-weight: 600;
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    pointer-events: none; white-space: nowrap;
-  }
   .hidden { display: none !important; }
 
   #togglePanel { display: none; position: absolute; right: 12px; top: 12px; width: 40px; height: 40px; font-size: 18px; z-index: 5; }
@@ -154,6 +146,7 @@
   <div class="buttons">
     <button data-view="orbit" class="active">3D Aerial</button>
     <button data-view="front">Baramda</button>
+    <button data-view="inside">Inside House</button>
     <button data-view="gate">Gate &amp; SH1</button>
     <button data-view="rooftop">Rooftop</button>
     <button data-view="well">Well &amp; Farm</button>
@@ -161,12 +154,12 @@
   </div>
   <div class="sep"></div>
   <h2>Layers</h2>
+  <label><input type="checkbox" id="viewInside"> View inside (cutaway)</label>
   <label><input type="checkbox" id="trees" checked> Trees, lemon &amp; plants</label>
   <label><input type="checkbox" id="furniture" checked> Cars &amp; furniture</label>
   <label><input type="checkbox" id="walls" checked> Walls, gate &amp; neighbours</label>
   <label><input type="checkbox" id="surroundings" checked> Roads, Mandir &amp; farm</label>
   <label><input type="checkbox" id="labels" checked> Area labels</label>
-  <label><input type="checkbox" id="coordGrid" checked> Coord grid (2m)</label>
   <div class="sep"></div>
   <h2>Paint Preview</h2>
   <label><input type="color" id="paint" value="#3f5875"> Main house (H + R)</label>
@@ -176,13 +169,8 @@
     <button id="spin">Auto Rotate</button>
   </div>
   <div class="sep"></div>
-  <div class="buttons">
-    <button id="clearPins">Clear Pins</button>
-    <button id="exportGlb">⬇ .GLB</button>
-  </div>
+  <button id="exportGlb" style="width:100%">⬇ Export .GLB (Blender)</button>
 </aside>
-
-<div class="panel" id="coordHud">Hover: X: -- · Z: -- · Y: -- (click to pin)</div>
 
 <section class="panel timeline-dock" aria-label="Historical Timeline">
   <div class="timeline-top">
@@ -537,13 +525,24 @@ function addIronRailing(parent, len, x, y, z, axis = 'x', xPattern = false) {
 // Scene Groups
 // ---------------------------------------------------------------------------
 const baseGroup = new THREE.Group();
+const roofGroup = new THREE.Group();
+const interiorGroup = new THREE.Group();
 const courtyardGroup = new THREE.Group();
 const wallsGroup = new THREE.Group();
 const surroundingsGroup = new THREE.Group();
 const treesGroup = new THREE.Group();
 const furnitureGroup = new THREE.Group();
 
-scene.add(baseGroup, courtyardGroup, wallsGroup, surroundingsGroup, treesGroup, furnitureGroup);
+scene.add(baseGroup, roofGroup, interiorGroup, courtyardGroup, wallsGroup, surroundingsGroup, treesGroup, furnitureGroup);
+
+function addRoomShell(x, z, w, d, h, y, wallMat, floorMat = matTerrazzo) {
+  const t = 0.22;
+  addBox(baseGroup, w, 0.04, d, x, y, z, floorMat, false, true);
+  addBox(baseGroup, w, h, t, x, y, z - d / 2 + t / 2, wallMat);
+  addBox(baseGroup, w, h, t, x, y, z + d / 2 - t / 2, wallMat);
+  addBox(baseGroup, t, h, d - t * 2, x - w / 2 + t / 2, y, z, wallMat);
+  addBox(baseGroup, t, h, d - t * 2, x + w / 2 - t / 2, y, z, wallMat);
+}
 
 let solarGroup, shadeNetGroup, garlandsGroup, diwaliGroup;
 let matCourtyard, floodMesh;
@@ -569,8 +568,8 @@ function buildHouseFromLayout() {
 
   // --- Far Left Room R1 + Front Baramda Porch (IMG20261128175105.jpg) ---
   addBox(baseGroup, 4.2, 0.38, 5.2, -15.6, 0, -12.2, matPlinth);
-  addBox(baseGroup, 4.2, 2.95, 5.2, -15.6, 0.38, -12.2, matWingPaint);
-  addBox(baseGroup, 4.35, 0.14, 5.35, -15.6, 3.33, -12.2, matRoof);
+  addRoomShell(-15.6, -12.2, 4.2, 5.2, 2.95, 0.38, matWingPaint);
+  addBox(roofGroup, 4.35, 0.14, 5.35, -15.6, 3.33, -12.2, matRoof);
   // Left Baramda cantilevered porch with patterned skirting, blue steps, arched railing & street-light pole
   addBox(baseGroup, 3.8, 0.38, 2.0, -15.4, 0, -8.6, matPlinth);
   addBox(baseGroup, 3.8, 0.04, 2.0, -15.4, 0.38, -8.6, matTerrazzo);
@@ -579,26 +578,27 @@ function buildHouseFromLayout() {
   for (let s = 0; s < 2; s++) {
     addBox(baseGroup, 2.0, 0.18 * (2 - s), 0.32, -15.4, 0, -7.4 + s * 0.3, matMainPaint);
   }
-  addBox(baseGroup, 3.8, 0.14, 2.1, -15.4, 3.25, -8.6, matTrim);
+  addBox(roofGroup, 3.8, 0.14, 2.1, -15.4, 3.25, -8.6, matTrim);
   addBox(baseGroup, 0.18, 2.85, 0.18, -17.1, 0.4, -7.7, matTrim);
   addBox(baseGroup, 0.18, 2.85, 0.18, -13.7, 0.4, -7.7, matTrim);
-  addIronRailing(baseGroup, 3.8, -15.4, 3.39, -7.6, 'x', false);
-  addIronRailing(baseGroup, 2.0, -17.25, 3.39, -8.6, 'z', false);
+  addIronRailing(roofGroup, 3.8, -15.4, 3.39, -7.6, 'x', false);
+  addIronRailing(roofGroup, 2.0, -17.25, 3.39, -8.6, 'z', false);
   // Angled street-light pole on porch roof corner
-  const slPole = addCyl(baseGroup, 0.03, 0.03, 1.4, -17.2, 3.8, -7.6, matDarkMetal, 6);
+  const slPole = addCyl(roofGroup, 0.03, 0.03, 1.4, -17.2, 3.8, -7.6, matDarkMetal, 6);
   slPole.rotation.z = 0.45;
-  addBox(baseGroup, 0.35, 0.08, 0.14, -17.65, 4.95, -7.6, matTrim);
+  addBox(roofGroup, 0.35, 0.08, 0.14, -17.65, 4.95, -7.6, matTrim);
 
-  // --- Rooms R2, R3 (x = -13.5 to -6.5, leaving ~3ft / 0.9m gap before pakka R4/K at x = -5.6) ---
+  // --- Rooms R2, R3 (x = -13.5 to -6.5, hollow walls + partition + stone-slab roof in roofGroup) ---
   addBox(baseGroup, 7.0, 0.38, 5.2, -10.0, 0, -12.2, matPlinth);
-  addBox(baseGroup, 7.0, 3.05, 5.2, -10.0, 0.38, -12.2, matWingPaint);
+  addRoomShell(-10.0, -12.2, 7.0, 5.2, 3.05, 0.38, matWingPaint);
+  addBox(baseGroup, 0.2, 3.05, 4.8, -10.0, 0.38, -12.2, matWingPaint); // partition between R2 & R3
   // R4 (x = -5.6 to -2.4) keeps pakka connection to K/H (separated from R2-R3 by 0.9m / 3ft gap)
   addBox(baseGroup, 3.2, 0.38, 5.2, -4.0, 0, -12.2, matPlinth);
-  addBox(baseGroup, 3.2, 3.05, 5.2, -4.0, 0.38, -12.2, matWingPaint);
+  addRoomShell(-4.0, -12.2, 3.2, 5.2, 3.05, 0.38, matWingPaint);
 
-  // Stone-slab ('patti') roof over R2, R3: rafters along Z, overlapping 5ft (1.52m) slabs oriented horizontally along X
+  // Stone-slab ('patti') roof over R2, R3 (in roofGroup for cutaway viewing)
   for (let bx = -13.2; bx <= -6.8; bx += 1.55) {
-    addBox(baseGroup, 0.14, 0.12, 5.2, bx, 3.38, -12.2, matWood);
+    addBox(roofGroup, 0.14, 0.12, 5.2, bx, 3.38, -12.2, matWood);
   }
   const stoneMats = [
     new THREE.MeshStandardMaterial({ color: 0x8e8376, roughness: 0.92 }),
@@ -615,12 +615,11 @@ function buildHouseFromLayout() {
       slab.position.set(colX, 3.52 + (slabIdx % 2) * 0.025, rowZ);
       slab.rotation.z = 0.03;
       slab.castShadow = true; slab.receiveShadow = true;
-      baseGroup.add(slab);
+      roofGroup.add(slab);
       slabIdx++;
     }
   }
-  // Low parapet border around stone-slab roof
-  addBox(baseGroup, 7.0, 0.35, 0.16, -10.0, 3.55, -14.72, matWingPaint);
+  addBox(roofGroup, 7.0, 0.35, 0.16, -10.0, 3.55, -14.72, matWingPaint);
 
   // Skirting, doors & windows on R2, R3
   addBox(baseGroup, 6.6, 0.65, 0.05, -10.2, 0.38, -9.58, matSkirting);
@@ -628,13 +627,13 @@ function buildHouseFromLayout() {
   addWindow(baseGroup, 1.25, 1.15, -9.7, 1.2, -9.58, true);
   addDoor(baseGroup, 0.95, 2.1, -7.9, 0.4, -9.58, matDarkMetal, true);
 
-  // --- Ground Floor Connected Roof for R4 + K + H + H + R (x = -5.6 to +12.2) ---
-  // Continuous plinth & ground floor massing
+  // --- Ground Floor Connected Roof for R4 + K + H + H + R (hollow shells + partitions + roofGroup) ---
   addBox(baseGroup, 14.8, 0.38, 5.3, 4.8, 0, -12.15, matPlinth);
-  addBox(baseGroup, 14.8, 3.15, 5.3, 4.8, 0.38, -12.15, matMainPaint);
+  addRoomShell(4.8, -12.15, 14.8, 5.3, 3.15, 0.38, matMainPaint);
+  addBox(baseGroup, 0.2, 3.15, 4.9, 3.6, 0.38, -12.15, matMainPaint); // partition between H1 & H2
   // Projecting Kitchen (K) in front of R4 (x = -5.6 to -2.6, z = -9.5 to -6.2)
   addBox(baseGroup, 3.0, 0.38, 3.3, -4.1, 0, -7.85, matPlinth);
-  addBox(baseGroup, 3.0, 3.15, 3.3, -4.1, 0.38, -7.85, matMainPaint);
+  addRoomShell(-4.1, -7.85, 3.0, 3.3, 3.15, 0.38, matMainPaint);
   addBox(baseGroup, 3.0, 0.6, 0.05, -4.1, 0.38, -6.18, matSkirting);
   addWindow(baseGroup, 1.15, 1.1, -4.1, 1.25, -6.18, true);
   // Kitchen outdoor granite-topped counter/ledge sitting cleanly on the platform flush to K wall (IMG20261128175054.jpg)
@@ -649,50 +648,41 @@ function buildHouseFromLayout() {
     addBox(baseGroup, 1.45, 0.34, 0.38, -1.85, s * 0.34, -9.6 - s * 0.36, matRoof);
   }
 
-  // ONE Connected Ground-Floor Roof Slab across R4 + K + H + H + R (x = -5.6 to +12.2)
-  addBox(baseGroup, 17.9, 0.16, 5.5, 3.3, 3.53, -12.15, matTrim);
-  addBox(baseGroup, 17.8, 0.1, 5.4, 3.3, 3.69, -12.15, matRoof);
-  addBox(baseGroup, 14.8, 0.16, 3.4, 4.8, 3.53, -7.85, matTrim);
-  addBox(baseGroup, 14.7, 0.1, 3.3, 4.8, 3.69, -7.85, matRoof);
-  // Back parapet along connected ground-floor roof
-  addBox(baseGroup, 17.8, 0.6, 0.18, 3.3, 3.79, -14.75, matMainPaint);
+  // ONE Connected Ground-Floor Roof Slab across R4 + K + H + H + R (in roofGroup for cutaway viewing)
+  addBox(roofGroup, 17.9, 0.16, 5.5, 3.3, 3.53, -12.15, matTrim);
+  addBox(roofGroup, 17.8, 0.1, 5.4, 3.3, 3.69, -12.15, matRoof);
+  addBox(roofGroup, 14.8, 0.16, 3.4, 4.8, 3.53, -7.85, matTrim);
+  addBox(roofGroup, 14.7, 0.1, 3.3, 4.8, 3.69, -7.85, matRoof);
+  addBox(roofGroup, 17.8, 0.6, 0.18, 3.3, 3.79, -14.75, matMainPaint);
 
-  // --- First Floor (2nd Story) Room ABOVE Kitchen (K) & R4 (x = -5.6 to -1.1, z = -14.8 to -6.2) ---
+  // --- First Floor (2nd Story) Room ABOVE Kitchen (K) & R4 (in roofGroup so cutaway shows ground floor) ---
   const tx = -3.35, tw = 4.5, tz = -10.5, td = 8.6;
-  // White vertical architectural bands framing the 1st-floor tower
-  addBox(baseGroup, 0.28, 6.45, 0.08, tx - tw / 2 + 0.16, 0.4, tz + td / 2 + 0.02, matTrim);
-  addBox(baseGroup, 0.28, 6.45, 0.08, tx + 0.45, 0.4, tz + td / 2 + 0.02, matTrim);
-  // 1st-floor room + recessed right balcony above stairs/K
-  addBox(baseGroup, 2.9, 3.1, td, tx - 0.8, 3.69, tz, matMainPaint);
-  addBox(baseGroup, 1.6, 3.1, td - 2.2, tx + 1.45, 3.69, tz - 1.1, matMainPaint);
-  addWindow(baseGroup, 1.35, 1.3, tx - 0.8, 4.65, tz + td / 2, true);
-  // Wall-mounted floodlight beside 1F window
-  addBox(baseGroup, 0.24, 0.18, 0.14, tx - 0.15, 5.25, tz + td / 2 + 0.1, matTrim);
-  addDoor(baseGroup, 1.1, 2.15, tx + 1.45, 3.72, tz + td / 2 - 2.2, matWood);
-  // 2 recessed soffit downlights under 1F balcony ceiling
+  addBox(roofGroup, 0.28, 3.35, 0.08, tx - tw / 2 + 0.16, 3.5, tz + td / 2 + 0.02, matTrim);
+  addBox(roofGroup, 0.28, 3.35, 0.08, tx + 0.45, 3.5, tz + td / 2 + 0.02, matTrim);
+  addBox(roofGroup, 2.9, 3.1, td, tx - 0.8, 3.69, tz, matMainPaint);
+  addBox(roofGroup, 1.6, 3.1, td - 2.2, tx + 1.45, 3.69, tz - 1.1, matMainPaint);
+  addWindow(roofGroup, 1.35, 1.3, tx - 0.8, 4.65, tz + td / 2, true);
+  addBox(roofGroup, 0.24, 0.18, 0.14, tx - 0.15, 5.25, tz + td / 2 + 0.1, matTrim);
+  addDoor(roofGroup, 1.1, 2.15, tx + 1.45, 3.72, tz + td / 2 - 2.2, matWood);
   for (const dlx of [tx + 1.15, tx + 1.8]) {
-    addCyl(baseGroup, 0.09, 0.09, 0.04, dlx, 6.74, tz + td / 2 - 0.9, matTrim, 10);
+    addCyl(roofGroup, 0.09, 0.09, 0.04, dlx, 6.74, tz + td / 2 - 0.9, matTrim, 10);
   }
-  addIronRailing(baseGroup, 1.6, tx + 1.45, 3.72, tz + td / 2 - 0.08, 'x', false);
-  // 1st-floor roof slab & parapet
-  addBox(baseGroup, tw + 0.25, 0.18, td + 0.25, tx, 6.79, tz, matTrim);
-  addBox(baseGroup, tw + 0.2, 0.1, td + 0.2, tx, 6.97, tz, matRoof);
-  addBox(baseGroup, tw + 0.16, 0.62, 0.18, tx, 7.07, tz - td / 2, matMainPaint);
-  addBox(baseGroup, 0.18, 0.62, td, tx - tw / 2, 7.07, tz, matMainPaint);
-  addIronRailing(baseGroup, tw, tx, 7.07, tz + td / 2, 'x', true);
+  addIronRailing(roofGroup, 1.6, tx + 1.45, 3.72, tz + td / 2 - 0.08, 'x', false);
+  addBox(roofGroup, tw + 0.25, 0.18, td + 0.25, tx, 6.79, tz, matTrim);
+  addBox(roofGroup, tw + 0.2, 0.1, td + 0.2, tx, 6.97, tz, matRoof);
+  addBox(roofGroup, tw + 0.16, 0.62, 0.18, tx, 7.07, tz - td / 2, matMainPaint);
+  addBox(roofGroup, 0.18, 0.62, td, tx - tw / 2, 7.07, tz, matMainPaint);
+  addIronRailing(roofGroup, tw, tx, 7.07, tz + td / 2, 'x', true);
 
   // --- ON 1ST-FLOOR ROOF: Stairs Roof (Mumty), Solar Cells & Water Tank ---
-  // 1) Stairs roof (mumty) over the staircase landing
-  addBox(baseGroup, 1.8, 1.85, 2.6, -1.9, 7.07, -13.1, matMainPaint);
-  addBox(baseGroup, 2.0, 0.14, 2.8, -1.9, 8.92, -13.1, matTrim);
-  addDoor(baseGroup, 0.85, 1.65, -1.9, 7.07, -11.78, matWood);
+  addBox(roofGroup, 1.8, 1.85, 2.6, -1.9, 7.07, -13.1, matMainPaint);
+  addBox(roofGroup, 2.0, 0.14, 2.8, -1.9, 8.92, -13.1, matTrim);
+  addDoor(roofGroup, 0.85, 1.65, -1.9, 7.07, -11.78, matWood);
 
-  // 2) Overhead Water Tank on 1st-floor roof
-  addBox(baseGroup, 1.3, 0.35, 1.3, -4.4, 7.07, -13.3, matTrim);
-  addCyl(baseGroup, 0.55, 0.55, 1.25, -4.4, 7.42, -13.3, new THREE.MeshStandardMaterial({ color: 0x22282e, roughness: 0.45 }), 16);
-  addCyl(baseGroup, 0.3, 0.3, 0.08, -4.4, 8.67, -13.3, new THREE.MeshStandardMaterial({ color: 0x3b434b }), 12);
+  addBox(roofGroup, 1.3, 0.35, 1.3, -4.4, 7.07, -13.3, matTrim);
+  addCyl(roofGroup, 0.55, 0.55, 1.25, -4.4, 7.42, -13.3, new THREE.MeshStandardMaterial({ color: 0x22282e, roughness: 0.45 }), 16);
+  addCyl(roofGroup, 0.3, 0.3, 0.08, -4.4, 8.67, -13.3, new THREE.MeshStandardMaterial({ color: 0x3b434b }), 12);
 
-  // 3) 2 Tilted Solar Panel Arrays on 1st-floor roof above Kitchen (2025–2026)
   solarGroup = new THREE.Group();
   for (const sx of [tx - 0.95, tx + 0.95]) {
     const panel = new THREE.Group();
@@ -706,7 +696,7 @@ function buildHouseFromLayout() {
     panel.add(pv);
     solarGroup.add(panel);
   }
-  baseGroup.add(solarGroup);
+  roofGroup.add(solarGroup);
 
   // --- Covered Baramda (z = -9.5 to -6.5) + Open Platform Extending 1m Past Kitchen (z = -6.5 to -5.1) ---
   const bx = 3.85, bw = 9.9, bz = -8.0, bd = 3.0;
@@ -756,23 +746,20 @@ function buildHouseFromLayout() {
   addBox(baseGroup, 6.1, 2.35, 0.04, 2.2, 0.45, -6.55, matJali, false, false);
   addDoor(baseGroup, 1.05, 2.2, 7.0, 0.44, -6.55, matSilver);
 
-  // Baramda roof (ONLY over Baramda, NOT over open platform) + parapet tiles wrapping corner + iron railing + flags
-  addBox(baseGroup, bw + 0.2, 0.16, bd + 0.25, bx, 3.32, bz, matTrim);
-  addBox(baseGroup, bw + 0.15, 0.36, 0.18, bx, 3.48, -6.42, matParapetTile);
-  addBox(baseGroup, 0.18, 0.36, bd + 0.15, bx + bw / 2 - 0.04, 3.48, bz, matParapetTile);
-  addIronRailing(baseGroup, bw, bx, 3.84, -6.42, 'x', false);
-  addIronRailing(baseGroup, bd, bx + bw / 2 - 0.04, 3.84, bz, 'z', false);
-  // Saffron flags along Baramda rooftop railing
+  // Baramda roof (in roofGroup for cutaway viewing) + parapet tiles + iron railing + flags + AC
+  addBox(roofGroup, bw + 0.2, 0.16, bd + 0.25, bx, 3.32, bz, matTrim);
+  addBox(roofGroup, bw + 0.15, 0.36, 0.18, bx, 3.48, -6.42, matParapetTile);
+  addBox(roofGroup, 0.18, 0.36, bd + 0.15, bx + bw / 2 - 0.04, 3.48, bz, matParapetTile);
+  addIronRailing(roofGroup, bw, bx, 3.84, -6.42, 'x', false);
+  addIronRailing(roofGroup, bd, bx + bw / 2 - 0.04, 3.84, bz, 'z', false);
   const flagMat = new THREE.MeshStandardMaterial({ color: 0xe85a1c, side: THREE.DoubleSide });
   for (const fx of [0.4, 3.8, 7.2]) {
-    addCyl(baseGroup, 0.018, 0.018, 0.85, fx, 4.34, -6.42, matDarkMetal, 6);
-    addBox(baseGroup, 0.38, 0.22, 0.02, fx + 0.19, 4.92, -6.42, flagMat);
+    addCyl(roofGroup, 0.018, 0.018, 0.85, fx, 4.34, -6.42, matDarkMetal, 6);
+    addBox(roofGroup, 0.38, 0.22, 0.02, fx + 0.19, 4.92, -6.42, flagMat);
   }
-  // Teal-blue upper wall above Baramda behind AC unit (IMG20261128175254.jpg)
-  addBox(baseGroup, 9.6, 1.1, 0.05, 3.85, 3.55, -9.47, new THREE.MeshStandardMaterial({ color: 0x267c94, roughness: 0.78 }));
-  // AC unit on wall above Baramda
-  addBox(baseGroup, 0.85, 0.56, 0.32, 5.2, 3.84, -9.3, matTrim);
-  addCyl(baseGroup, 0.2, 0.2, 0.06, 5.08, 4.12, -9.13, matDarkMetal, 12).rotation.x = Math.PI / 2;
+  addBox(roofGroup, 9.6, 1.1, 0.05, 3.85, 3.55, -9.47, new THREE.MeshStandardMaterial({ color: 0x267c94, roughness: 0.78 }));
+  addBox(roofGroup, 0.85, 0.56, 0.32, 5.2, 3.84, -9.3, matTrim);
+  addCyl(roofGroup, 0.2, 0.2, 0.06, 5.08, 4.12, -9.13, matDarkMetal, 12).rotation.x = Math.PI / 2;
 
   // Green shade net (2022–2026)
   shadeNetGroup = new THREE.Group();
@@ -795,15 +782,35 @@ function buildHouseFromLayout() {
   baseGroup.add(garlandsGroup);
 
   // --- Sequence toward Main Gate (flush to x=+15.0 property boundary & z=-15.2 back road, zero gap) ---
-  // 1) Side Room (adjoining H+H, x = +8.8 to +15.0, z = -15.0 to -9.5)
+  // 1) Side Room (hollow shell + roof in roofGroup)
   addBox(baseGroup, 6.2, 0.4, 5.5, 11.9, 0, -12.25, matPlinth);
-  addBox(baseGroup, 6.2, 3.15, 5.5, 11.9, 0.4, -12.25, matMainPaint);
-  addBox(baseGroup, 6.3, 0.26, 5.6, 11.9, 3.55, -12.25, matRoof);
+  addRoomShell(11.9, -12.25, 6.2, 5.5, 3.15, 0.38, matMainPaint);
+  addBox(roofGroup, 6.3, 0.26, 5.6, 11.9, 3.55, -12.25, matRoof);
 
-  // 2) Aata Chakki Room (in front of Side Room, flush to x=+15.0, z = -9.5 to -6.0) with Brown Gate/Door
+  // 2) Aata Chakki Room (hollow shell + roof in roofGroup)
   addBox(baseGroup, 6.2, 0.4, 3.5, 11.9, 0, -7.75, matPlinth);
-  addBox(baseGroup, 6.2, 3.15, 3.5, 11.9, 0.4, -7.75, matMainPaint);
-  addBox(baseGroup, 6.3, 0.26, 3.6, 11.9, 3.55, -7.75, matRoof);
+  addRoomShell(11.9, -7.75, 6.2, 3.5, 3.15, 0.38, matMainPaint);
+  addBox(roofGroup, 6.3, 0.26, 3.6, 11.9, 3.55, -7.75, matRoof);
+
+  // --- Interior Rooms & Furniture (visible in View Inside cutaway mode) ---
+  const bedMat = new THREE.MeshStandardMaterial({ color: 0x8f6b4e, roughness: 0.8 });
+  const sheetMat = new THREE.MeshStandardMaterial({ color: 0xd9cdb8, roughness: 0.9 });
+  const graniteMatInt = new THREE.MeshStandardMaterial({ color: 0x252a30, roughness: 0.3 });
+  // Beds in R1, R2, R3, R4, H1, H2
+  for (const [bxp, bzp] of [[-15.6, -12.8], [-11.8, -12.8], [-8.2, -12.8], [-4.0, -12.8], [0.8, -12.8], [6.2, -12.8]]) {
+    addBox(interiorGroup, 1.9, 0.42, 1.25, bxp, 0.42, bzp, bedMat);
+    addBox(interiorGroup, 1.8, 0.08, 1.15, bxp, 0.84, bzp, sheetMat);
+  }
+  // Kitchen (K) L-shaped counter, stove & sink
+  addBox(interiorGroup, 2.5, 0.82, 0.55, -4.1, 0.42, -9.1, graniteMatInt);
+  addBox(interiorGroup, 0.55, 0.82, 2.2, -5.05, 0.42, -7.8, graniteMatInt);
+  addBox(interiorGroup, 0.65, 0.08, 0.38, -4.1, 1.24, -9.1, matSilver);
+  // Hall H1/H2 sofa & center table
+  addBox(interiorGroup, 2.0, 0.45, 0.8, 1.2, 0.42, -10.4, new THREE.MeshStandardMaterial({ color: 0x6b3230 }));
+  addBox(interiorGroup, 1.1, 0.4, 0.65, 6.2, 0.42, -10.5, matWood);
+  // Aata Chakki Room: Flour mill machine + grain sacks
+  addBox(interiorGroup, 0.95, 1.15, 0.85, 11.2, 0.42, -7.8, new THREE.MeshStandardMaterial({ color: 0x3b6e8c, roughness: 0.5 }));
+  addCyl(interiorGroup, 0.3, 0.35, 0.75, 13.0, 0.42, -7.8, new THREE.MeshStandardMaterial({ color: 0xc2aa84 }), 10);
   addDoor(baseGroup, 1.15, 2.2, 10.6, 0.4, -5.98, matWood);
   addBox(baseGroup, 0.65, 0.32, 0.06, 12.8, 1.15, -5.96, matSilver);
   // Wheeled cream desert cooler by Baramda / Aata Chakki corner + round chakki grinding stone + steel table + buckets
@@ -1427,6 +1434,7 @@ function applyEra(eraKey) {
 const VIEWS = {
   orbit:   { pos: [26, 34, 38],    target: [0, 1.5, 4] },
   front:   { pos: [2.5, 4.2, 8.5], target: [2.0, 2.8, -10] },
+  inside:  { pos: [0, 16.5, 4.5],  target: [-1.0, 1.0, -10.5] },
   gate:    { pos: [30, 9.5, -1.5], target: [12, 2.2, -1.5] },
   rooftop: { pos: [-3.3, 9.5, -9], target: [-6, 1.5, 8] },
   well:    { pos: [-5, 12, 34],    target: [-16, 1.0, 22] },
@@ -1435,6 +1443,10 @@ const VIEWS = {
 
 function setView(name) {
   const v = VIEWS[name] || VIEWS.orbit;
+  if (name === 'inside') {
+    document.getElementById('viewInside').checked = true;
+    roofGroup.visible = false;
+  }
   camera.position.set(...v.pos);
   controls.target.set(...v.target);
   controls.update();
@@ -1464,91 +1476,17 @@ const pins = pinDefs.map(([label, pos]) => {
   return { el, pos: new THREE.Vector3(...pos) };
 });
 
-// ---------------------------------------------------------------------------
-// Coordinate Grid (2m), Axis Ticks & Click-to-Pin Raycaster
-// ---------------------------------------------------------------------------
-const coordGroup = new THREE.Group();
-const grid = new THREE.GridHelper(70, 35, 0x2f5e40, 0x5c7a66);
-grid.position.set(0, 0.04, 8);
-grid.material.opacity = 0.38;
-grid.material.transparent = true;
-coordGroup.add(grid);
-scene.add(coordGroup);
-
-const tickCoords = [
-  ['X:-20', [-20, 0.2, 8]], ['X:-10', [-10, 0.2, 8]], ['X:0', [0, 0.2, 8]], ['X:10', [10, 0.2, 8]], ['X:20', [20, 0.2, 8]],
-  ['Z:-15', [0, 0.2, -15]], ['Z:-5', [0, 0.2, -5]], ['Z:5', [0, 0.2, 5]], ['Z:15', [0, 0.2, 15]], ['Z:25', [0, 0.2, 25]]
-].map(([txt, pos]) => {
-  const el = document.createElement('div');
-  el.className = 'pin coord-tick'; el.textContent = txt;
-  document.getElementById('pins').appendChild(el);
-  return { el, pos: new THREE.Vector3(...pos) };
-});
-
-const userPins = [];
-const userPinMarkers = new THREE.Group();
-scene.add(userPinMarkers);
-const raycaster = new THREE.Raycaster();
-const pointerNDC = new THREE.Vector2();
-const coordHud = document.getElementById('coordHud');
-
-function raycastScene(clientX, clientY) {
-  pointerNDC.x = (clientX / window.innerWidth) * 2 - 1;
-  pointerNDC.y = -(clientY / window.innerHeight) * 2 + 1;
-  raycaster.setFromCamera(pointerNDC, camera);
-  const hits = raycaster.intersectObjects([baseGroup, courtyardGroup, wallsGroup, surroundingsGroup, treesGroup, furnitureGroup].filter(g => g.visible), true);
-  return hits.length ? hits[0].point : null;
-}
-
-renderer.domElement.addEventListener('pointermove', e => {
-  const pt = raycastScene(e.clientX, e.clientY);
-  coordHud.textContent = pt
-    ? `X: ${pt.x.toFixed(1)} · Z: ${pt.z.toFixed(1)} · Y: ${pt.y.toFixed(1)} (click to pin)`
-    : 'Hover over model for X, Z, Y coordinates';
-});
-
-let downPos = null;
-renderer.domElement.addEventListener('pointerdown', e => {
-  if (e.button === 0) downPos = { x: e.clientX, y: e.clientY };
-});
-renderer.domElement.addEventListener('pointerup', e => {
-  if (e.button !== 0 || !downPos) return;
-  if (Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y) < 5) {
-    const pt = raycastScene(e.clientX, e.clientY);
-    if (pt) {
-      const marker = new THREE.Mesh(
-        new THREE.SphereGeometry(0.24, 12, 12),
-        new THREE.MeshBasicMaterial({ color: 0xe67e22 })
-      );
-      marker.position.copy(pt);
-      userPinMarkers.add(marker);
-      const el = document.createElement('div');
-      el.className = 'pin user-pin';
-      el.textContent = `📍 X:${pt.x.toFixed(1)}, Z:${pt.z.toFixed(1)}, Y:${pt.y.toFixed(1)}`;
-      document.getElementById('pins').appendChild(el);
-      userPins.push({ el, pos: pt.clone() });
-    }
-  }
-  downPos = null;
-});
-
 function updatePins() {
   const show = document.getElementById('labels').checked;
-  const showGrid = document.getElementById('coordGrid').checked;
   const w = window.innerWidth, h = window.innerHeight;
-  const place = (list, visibleFlag) => {
-    for (const { el, pos } of list) {
-      if (!visibleFlag) { el.classList.add('hidden'); continue; }
-      const p = pos.clone().project(camera);
-      const x = (p.x * 0.5 + 0.5) * w, y = (-p.y * 0.5 + 0.5) * h;
-      const visible = p.z < 1 && x > 40 && x < w - 40 && y > 60 && y < h - 100;
-      el.classList.toggle('hidden', !visible);
-      if (visible) { el.style.left = `${x}px`; el.style.top = `${y}px`; }
-    }
-  };
-  place(pins, show);
-  place(tickCoords, showGrid);
-  place(userPins, true);
+  for (const { el, pos } of pins) {
+    if (!show) { el.classList.add('hidden'); continue; }
+    const p = pos.clone().project(camera);
+    const x = (p.x * 0.5 + 0.5) * w, y = (-p.y * 0.5 + 0.5) * h;
+    const visible = p.z < 1 && x > 40 && x < w - 40 && y > 60 && y < h - 100;
+    el.classList.toggle('hidden', !visible);
+    if (visible) { el.style.left = `${x}px`; el.style.top = `${y}px`; }
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -1557,16 +1495,13 @@ function updatePins() {
 document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => setView(b.dataset.view)));
 document.querySelectorAll('.era-btn').forEach(b => b.addEventListener('click', () => { stopTimelapse(); applyEra(b.dataset.era); }));
 
+document.getElementById('viewInside').addEventListener('change', e => {
+  roofGroup.visible = !e.target.checked;
+});
 document.getElementById('trees').addEventListener('change', e => treesGroup.visible = e.target.checked);
 document.getElementById('furniture').addEventListener('change', e => furnitureGroup.visible = e.target.checked);
 document.getElementById('walls').addEventListener('change', e => wallsGroup.visible = e.target.checked);
 document.getElementById('surroundings').addEventListener('change', e => surroundingsGroup.visible = e.target.checked);
-document.getElementById('coordGrid').addEventListener('change', e => coordGroup.visible = e.target.checked);
-document.getElementById('clearPins').addEventListener('click', () => {
-  userPinMarkers.clear();
-  userPins.forEach(p => p.el.remove());
-  userPins.length = 0;
-});
 
 document.getElementById('paint').addEventListener('input', e => { customMainPaint = e.target.value; applyEra(currentEraKey); });
 document.getElementById('wingPaint').addEventListener('input', e => { customWingPaint = e.target.value; applyEra(currentEraKey); });
