@@ -673,23 +673,25 @@ function buildHouseFromLayout() {
   }
   baseGroup.add(garlandsGroup);
 
-  // --- Sequence toward Main Gate: Hall -> Side Room -> Aata Chakki Room -> Tin Shed -> Plants -> Main Gate ---
-  // 1) Side Room (adjoining H+H, x = +8.8 to +12.2, z = -14.8 to -9.5)
-  addBox(baseGroup, 3.4, 0.4, 5.3, 10.5, 0, -12.15, matPlinth);
-  addBox(baseGroup, 3.4, 3.15, 5.3, 10.5, 0.4, -12.15, matMainPaint);
+  // --- Sequence toward Main Gate (flush to x=+15.0 property boundary & z=-15.2 back road, zero gap) ---
+  // 1) Side Room (adjoining H+H, x = +8.8 to +15.0, z = -15.0 to -9.5)
+  addBox(baseGroup, 6.2, 0.4, 5.5, 11.9, 0, -12.25, matPlinth);
+  addBox(baseGroup, 6.2, 3.15, 5.5, 11.9, 0.4, -12.25, matMainPaint);
+  addBox(baseGroup, 6.3, 0.26, 5.6, 11.9, 3.55, -12.25, matRoof);
 
-  // 2) Aata Chakki Room (in front of Side Room, x = +8.8 to +12.2, z = -9.5 to -6.0) with Brown Gate/Door
-  addBox(baseGroup, 3.4, 0.4, 3.5, 10.5, 0, -7.75, matPlinth);
-  addBox(baseGroup, 3.4, 3.15, 3.5, 10.5, 0.4, -7.75, matMainPaint);
-  addDoor(baseGroup, 1.15, 2.2, 9.8, 0.4, -5.98, matWood);
-  addBox(baseGroup, 0.65, 0.32, 0.06, 11.3, 1.15, -5.96, matSilver);
+  // 2) Aata Chakki Room (in front of Side Room, flush to x=+15.0, z = -9.5 to -6.0) with Brown Gate/Door
+  addBox(baseGroup, 6.2, 0.4, 3.5, 11.9, 0, -7.75, matPlinth);
+  addBox(baseGroup, 6.2, 3.15, 3.5, 11.9, 0.4, -7.75, matMainPaint);
+  addBox(baseGroup, 6.3, 0.26, 3.6, 11.9, 3.55, -7.75, matRoof);
+  addDoor(baseGroup, 1.15, 2.2, 10.6, 0.4, -5.98, matWood);
+  addBox(baseGroup, 0.65, 0.32, 0.06, 12.8, 1.15, -5.96, matSilver);
 
-  // 3) Corrugated Tin Shed (in front of Aata Chakki Room, toward Main Gate: x = +9.0 to +12.6, z = -6.0 to -2.2)
+  // 3) Corrugated Tin Shed (flush to x=+15.0 boundary, z = -6.0 to -2.2, toward Main Gate)
   const tinMat = new THREE.MeshStandardMaterial({ color: 0x627378, roughness: 0.65, metalness: 0.3, side: THREE.DoubleSide });
-  const tin = new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.06, 3.9), tinMat);
-  tin.position.set(10.8, 3.05, -4.1); tin.rotation.x = 0.14; tin.castShadow = true;
+  const tin = new THREE.Mesh(new THREE.BoxGeometry(6.2, 0.06, 3.9), tinMat);
+  tin.position.set(11.9, 3.05, -4.1); tin.rotation.x = 0.14; tin.castShadow = true;
   baseGroup.add(tin);
-  for (const px of [9.1, 12.4]) {
+  for (const px of [9.0, 11.9, 14.85]) {
     addCyl(baseGroup, 0.05, 0.05, 2.8, px, 0, -2.3, matWood, 6);
   }
   // Side stairs going down from platform beside Aata Chakki / Tin Shed
@@ -697,9 +699,9 @@ function buildHouseFromLayout() {
     addBox(baseGroup, 2.0, 0.14 * (3 - s), 0.34, 9.8, 0, -5.6 + s * 0.34, matMainPaint);
   }
 
-  // 4) Raised 'Plants' bed between Tin Shed and Main Gate (x = +10.5 to +14.6, z = -1.5 to +2.8)
-  addBox(baseGroup, 4.1, 0.35, 4.2, 12.55, 0, 0.65, matPlinth);
-  addBox(baseGroup, 3.8, 0.06, 3.9, 12.55, 0.35, 0.65, new THREE.MeshStandardMaterial({ color: 0x5d4834 }));
+  // 4) Raised 'Plants' bed flush to x=+15.0 boundary between Tin Shed and Main Gate (z = -2.0 to +4.5)
+  addBox(baseGroup, 4.2, 0.35, 6.4, 12.9, 0, 1.2, matPlinth);
+  addBox(baseGroup, 3.9, 0.06, 6.1, 12.9, 0.35, 1.2, new THREE.MeshStandardMaterial({ color: 0x5d4834 }));
 
   // --- Diwali 2022 Fairy Lights on 2F Tower & Baramda ---
   diwaliGroup = new THREE.Group();
@@ -909,11 +911,11 @@ function rebuildTrees(era) {
   // 'Wheel plant' near bottom-left Farm wall (x = -20.8, z = +20.0)
   treesGroup.add(makeTree(-20.8, 20.0, 3.2 * s, 1.15 * s, neemPal));
 
-  // Shrubs inside the raised 'plants' bed between Tin Shed and Main Gate
+  // Shrubs inside the raised 'plants' bed flush to x=+15.0 boundary before Main Gate
   const bushMat = new THREE.MeshStandardMaterial({ color: 0x4b783e, roughness: 0.8 });
   const flowerMat = new THREE.MeshStandardMaterial({ color: 0xd94862, roughness: 0.6 });
-  for (let px = 11.1; px <= 14.0; px += 0.95) {
-    for (let pz = -0.7; pz <= 2.0; pz += 1.2) {
+  for (let px = 11.4; px <= 14.3; px += 0.95) {
+    for (let pz = -1.2; pz <= 3.8; pz += 1.25) {
       const b = new THREE.Mesh(new THREE.DodecahedronGeometry(0.35 * s, 0), bushMat);
       b.position.set(px, 0.65, pz); b.castShadow = true;
       treesGroup.add(b);

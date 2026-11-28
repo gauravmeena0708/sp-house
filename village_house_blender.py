@@ -149,9 +149,10 @@ def build():
     add_box(col_house, "Baramda_Covered", 9.9, 3.0, 0.44, 3.85, 8.0, 0.0, m_plinth)
     add_box(col_house, "Open_Platform_NoRoof", 12.7, 1.4, 0.44, 2.45, 5.8, 0.0, m_plinth)
     add_box(col_house, "Baramda_Roof", 10.1, 3.25, 0.18, 3.85, 8.0, 3.32, m_trim)
-    # Sequence toward Main Gate: Side Room -> Aata Chakki Room -> Tin Shed -> Plants -> Main Gate
-    add_box(col_house, "Tin_Shed_Roof", 3.8, 3.9, 0.06, 10.8, 4.1, 3.05, m_silver, rot_x=-0.14)
-    add_box(col_house, "Plants_Bed_Gate", 4.1, 4.2, 0.4, 12.55, -0.65, 0.0, m_plinth)
+    # Sequence toward Main Gate (flush to x=+15.0 boundary & back road, zero gap)
+    add_box(col_house, "SideRoom_AataChakki_Flush", 6.2, 9.0, 3.55, 11.9, 10.5, 0.0, m_main)
+    add_box(col_house, "Tin_Shed_Roof", 6.2, 3.9, 0.06, 11.9, 4.1, 3.05, m_silver, rot_x=-0.14)
+    add_box(col_house, "Plants_Bed_Gate", 4.2, 6.4, 0.4, 12.9, -1.2, 0.0, m_plinth)
 
     # ONE Connected Ground-Floor Roof Slab across R4 + K + H + H + R
     add_box(col_house, "GF_Connected_Roof_Back", 17.9, 5.5, 0.26, 3.3, 12.15, 3.53, m_roof)
