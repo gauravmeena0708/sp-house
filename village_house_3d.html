@@ -416,16 +416,14 @@ const texFields = makeCanvasTex(256, 256, (g, w, h) => {
 }, 14, 14);
 
 const texPond = makeCanvasTex(256, 256, (g, w, h) => {
-  // Blue water base covered with green lichen / algae patches
-  g.fillStyle = '#2d6878'; g.fillRect(0, 0, w, h);
-  for (let i = 0; i < 420; i++) {
-    const x = (i * 67) % w, y = (i * 113) % h;
-    g.fillStyle = i % 3 === 0 ? 'rgba(84,132,62,0.72)' : (i % 3 === 1 ? 'rgba(108,150,74,0.65)' : 'rgba(62,108,56,0.68)');
-    g.beginPath();
-    g.arc(x, y, 5 + (i % 12), 0, Math.PI * 2);
-    g.fill();
+  // Clean blue water with soft wave highlights for subtle ripple animation
+  g.fillStyle = '#2676a3'; g.fillRect(0, 0, w, h);
+  for (let i = 0; i < 180; i++) {
+    const x = (i * 53) % w, y = (i * 97) % h;
+    g.fillStyle = i % 2 === 0 ? 'rgba(110,195,235,0.28)' : 'rgba(22,82,122,0.28)';
+    g.fillRect(x, y, 24 + (i % 20), 3);
   }
-}, 3, 3);
+}, 5, 4);
 
 // ---------------------------------------------------------------------------
 // Lighting
@@ -910,19 +908,19 @@ function buildSurroundings() {
   // Entry Road turning off SH1 straight to Main Gate (x = +15.0 to +29.5, z = +6.7)
   addBox(surroundingsGroup, 14.5, 0.06, 3.4, 22.25, -0.03, 6.7, laneMat, false, true);
 
-  // Village Pond on the other side of the Well-to-Neighbour boundary (outside plot, z > +33)
+  // Village Pond on the other side of the Well-to-Neighbour boundary & behind Building of Neighbour
   const pondBank = new THREE.Mesh(
-    new THREE.PlaneGeometry(28, 20),
+    new THREE.PlaneGeometry(40, 22),
     new THREE.MeshStandardMaterial({ color: 0x87775e, roughness: 0.95 })
   );
-  pondBank.rotation.x = -Math.PI / 2; pondBank.position.set(-8.5, -0.02, 45.0);
+  pondBank.rotation.x = -Math.PI / 2; pondBank.position.set(-2.5, -0.02, 45.0);
   surroundingsGroup.add(pondBank);
 
   const pondWater = new THREE.Mesh(
-    new THREE.PlaneGeometry(24, 16),
-    new THREE.MeshStandardMaterial({ map: texPond, roughness: 0.25, metalness: 0.1 })
+    new THREE.PlaneGeometry(36, 18),
+    new THREE.MeshStandardMaterial({ map: texPond, color: 0x358ec2, roughness: 0.14, metalness: 0.18 })
   );
-  pondWater.rotation.x = -Math.PI / 2; pondWater.position.set(-8.5, 0.02, 45.0);
+  pondWater.rotation.x = -Math.PI / 2; pondWater.position.set(-2.5, 0.03, 45.0);
   surroundingsGroup.add(pondWater);
 }
 
@@ -1166,7 +1164,7 @@ const pinDefs = [
   ['SH1 Highway', [32.0, 1.2, 6.7]],
   ['Back Road', [-2.0, 0.8, -17.5]],
   ['Well & Way to well', [-18.5, 1.8, 29.5]],
-  ['Pond (Green Lichen)', [-8.5, 0.8, 45.0]],
+  ['Pond (Blue Water)', [-2.5, 0.8, 45.0]],
   ['Lemon & Wheel Plants', [-20.5, 2.5, 8.0]]
 ];
 const pins = pinDefs.map(([label, pos]) => {
@@ -1340,6 +1338,8 @@ setView('orbit');
 
 function animate() {
   requestAnimationFrame(animate);
+  texPond.offset.x = (texPond.offset.x + 0.0005) % 1;
+  texPond.offset.y = Math.sin(performance.now() * 0.0008) * 0.04;
   controls.update();
   updatePins();
   renderer.render(scene, camera);
