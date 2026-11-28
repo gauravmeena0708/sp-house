@@ -567,17 +567,27 @@ function buildHouseFromLayout() {
   addBox(baseGroup, 1.2, 0.65, 0.8, -19.8, 0, -14.3, new THREE.MeshStandardMaterial({ color: 0x456b8c, roughness: 0.8 }));
   addCyl(baseGroup, 0.36, 0.36, 0.24, -18.0, 0, -14.2, matDarkMetal, 12);
 
-  // --- Far Left Room R1 + Front Baramda (x = -17.7 to -13.5) ---
+  // --- Far Left Room R1 + Front Baramda Porch (IMG20261128175105.jpg) ---
   addBox(baseGroup, 4.2, 0.38, 5.2, -15.6, 0, -12.2, matPlinth);
   addBox(baseGroup, 4.2, 2.95, 5.2, -15.6, 0.38, -12.2, matWingPaint);
   addBox(baseGroup, 4.35, 0.14, 5.35, -15.6, 3.33, -12.2, matRoof);
-  // Left Baramda in front of R1
+  // Left Baramda cantilevered porch with patterned skirting, blue steps, arched railing & street-light pole
   addBox(baseGroup, 3.8, 0.38, 2.0, -15.4, 0, -8.6, matPlinth);
   addBox(baseGroup, 3.8, 0.04, 2.0, -15.4, 0.38, -8.6, matTerrazzo);
+  addBox(baseGroup, 3.8, 0.65, 0.05, -15.4, 0.4, -9.58, matSkirting);
+  addDoor(baseGroup, 0.95, 2.1, -15.4, 0.42, -9.58, matDarkMetal, true);
+  for (let s = 0; s < 2; s++) {
+    addBox(baseGroup, 2.0, 0.18 * (2 - s), 0.32, -15.4, 0, -7.4 + s * 0.3, matMainPaint);
+  }
   addBox(baseGroup, 3.8, 0.14, 2.1, -15.4, 3.25, -8.6, matTrim);
   addBox(baseGroup, 0.18, 2.85, 0.18, -17.1, 0.4, -7.7, matTrim);
   addBox(baseGroup, 0.18, 2.85, 0.18, -13.7, 0.4, -7.7, matTrim);
-  addDoor(baseGroup, 0.95, 2.1, -15.4, 0.42, -9.6, matWood);
+  addIronRailing(baseGroup, 3.8, -15.4, 3.39, -7.6, 'x', false);
+  addIronRailing(baseGroup, 2.0, -17.25, 3.39, -8.6, 'z', false);
+  // Angled street-light pole on porch roof corner
+  const slPole = addCyl(baseGroup, 0.03, 0.03, 1.4, -17.2, 3.8, -7.6, matDarkMetal, 6);
+  slPole.rotation.z = 0.45;
+  addBox(baseGroup, 0.35, 0.08, 0.14, -17.65, 4.95, -7.6, matTrim);
 
   // --- Rooms R2, R3 (x = -13.5 to -6.5, leaving ~3ft / 0.9m gap before pakka R4/K at x = -5.6) ---
   addBox(baseGroup, 7.0, 0.38, 5.2, -10.0, 0, -12.2, matPlinth);
@@ -627,6 +637,12 @@ function buildHouseFromLayout() {
   addBox(baseGroup, 3.0, 3.15, 3.3, -4.1, 0.38, -7.85, matMainPaint);
   addBox(baseGroup, 3.0, 0.6, 0.05, -4.1, 0.38, -6.18, matSkirting);
   addWindow(baseGroup, 1.15, 1.1, -4.1, 1.25, -6.18, true);
+  // Kitchen outdoor granite-topped counter/ledge with water campers & steel bucket (IMG20261128175054.jpg)
+  addBox(baseGroup, 2.8, 0.72, 0.65, -4.1, 0.38, -5.82, matWingPaint);
+  addBox(baseGroup, 2.86, 0.06, 0.7, -4.1, 1.1, -5.82, new THREE.MeshStandardMaterial({ color: 0x22262a, roughness: 0.3 }));
+  addCyl(baseGroup, 0.16, 0.16, 0.34, -4.8, 1.16, -5.82, new THREE.MeshStandardMaterial({ color: 0x2b6cb0 }), 10);
+  addCyl(baseGroup, 0.18, 0.18, 0.4, -4.3, 1.16, -5.82, new THREE.MeshStandardMaterial({ color: 0xd96b78 }), 10);
+  addCyl(baseGroup, 0.14, 0.11, 0.26, -3.5, 1.16, -5.82, matSilver, 10);
 
   // Stairs between K/R4 and H (x = -2.6 to -1.1)
   for (let s = 0; s < 10; s++) {
@@ -752,6 +768,8 @@ function buildHouseFromLayout() {
     addCyl(baseGroup, 0.018, 0.018, 0.85, fx, 4.34, -6.42, matDarkMetal, 6);
     addBox(baseGroup, 0.38, 0.22, 0.02, fx + 0.19, 4.92, -6.42, flagMat);
   }
+  // Teal-blue upper wall above Baramda behind AC unit (IMG20261128175254.jpg)
+  addBox(baseGroup, 9.6, 1.1, 0.05, 3.85, 3.55, -9.47, new THREE.MeshStandardMaterial({ color: 0x267c94, roughness: 0.78 }));
   // AC unit on wall above Baramda
   addBox(baseGroup, 0.85, 0.56, 0.32, 5.2, 3.84, -9.3, matTrim);
   addCyl(baseGroup, 0.2, 0.2, 0.06, 5.08, 4.12, -9.13, matDarkMetal, 12).rotation.x = Math.PI / 2;
@@ -885,20 +903,35 @@ function buildPlotWallsAndWell() {
   // Boundary Walls for 0.75 Bigha plot
   addBox(wallsGroup, 0.26, 1.35, 48.2, -22.5, 0, 9.0, matBoundary);
   addBox(wallsGroup, 26.5, 1.35, 0.26, -9.25, 0, 33.0, matBoundary);
-  // Right boundary wall above Main Gate (x = +15.0, z = -15.0 to +5.0)
+  // Right boundary wall above Main Gate (x = +15.0, z = -15.0 to +5.0) with road-side accent stripes & railing (IMG20261128175232.jpg)
   addBox(wallsGroup, 0.26, 1.35, 20.0, 15.0, 0, -5.0, matBoundary);
+  addBox(wallsGroup, 0.06, 0.38, 12.0, 15.14, 0, -1.0, matMainPaint);
+  addBox(wallsGroup, 0.06, 0.1, 12.0, 15.14, 0.38, -1.0, matTrim);
+  addBox(wallsGroup, 0.06, 1.15, 0.18, 15.14, 0.48, 2.2, matMainPaint);
+  addBox(wallsGroup, 0.06, 1.15, 0.18, 15.14, 0.48, 2.6, matMainPaint);
+  addIronRailing(wallsGroup, 5.0, 15.0, 1.35, 2.4, 'z', false);
 
-  // MAIN GATE at x = +15.0, z = +5.0 to +8.4 (PERPENDICULAR to East-West entry Road)
+  // MAIN GATE at x = +15.0, z = +5.0 to +8.4 (Black Granite Pillars + Stepped Tops + Lamps + Dual Arched Gate)
+  const graniteMat = new THREE.MeshStandardMaterial({ color: 0x1a1e22, roughness: 0.25, metalness: 0.25 });
+  const lampGlow = new THREE.MeshBasicMaterial({ color: 0x8ad8ff });
   for (const gz of [5.0, 8.4]) {
-    addBox(wallsGroup, 0.55, 2.05, 0.55, 15.0, 0, gz, matMainPaint);
-    addBox(wallsGroup, 0.68, 0.14, 0.68, 15.0, 2.05, gz, matTrim);
+    addBox(wallsGroup, 0.65, 2.15, 0.65, 15.0, 0, gz, graniteMat);
+    addBox(wallsGroup, 0.56, 0.12, 0.56, 15.0, 2.15, gz, graniteMat);
+    addBox(wallsGroup, 0.44, 0.12, 0.44, 15.0, 2.27, gz, graniteMat);
+    addBox(wallsGroup, 0.24, 0.26, 0.24, 15.0, 2.4, gz, lampGlow);
+    // Nameplate on outer face of granite pillar
+    addBox(wallsGroup, 0.04, 0.45, 0.48, 15.34, 1.35, gz, new THREE.MeshStandardMaterial({ color: 0x2b4d8c }));
   }
-  for (let i = 0; i < 14; i++) {
-    addBox(wallsGroup, 0.05, 1.75, 0.05, 15.0, 0.12, 5.25 + i * 0.23, matDarkMetal);
+  // Dual Arched Black-and-White Double Gate (IMG20261128175227.jpg)
+  for (const archZ of [5.88, 7.52]) {
+    addBox(wallsGroup, 0.08, 1.45, 1.55, 15.0, 0.1, archZ, graniteMat);
+    const arch = new THREE.Mesh(new THREE.CylinderGeometry(0.76, 0.76, 0.08, 16, 1, false, 0, Math.PI), graniteMat);
+    arch.rotation.z = Math.PI / 2; arch.position.set(15.0, 1.55, archZ);
+    wallsGroup.add(arch);
+    addBox(wallsGroup, 0.1, 0.52, 1.15, 15.0, 1.0, archZ, matJali, false, false);
+    addBox(wallsGroup, 0.1, 0.08, 1.25, 15.0, 1.52, archZ, matTrim);
+    addBox(wallsGroup, 0.1, 0.08, 1.25, 15.0, 0.96, archZ, matTrim);
   }
-  addBox(wallsGroup, 0.08, 0.08, 3.4, 15.0, 1.65, 6.7, matDarkMetal);
-  addBox(wallsGroup, 0.08, 0.08, 3.4, 15.0, 0.22, 6.7, matDarkMetal);
-  addBox(wallsGroup, 0.09, 0.2, 3.4, 15.0, 1.15, 6.7, matTrim);
 
   // SHIV MANDIR: 1m beside gate (z = +9.4 to +12.4), 75% INSIDE property (x=12.75..15.0) & 25% OUTSIDE (x=15.0..15.75)
   const mandirMat = new THREE.MeshStandardMaterial({ color: 0xf4e3c8, roughness: 0.8 });
