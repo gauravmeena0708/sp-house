@@ -721,13 +721,17 @@ function buildHouseFromLayout() {
   // Same-height OPEN Platform WITHOUT roof (extends to z = -5.1, ~1.1m past Kitchen face at -6.2)
   addBox(baseGroup, bw + 2.8, 0.4, 1.4, bx - 1.4, 0, -5.8, matPlinth);
   addBox(baseGroup, bw + 2.8, 0.04, 1.4, bx - 1.4, 0.4, -5.8, matTerrazzo);
-  // Front stairs & Red/Blue Ramp (seen in kitchen.jpeg & front.jpeg)
+  // Front stairs & Red/Blue Ramp with green turf mat + green runner mat on platform (kitchen.jpeg)
   for (let s = 0; s < 2; s++) {
     addBox(baseGroup, 3.6, 0.18 * (2 - s), 0.36, 4.6, 0, -4.92 + s * 0.34, matMainPaint);
   }
   const ramp = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.36, 1.35), matPlinth);
   ramp.position.set(1.2, 0.18, -4.5); ramp.rotation.x = 0.26; ramp.castShadow = true; ramp.receiveShadow = true;
   baseGroup.add(ramp);
+  const turfMat = new THREE.MeshStandardMaterial({ color: 0x2e6f34, roughness: 0.9 });
+  const rampTurf = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.03, 0.55), turfMat);
+  rampTurf.position.set(1.2, 0.38, -4.55); rampTurf.rotation.x = 0.26; baseGroup.add(rampTurf);
+  addBox(baseGroup, 3.2, 0.02, 0.65, 4.6, 0.445, -5.8, turfMat, false, true);
 
   // Baramda pillars, jali lattice & mesh door (under Baramda roof at z = -6.55)
   for (const px of [-0.95, 2.2, 5.4, 8.65]) {
@@ -784,6 +788,15 @@ function buildHouseFromLayout() {
   addBox(baseGroup, 6.3, 0.26, 3.6, 11.9, 3.55, -7.75, matRoof);
   addDoor(baseGroup, 1.15, 2.2, 10.6, 0.4, -5.98, matWood);
   addBox(baseGroup, 0.65, 0.32, 0.06, 12.8, 1.15, -5.96, matSilver);
+  // Wheeled cream desert cooler by Baramda / Aata Chakki corner + round chakki grinding stone + steel table + buckets
+  addBox(baseGroup, 0.68, 1.18, 0.55, 8.95, 0.52, -6.55, new THREE.MeshStandardMaterial({ color: 0xe3dac0, roughness: 0.6 }));
+  addBox(baseGroup, 0.7, 0.35, 0.58, 8.95, 0.12, -6.55, matSilver);
+  const chakkiStone = addCyl(baseGroup, 0.48, 0.48, 0.14, 13.6, 0.48, -5.65, new THREE.MeshStandardMaterial({ color: 0x7c7872, roughness: 0.9 }), 16);
+  chakkiStone.rotation.x = Math.PI / 2;
+  addBox(baseGroup, 1.4, 0.06, 0.8, 11.8, 0.78, -4.6, matSilver);
+  for (const [txp, tzp] of [[11.2, -4.95], [12.4, -4.95], [11.2, -4.25], [12.4, -4.25]]) addBox(baseGroup, 0.05, 0.78, 0.05, txp, 0, tzp, matSilver);
+  addCyl(baseGroup, 0.2, 0.16, 0.34, 9.4, 0, -4.8, new THREE.MeshStandardMaterial({ color: 0x2b6cb0 }), 10);
+  addCyl(baseGroup, 0.2, 0.16, 0.34, 9.85, 0, -4.75, matTrim, 10);
 
   // 3) Corrugated Tin Shed (flush to x=+15.0 boundary, z = -6.0 to -2.2, toward Main Gate)
   const tinMat = new THREE.MeshStandardMaterial({ color: 0x627378, roughness: 0.65, metalness: 0.3, side: THREE.DoubleSide });
@@ -902,6 +915,15 @@ function buildPlotWallsAndWell() {
   addBox(wallsGroup, 11.0, 0.45, 20.5, 9.5, 0, 22.75, new THREE.MeshStandardMaterial({ color: 0x9b968e, roughness: 0.9 }));
   addBox(wallsGroup, 10.8, 5.6, 20.3, 9.5, 0.45, 22.75, nMat);
   addBox(wallsGroup, 4.2, 1.6, 4.8, 11.8, 6.05, 15.5, nMat);
+  // Base of Neighbour wall: colored half-buried tire planters, white plastic water drum & coiled green hose
+  const tireCols = [0x3b8c3b, 0xd64545, 0xe6b822, 0x2f6cb0];
+  for (let i = 0; i < 4; i++) {
+    const tr = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.12, 8, 14), new THREE.MeshStandardMaterial({ color: tireCols[i], roughness: 0.7 }));
+    tr.rotation.x = Math.PI / 2; tr.position.set(3.85, 0.46, 15.0 + i * 1.1); wallsGroup.add(tr);
+  }
+  addCyl(wallsGroup, 0.38, 0.38, 0.85, 3.85, 0.45, 20.2, matTrim, 12);
+  const hose = new THREE.Mesh(new THREE.TorusGeometry(0.35, 0.04, 6, 16), new THREE.MeshStandardMaterial({ color: 0x2d8a4e }));
+  hose.rotation.x = Math.PI / 2; hose.position.set(3.5, 0.06, 16.5); wallsGroup.add(hose);
 
   // 2) "Neighbour Building" (Top-Right across entry Road: x = +16.8 to +27.0, z = -14.5 to +3.8)
   addBox(wallsGroup, 10.2, 0.4, 18.3, 21.9, 0, -5.35, new THREE.MeshStandardMaterial({ color: 0xa39e96 }));
@@ -958,6 +980,12 @@ function buildSurroundings() {
   );
   pondWater.rotation.x = -Math.PI / 2; pondWater.position.set(-2.5, 0.03, 45.0);
   surroundingsGroup.add(pondWater);
+
+  // Outer Field Landmarks: Small blue-doored tubewell/pump room & distant village houses (2020/2025 rooftop photos)
+  addBox(surroundingsGroup, 2.8, 2.2, 2.6, -29.0, 0, 14.0, new THREE.MeshStandardMaterial({ color: 0xdbd4c6 }));
+  addBox(surroundingsGroup, 0.85, 1.65, 0.08, -27.58, 0.1, 14.0, new THREE.MeshStandardMaterial({ color: 0x2574b8 }));
+  addBox(surroundingsGroup, 7.5, 3.2, 6.0, -34.0, 0, -10.0, new THREE.MeshStandardMaterial({ color: 0xe3dcd0 }));
+  addBox(surroundingsGroup, 6.5, 2.8, 5.5, 26.0, 0, 28.0, new THREE.MeshStandardMaterial({ color: 0xddd4c5 }));
 }
 
 // ---------------------------------------------------------------------------
@@ -1024,7 +1052,7 @@ function rebuildTrees(era) {
   const guavaPal = [0x4c7a3e, 0x679147, 0x7da34c];
   const lemonPal = [0x588c38, 0x75a642, 0xd4c93b];
 
-  // 1) Front Courtyard Neem Tree beside Ramp with Coral Trumpet-Vine Flowers (IMG20251012062859)
+  // 1) Front Courtyard Neem Tree beside Ramp with Coral Trumpet-Vine Flowers & Hanging Planters
   const neemFront = makeTree(1.6, -3.4, 5.2 * s, 1.65 * s, neemPal);
   const coralMat = new THREE.MeshStandardMaterial({ color: 0xe66850, roughness: 0.6 });
   for (let i = 0; i < 10; i++) {
@@ -1032,7 +1060,29 @@ function rebuildTrees(era) {
     fl.position.set(Math.cos(a) * 1.1 * s, (3.2 + (i % 3) * 0.6) * s, Math.sin(a) * 1.1 * s);
     neemFront.add(fl);
   }
+  for (const hx of [-0.7, 0.65]) {
+    addCyl(neemFront, 0.01, 0.01, 0.65, hx, 2.25 * s, 0.4, matSilver, 5);
+    addCyl(neemFront, 0.14, 0.1, 0.18, hx, 2.05 * s, 0.4, matPlinth, 8);
+  }
   treesGroup.add(neemFront);
+
+  // Flowering Pomegranate Bush near garden/electric pole (2021-03-29_garden_looking_east_pomegranate_flowers_neighbour_wall.jpg)
+  const pom = makeTree(3.6, 5.5, 2.8 * s, 1.15 * s, guavaPal);
+  const pomFl = new THREE.MeshStandardMaterial({ color: 0xd93038, roughness: 0.6 });
+  for (let i = 0; i < 10; i++) {
+    const a = i * 0.63, fl = new THREE.Mesh(new THREE.SphereGeometry(0.09, 6, 6), pomFl);
+    fl.position.set(Math.cos(a) * 0.85 * s, (1.5 + (i % 3) * 0.35) * s, Math.sin(a) * 0.85 * s);
+    pom.add(fl);
+  }
+  treesGroup.add(pom);
+
+  // Neat Raised Vegetable Beds behind orchard (2025-12-25_rooftop_1f_solar_panels_orchard_pond.jpg)
+  const vegSoil = new THREE.MeshStandardMaterial({ color: 0x6b563e, roughness: 0.95 });
+  const vegLeaf = new THREE.MeshStandardMaterial({ color: 0x5c8f3d, roughness: 0.85 });
+  for (let r = 0; r < 4; r++) {
+    addBox(treesGroup, 5.5, 0.1, 0.75, -14.5, 0, 21.0 + r * 1.25, vegSoil, false, true);
+    addBox(treesGroup, 5.2, 0.18 * s, 0.45, -14.5, 0.1, 21.0 + r * 1.25, vegLeaf, true, false);
+  }
 
   // 2) Trimmed Round Morpankhi / Thuja Bush + Guava & Papaya Cluster (IMG20261128173922, IMG20261128173925)
   const thuja = new THREE.Mesh(
@@ -1186,8 +1236,35 @@ function rebuildFurnitureAndVehicles(era) {
     addCyl(furnitureGroup, 0.035, 0.04, 2.7, 8.2, 0, -2.4, matWood, 6).rotation.x = 0.28;
     addCyl(furnitureGroup, 0.035, 0.04, 2.7, 8.7, 0, -2.4, matWood, 6).rotation.x = 0.28;
   } else if (era.ladder === 'aluminum') {
-    addBox(furnitureGroup, 0.05, 2.5, 0.06, 8.2, 0, -2.4, matSilver).rotation.x = 0.2;
-    addBox(furnitureGroup, 0.05, 2.5, 0.06, 8.7, 0, -2.4, matSilver).rotation.x = 0.2;
+    // Full A-frame aluminum step-ladder (front + rear legs + rungs)
+    for (const lx of [8.2, 8.7]) {
+      addBox(furnitureGroup, 0.05, 2.4, 0.06, lx, 0, -2.4, matSilver).rotation.x = 0.2;
+      addBox(furnitureGroup, 0.05, 2.4, 0.06, lx, 0, -1.6, matSilver).rotation.x = -0.2;
+    }
+    for (let r = 1; r <= 5; r++) {
+      addBox(furnitureGroup, 0.56, 0.04, 0.12, 8.45, r * 0.4, -2.35 + r * 0.07, matSilver);
+    }
+  }
+
+  // Metal Porch Swing + Concrete Table with Tablecloth + Baby Stroller + Kids' Bicycle
+  addCyl(furnitureGroup, 0.03, 0.03, 2.3, 1.0, 0, 1.2, matDarkMetal, 6);
+  addCyl(furnitureGroup, 0.03, 0.03, 2.3, 2.6, 0, 1.2, matDarkMetal, 6);
+  addBox(furnitureGroup, 1.7, 0.06, 0.06, 1.8, 2.3, 1.2, matDarkMetal);
+  addBox(furnitureGroup, 1.2, 0.08, 0.55, 1.8, 0.65, 1.2, new THREE.MeshStandardMaterial({ color: 0x3b7a8c }));
+  addBox(furnitureGroup, 1.25, 0.72, 0.85, 6.8, 0, 3.8, new THREE.MeshStandardMaterial({ color: 0xb0758c, roughness: 0.85 }));
+  addBox(furnitureGroup, 0.52, 0.55, 0.75, 4.9, 0.22, -2.2, new THREE.MeshStandardMaterial({ color: 0x252b30 }));
+  addCyl(furnitureGroup, 0.22, 0.22, 0.05, 3.5, 0.22, -1.2, new THREE.MeshStandardMaterial({ color: 0xd93644 }), 10).rotation.z = Math.PI / 2;
+
+  // Era-specific props: 2020 Pink Masonry Hauz Tank & 2022 Diwali Clay Diyas on platform
+  if (currentEraKey === '2020-07') {
+    addBox(furnitureGroup, 1.6, 0.7, 1.6, -1.2, 0, 2.5, matPlinth);
+    addBox(furnitureGroup, 1.3, 0.68, 1.3, -1.2, 0.05, 2.5, new THREE.MeshStandardMaterial({ color: 0x457b8c }));
+  }
+  if (era.diwali) {
+    const diyaMat = new THREE.MeshBasicMaterial({ color: 0xffc845 });
+    for (let dx = -2.2; dx <= 8.2; dx += 1.0) {
+      addCyl(furnitureGroup, 0.06, 0.04, 0.06, dx, 0.44, -5.15, diyaMat, 6);
+    }
   }
 
   furnitureGroup.add(makeCharpai(4.5, -3.5, 0.05));
