@@ -203,15 +203,16 @@ def build():
     # 7. Well, Way to Well & Pond (outside Well-to-Neighbour boundary, green-lichen over blue water)
     add_cyl(col_roads, "Well_Rim", 1.35, 0.9, -19.2, -30.2, 0.0, m_wall, 20)
     add_box(col_roads, "Way_to_Well", 2.6, 26.0, 0.02, -10.5, -20.0, 0.01, m_lane, rot_z=0.58)
-    m_pond = make_mat("Pond_BlueWater", (0.16, 0.48, 0.68, 1.0), 0.14, 0.15)
+    m_pond = make_mat("Pond_Water", (0.537, 0.702, 0.678, 1.0), 0.16, 0.12)
     add_box(col_roads, "Village_Pond", 36.0, 18.0, 0.04, -2.5, -45.0, -0.01, m_pond)
 
-    # 8. Trees & Lemon Plants
+    # 8. Trees, Guava, Papaya, Banana, Lemon Plants & Perimeter Orchard
     for i, (txp, typ, h, r) in enumerate([
-        (3.2, 2.8, 5.2, 1.6), (-6.5, -4.5, 4.8, 1.65),
+        (1.6, 3.4, 5.2, 1.65), (7.4, 0.5, 4.9, 1.8), (5.2, -2.2, 4.4, 1.55),
+        (8.8, -2.8, 4.0, 1.1), (11.6, -10.2, 3.5, 1.2), (13.2, -12.2, 3.4, 1.3),
         (-21.0, 2.0, 2.6, 0.95), (-21.0, -2.0, 2.6, 0.95),
         (-21.0, -6.0, 2.6, 0.95), (-21.0, -10.0, 2.6, 0.95),
-        (-20.8, -20.0, 3.2, 1.15)
+        (-20.8, -20.0, 3.2, 1.15), (-13.5, -31.2, 6.0, 2.1), (-7.5, -31.4, 5.8, 2.0)
     ]):
         add_cyl(col_trees, f"Trunk_{i}", 0.14, h * 0.55, txp, typ, 0.0, m_wood, 8)
         add_ico(col_trees, f"Canopy_{i}", r, txp, typ, h * 0.72, m_leaf)

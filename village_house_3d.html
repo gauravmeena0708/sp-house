@@ -416,11 +416,11 @@ const texFields = makeCanvasTex(256, 256, (g, w, h) => {
 }, 14, 14);
 
 const texPond = makeCanvasTex(256, 256, (g, w, h) => {
-  // Clean blue water with soft wave highlights for subtle ripple animation
-  g.fillStyle = '#2676a3'; g.fillRect(0, 0, w, h);
+  // Natural daylight village pond water (pale aqua-sage, matching IMG20251225163611.jpg)
+  g.fillStyle = '#89b3ad'; g.fillRect(0, 0, w, h);
   for (let i = 0; i < 180; i++) {
     const x = (i * 53) % w, y = (i * 97) % h;
-    g.fillStyle = i % 2 === 0 ? 'rgba(110,195,235,0.28)' : 'rgba(22,82,122,0.28)';
+    g.fillStyle = i % 2 === 0 ? 'rgba(182,216,210,0.28)' : 'rgba(104,148,142,0.25)';
     g.fillRect(x, y, 24 + (i % 20), 3);
   }
 }, 5, 4);
@@ -918,7 +918,7 @@ function buildSurroundings() {
 
   const pondWater = new THREE.Mesh(
     new THREE.PlaneGeometry(36, 18),
-    new THREE.MeshStandardMaterial({ map: texPond, color: 0x358ec2, roughness: 0.14, metalness: 0.18 })
+    new THREE.MeshStandardMaterial({ map: texPond, color: 0xa8ccc6, roughness: 0.16, metalness: 0.12 })
   );
   pondWater.rotation.x = -Math.PI / 2; pondWater.position.set(-2.5, 0.03, 45.0);
   surroundingsGroup.add(pondWater);
@@ -968,6 +968,19 @@ function makePapaya(x, z, h = 3.8) {
   return g;
 }
 
+function makePalm(x, z, h = 4.2) {
+  const g = new THREE.Group(); g.position.set(x, 0, z);
+  addCyl(g, 0.05, 0.09, h, 0, 0, 0, new THREE.MeshStandardMaterial({ color: 0x9c9278, roughness: 0.85 }), 7);
+  const lm = new THREE.MeshStandardMaterial({ color: 0x4b7d3b, roughness: 0.75, side: THREE.DoubleSide });
+  for (let i = 0; i < 9; i++) {
+    const a = i * 2.399, frond = new THREE.Mesh(new THREE.PlaneGeometry(0.28, 1.35), lm);
+    frond.position.set(Math.cos(a) * 0.55, h - 0.1, Math.sin(a) * 0.55);
+    frond.rotation.order = 'YXZ'; frond.rotation.y = -a + Math.PI / 2; frond.rotation.x = 1.25;
+    frond.castShadow = true; g.add(frond);
+  }
+  return g;
+}
+
 function rebuildTrees(era) {
   treesGroup.clear();
   const s = era.treeScale;
@@ -975,21 +988,72 @@ function rebuildTrees(era) {
   const guavaPal = [0x4c7a3e, 0x679147, 0x7da34c];
   const lemonPal = [0x588c38, 0x75a642, 0xd4c93b];
 
-  // Courtyard neem & guava/papaya trees
-  treesGroup.add(makeTree(3.2, -2.8, 5.2 * s, 1.6 * s, neemPal));
-  treesGroup.add(makeTree(-6.5, 4.5, 4.8 * s, 1.65 * s, guavaPal));
-  treesGroup.add(makePapaya(-4.5, 5.2, 3.8 * s));
-  treesGroup.add(makeBanana(-11.5, 4.0, 3.2 * s));
-  treesGroup.add(makeBanana(-12.5, 5.5, 3.0 * s));
+  // 1) Front Courtyard Neem Tree beside Ramp with Coral Trumpet-Vine Flowers (IMG20251012062859)
+  const neemFront = makeTree(1.6, -3.4, 5.2 * s, 1.65 * s, neemPal);
+  const coralMat = new THREE.MeshStandardMaterial({ color: 0xe66850, roughness: 0.6 });
+  for (let i = 0; i < 10; i++) {
+    const a = i * 0.65, fl = new THREE.Mesh(new THREE.SphereGeometry(0.11, 6, 6), coralMat);
+    fl.position.set(Math.cos(a) * 1.1 * s, (3.2 + (i % 3) * 0.6) * s, Math.sin(a) * 1.1 * s);
+    neemFront.add(fl);
+  }
+  treesGroup.add(neemFront);
 
-  // 'Lemon plants' along left Farm wall (x = -21.0, z = -2 to +16)
+  // 2) Trimmed Round Morpankhi / Thuja Bush + Guava & Papaya Cluster (IMG20261128173922, IMG20261128173925)
+  const thuja = new THREE.Mesh(
+    new THREE.DodecahedronGeometry(0.95 * s, 1),
+    new THREE.MeshStandardMaterial({ color: 0x3b7834, roughness: 0.85 })
+  );
+  thuja.position.set(8.2, 1.35 * s, -3.8); thuja.castShadow = true;
+  treesGroup.add(thuja);
+  addCyl(treesGroup, 0.08, 0.1, 0.9 * s, 8.2, 0, -3.8, matWood, 6);
+
+  treesGroup.add(makeTree(7.4, -0.5, 4.9 * s, 1.8 * s, guavaPal));
+  treesGroup.add(makeTree(5.2, 2.2, 4.4 * s, 1.55 * s, guavaPal));
+  treesGroup.add(makePapaya(8.8, 2.8, 4.0 * s));
+  treesGroup.add(makePapaya(-5.2, 7.5, 3.8 * s));
+
+  // 3) Banana Clump, Palms & Magenta Bougainvillea near Gate / Neighbour Wall (IMG20261128173927, IMG20261128173930)
+  treesGroup.add(makeBanana(11.6, 10.2, 3.5 * s));
+  treesGroup.add(makeBanana(12.8, 11.4, 3.2 * s));
+  treesGroup.add(makeBanana(-15.5, 8.5, 3.2 * s));
+  treesGroup.add(makePalm(13.2, 13.8, 4.4 * s));
+  treesGroup.add(makePalm(11.8, 15.2, 3.9 * s));
+
+  const boug = makeTree(13.2, 12.2, 3.4 * s, 1.3 * s, [0x3d6e35, 0x4f8241]);
+  const magMat = new THREE.MeshStandardMaterial({ color: 0xd93878, roughness: 0.6 });
+  for (let i = 0; i < 12; i++) {
+    const a = i * 0.55, fl = new THREE.Mesh(new THREE.SphereGeometry(0.11, 6, 6), magMat);
+    fl.position.set(Math.cos(a) * 1.0 * s, (1.8 + (i % 4) * 0.45) * s, Math.sin(a) * 1.0 * s);
+    boug.add(fl);
+  }
+  treesGroup.add(boug);
+
+  // 4) 'Lemon plants' & 'Wheel plant' along left Farm wall (x = -21.0)
   for (let z = -2; z <= 16; z += 3.6) {
     treesGroup.add(makeTree(-21.0, z, 2.6 * s, 0.95 * s, lemonPal));
   }
-  // 'Wheel plant' near bottom-left Farm wall (x = -20.8, z = +20.0)
   treesGroup.add(makeTree(-20.8, 20.0, 3.2 * s, 1.15 * s, neemPal));
 
-  // Shrubs inside the raised 'plants' bed flush to x=+15.0 boundary before Main Gate
+  // 5) Dense Perimeter Orchard Tree Line along Well / Pond / Farm (IMG20261128173949)
+  for (const [tx, tz, h, r] of [
+    [-20.5, 25.5, 5.6, 1.9], [-13.5, 31.2, 6.0, 2.1], [-7.5, 31.4, 5.8, 2.0],
+    [-1.5, 31.2, 5.4, 1.85], [3.2, 29.8, 5.2, 1.75],
+    [-23.5, -6, 5.8, 2.0], [-23.5, 10, 6.2, 2.1], [-10, 37, 5.6, 1.9], [16, 22, 5.4, 1.8]
+  ]) {
+    treesGroup.add(makeTree(tx, tz, h * s, r * s, neemPal));
+  }
+
+  // 6) Potted Snake Plants along Open Platform & Aata Chakki edge (IMG20251012093730, side room.jpeg)
+  const potColors = [0xd8d6d0, 0xd8d6d0, 0x3b7a47, 0xe6b822, 0xd9562b];
+  const snakeMat = new THREE.MeshStandardMaterial({ color: 0x5c8c42, roughness: 0.75 });
+  for (let i = 0; i < 6; i++) {
+    const px = 7.4 + i * 0.55;
+    addCyl(treesGroup, 0.16, 0.12, 0.28, px, 0.42, -5.25, new THREE.MeshStandardMaterial({ color: potColors[i % potColors.length] }), 8);
+    addBox(treesGroup, 0.06, 0.45 * s, 0.03, px, 0.68, -5.25, snakeMat);
+    addBox(treesGroup, 0.05, 0.36 * s, 0.03, px + 0.05, 0.68, -5.23, snakeMat).rotation.z = -0.2;
+  }
+
+  // 7) Shrubs inside the raised 'plants' bed flush to x=+15.0 boundary before Main Gate
   const bushMat = new THREE.MeshStandardMaterial({ color: 0x4b783e, roughness: 0.8 });
   const flowerMat = new THREE.MeshStandardMaterial({ color: 0xd94862, roughness: 0.6 });
   for (let px = 11.4; px <= 14.3; px += 0.95) {
@@ -1001,11 +1065,6 @@ function rebuildTrees(era) {
       fl.position.set(px + 0.1, 0.88, pz + 0.05);
       treesGroup.add(fl);
     }
-  }
-
-  // Outside farm / road trees
-  for (const [tx, tz, h, r] of [[-23, -6, 5.8, 2.0], [-23, 10, 6.2, 2.1], [-10, 23, 5.6, 1.9], [16, 16, 5.4, 1.8]]) {
-    treesGroup.add(makeTree(tx, tz, h * s, r * s, neemPal));
   }
 }
 
@@ -1164,7 +1223,7 @@ const pinDefs = [
   ['SH1 Highway', [32.0, 1.2, 6.7]],
   ['Back Road', [-2.0, 0.8, -17.5]],
   ['Well & Way to well', [-18.5, 1.8, 29.5]],
-  ['Pond (Blue Water)', [-2.5, 0.8, 45.0]],
+  ['Pond (Water)', [-2.5, 0.8, 45.0]],
   ['Lemon & Wheel Plants', [-20.5, 2.5, 8.0]]
 ];
 const pins = pinDefs.map(([label, pos]) => {
