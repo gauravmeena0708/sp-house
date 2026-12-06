@@ -1,0 +1,1038 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Monsoon Spine | Vinega / Binega</title>
+<style>
+  * { box-sizing: border-box; }
+  :root {
+    --ink: #24211b;
+    --quiet: #5e5546;
+    --paper: #f5efe2;
+    --border: #cbbca2;
+    --terracotta: #9c4a32;
+    --indigo: #2c4650;
+  }
+  body { margin: 0; min-height: 100dvh; overflow: hidden; background: #e6dac3; color: var(--ink); font: 13px/1.4 'Segoe UI', system-ui, sans-serif; }
+  #scene, #labels-layer { position: fixed; inset: 0; }
+  #labels-layer { pointer-events: none; }
+  canvas { display: block; width: 100%; height: 100%; cursor: grab; }
+  canvas:active { cursor: grabbing; }
+  .card { position: absolute; background: rgba(245, 239, 226, .95); border: 1px solid var(--border); box-shadow: 0 10px 36px #3f2f1924; }
+  .masthead { left: 18px; top: 18px; width: min(332px, calc(100vw - 86px)); padding: 16px 18px 17px; border-top: 3px solid var(--terracotta); pointer-events: none; }
+  .location { color: var(--terracotta); letter-spacing: .13em; text-transform: uppercase; font-size: 10px; font-weight: 700; }
+  h1 { margin: 4px 0 8px; font: normal clamp(26px, 3.8vw, 40px)/.98 Georgia, serif; letter-spacing: -.04em; }
+  #view-note { margin: 0; color: var(--quiet); font-size: 12px; }
+  #controls { top: 18px; right: 18px; width: 204px; padding: 11px; }
+  fieldset { min-width: 0; border: 0; padding: 0; margin: 0 0 10px; }
+  legend { color: var(--quiet); font-size: 10px; font-weight: 750; letter-spacing: .11em; text-transform: uppercase; margin-bottom: 6px; }
+  .views, .sun { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+  .sun { grid-template-columns: repeat(3, 1fr); }
+  button { border: 1px solid #d1c1a7; color: var(--ink); background: #fffaf0; border-radius: 4px; cursor: pointer; font: inherit; font-size: 11px; padding: 7px 4px; min-height: 31px; }
+  button:hover { background: #ece0c9; }
+  button[aria-pressed="true"] { background: var(--indigo); color: #fff8ea; border-color: var(--indigo); }
+  button:focus-visible, input:focus-visible { outline: 2px solid var(--terracotta); outline-offset: 2px; }
+  label { display: flex; align-items: center; gap: 6px; color: var(--quiet); padding: 2px 0; font-size: 11px; cursor: pointer; }
+  input { accent-color: var(--indigo); }
+  #export { margin-top: 6px; width: 100%; }
+  #menu { display: none; position: absolute; top: 18px; right: 12px; width: 56px; z-index: 2; }
+  .legend { bottom: 16px; left: 18px; padding: 7px 11px; display: flex; gap: 9px 14px; flex-wrap: wrap; pointer-events: none; }
+  .legend span { display: flex; align-items: center; gap: 5px; font-size: 11px; }
+  .legend i { width: 10px; height: 10px; border-radius: 2px; border: 1px solid #6e5c4560; }
+  .pin { position: absolute; transform: translate(-50%, -50%); max-width: 165px; white-space: nowrap; color: #332a1f; background: #fbf3dfee; border: 1px solid #d4bf98; padding: 3px 7px; border-radius: 3px; box-shadow: 0 2px 7px #32251025; font-size: 11px; font-weight: 650; }
+  .pin[hidden] { display: none; }
+  #error { top: 50%; left: 50%; transform: translate(-50%, -50%); max-width: 300px; padding: 15px; }
+  @media (max-width: 700px) {
+    .masthead { top: 10px; left: 10px; padding: 10px 12px; }
+    #menu { display: block; top: 10px; }
+    #controls { top: 48px; right: 10px; max-height: calc(100dvh - 104px); overflow: auto; z-index: 2; }
+    #controls.collapsed { display: none; }
+    .legend { bottom: 10px; left: 10px; gap: 5px 11px; }
+    .pin { padding: 2px 4px; font-size: 9px; }
+  }
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://unpkg.com/three@0.170.0/build/three.module.js",
+    "three/addons/": "https://unpkg.com/three@0.170.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<div id="scene"></div>
+<div id="labels-layer" aria-hidden="true"></div>
+<header class="card masthead">
+  <div class="location">Vinega / Binega · Architect &amp; Landscape Concept</div>
+  <h1>The Monsoon Spine</h1>
+  <p id="view-note">Two breathable wings and a floating living pavilion frame a stepped lotus kund, feeding a bioswale to the existing well.</p>
+</header>
+<button id="menu" type="button" aria-expanded="false" aria-controls="controls">Views</button>
+<aside class="card collapsed" id="controls" aria-label="Model controls">
+  <fieldset>
+    <legend>Views</legend>
+    <div class="views">
+      <button data-view="site">Site Aerial</button><button data-view="plan">Floor Plan</button>
+      <button data-view="kund">Lotus Kund</button><button data-view="garden">Bioswale</button>
+      <button data-view="arrival">Arrival</button><button data-view="village">Village</button>
+    </div>
+  </fieldset>
+  <fieldset>
+    <legend>Sunlight studies</legend>
+    <div class="sun">
+      <button data-sun="morning">Morning</button><button data-sun="midday">Noon</button><button data-sun="evening">Evening</button>
+    </div>
+  </fieldset>
+  <label><input type="checkbox" id="roofs" checked> Parasol roofs &amp; sky suite</label>
+  <label><input type="checkbox" id="monsoon" checked> Monsoon water flow</label>
+  <label><input type="checkbox" id="labels" checked> Labels</label>
+  <label><input type="checkbox" id="context" checked> Village context</label>
+  <button type="button" id="export">Export .GLB for Blender</button>
+</aside>
+<section class="card legend" aria-label="Plan key">
+  <span><i style="background:#c47a53"></i> Pavilions</span>
+  <span><i style="background:#d2bb94"></i> Stone walks</span>
+  <span><i style="background:#6d8455"></i> Permaculture</span>
+  <span><i style="background:#4f8682"></i> Kund &amp; bioswale</span>
+</section>
+<p class="card" id="error" role="alert" hidden>WebGL could not start. Open this file in a browser with hardware acceleration enabled.</p>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xe5d8c0);
+scene.fog = new THREE.FogExp2(0xe5d8c0, 0.002);
+
+const site = new THREE.Group();
+const house = new THREE.Group();
+const roof = new THREE.Group();
+const garden = new THREE.Group();
+const waterGroup = new THREE.Group();
+const retained = new THREE.Group();
+const surroundingsGroup = new THREE.Group();
+
+for (const [group, name] of [
+  [site, 'Site'],
+  [house, 'Pavilions and rooms'],
+  [roof, 'Parasol roofs and sky suite'],
+  [garden, 'Permaculture landscape'],
+  [waterGroup, 'Kund and monsoon bioswale'],
+  [retained, 'Gate, mandir and well'],
+  [surroundingsGroup, 'Village context']
+]) {
+  group.name = name;
+  scene.add(group);
+}
+
+let renderer;
+try {
+  renderer = new THREE.WebGLRenderer({ antialias: true });
+} catch (error) {
+  document.getElementById('error').hidden = false;
+  throw error;
+}
+renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
+renderer.setSize(innerWidth, innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.12;
+document.getElementById('scene').appendChild(renderer.domElement);
+
+const camera = new THREE.PerspectiveCamera(42, innerWidth / innerHeight, 0.12, 2800);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.maxPolarAngle = Math.PI / 2 - 0.02;
+controls.minDistance = 1.8;
+controls.maxDistance = 135;
+
+const ambient = new THREE.HemisphereLight(0xf8efe0, 0x8b7457, 1.85);
+const sunlight = new THREE.DirectionalLight(0xffe3b8, 2.45);
+sunlight.castShadow = true;
+sunlight.shadow.mapSize.set(2048, 2048);
+Object.assign(sunlight.shadow.camera, { left: -38, right: 38, top: 36, bottom: -36, near: 0.5, far: 145 });
+sunlight.shadow.normalBias = 0.045;
+sunlight.target.position.set(-5, 0, 7);
+scene.add(ambient, sunlight, sunlight.target);
+
+const mat = (color, roughness = 0.92, extra = {}) => new THREE.MeshStandardMaterial({ color, roughness, ...extra });
+const lime = mat(0xe3d6be);
+const laterite = mat(0xa95b3e);
+const sandstone = mat(0xbe9f79);
+const terracotta = mat(0x9e482e);
+const dark = mat(0x3f3428);
+const timber = mat(0x6b4b35);
+const mortar = mat(0x9d835d);
+const paving = mat(0xcbb28d);
+const shadePaving = mat(0xb29471);
+const walk = mat(0xd8c3a1);
+const floorMat = mat(0xd1a87e);
+const roofStone = mat(0xc7ac8b);
+const grass = mat(0x70824c);
+const moss = mat(0x556c3b);
+const grit = mat(0x9b7f60);
+const waterMat = mat(0x4c827d, 0.20, { metalness: 0.18, transparent: true, opacity: 0.88 });
+const sand = mat(0xae916b);
+const glass = mat(0xa8bbb0, 0.14, { transparent: true, opacity: 0.46, depthWrite: false });
+const plaster = mat(0xebe1c8);
+const textile = mat(0xdfd5bc);
+const solarMat = mat(0x283847, 0.28, { metalness: 0.45 });
+const leaf = [mat(0x526b38), mat(0x6b8247), mat(0x3a512b), mat(0x83914f)];
+const bloom = [mat(0xd4843d), mat(0xa55b5e), mat(0xf0e4c8)];
+
+const box = new THREE.BoxGeometry(1, 1, 1);
+const sphere = new THREE.IcosahedronGeometry(1, 2);
+const cylinder = new THREE.CylinderGeometry(1, 1, 1, 16);
+
+function addBox(group, w, h, d, x, y, z, material, cast = true, receive = true) {
+  const mesh = new THREE.Mesh(box, material);
+  mesh.scale.set(w, h, d);
+  mesh.position.set(x, y + h / 2, z);
+  mesh.castShadow = cast;
+  mesh.receiveShadow = receive;
+  group.add(mesh);
+  return mesh;
+}
+
+function addCyl(group, r, h, x, y, z, material) {
+  const mesh = new THREE.Mesh(cylinder, material);
+  mesh.scale.set(r, h, r);
+  mesh.position.set(x, y + h / 2, z);
+  mesh.castShadow = mesh.receiveShadow = true;
+  group.add(mesh);
+  return mesh;
+}
+
+function shapeSurface(group, points, h, material, name = '') {
+  const path = new THREE.Shape(points.map(([x, z]) => new THREE.Vector2(x, -z)));
+  path.closePath();
+  const mesh = new THREE.Mesh(new THREE.ShapeGeometry(path), material);
+  mesh.rotation.x = -Math.PI / 2;
+  mesh.position.y = h;
+  mesh.receiveShadow = true;
+  mesh.name = name;
+  group.add(mesh);
+  return mesh;
+}
+
+function route(group, points, width, h, material, name = '') {
+  const p = points.map(([x, z]) => new THREE.Vector2(x, z));
+  const normals = p.slice(1).map((point, i) => {
+    const d = point.clone().sub(p[i]).normalize();
+    return new THREE.Vector2(-d.y, d.x);
+  });
+  const sides = p.map((point, i) => {
+    const a = normals[Math.max(0, i - 1)], b = normals[Math.min(i, normals.length - 1)];
+    const n = a.clone().add(b).normalize();
+    const offset = n.multiplyScalar(width / (2 * Math.max(0.55, n.dot(b))));
+    return [point.clone().add(offset).toArray(), point.clone().sub(offset).toArray()];
+  });
+  return shapeSurface(group, [...sides.map(pair => pair[0]), ...sides.reverse().map(pair => pair[1])], h, material, name);
+}
+
+function tileFloor(group, x1, x2, z1, z2, material, y = 0.37) {
+  const w = x2 - x1, d = z2 - z1;
+  addBox(group, w, 0.05, d, (x1 + x2) / 2, y, (z1 + z2) / 2, material, false);
+  for (let x = x1 + 1.05; x < x2 - 0.15; x += 1.05) {
+    addBox(group, 0.018, 0.007, d, x, y + 0.05, (z1 + z2) / 2, mortar, false);
+  }
+  for (let z = z1 + 1.05; z < z2 - 0.15; z += 1.05) {
+    addBox(group, w, 0.007, 0.018, (x1 + x2) / 2, y + 0.05, z, mortar, false);
+  }
+}
+
+const datum = 0.42;
+const wallH = 3.05;
+const wallT = 0.22;
+const opening = (at, w, h = 2.34, sill = 0) => ({ at, w, h, sill });
+const door = (at, w = 1.08) => opening(at, w);
+const win = (at, w = 1.55, h = 1.20, sill = 0.98) => opening(at, w, h, sill);
+
+function wall(group, axis, start, end, fixed, material = lime, openings = [], baseDatum = datum, heightVal = wallH) {
+  const part = (a, b, base, h) => {
+    if (b - a < 0.005 || h < 0.005) return;
+    const p = (a + b) / 2;
+    if (axis === 'x') addBox(group, b - a, h, wallT, p, baseDatum + base, fixed, material);
+    else addBox(group, wallT, h, b - a, fixed, baseDatum + base, p, material);
+  };
+  let from = start;
+  for (const { at, w, h, sill } of openings) {
+    const a = at - w / 2, b = at + w / 2;
+    part(from, a, 0, heightVal);
+    part(a, b, 0, sill);
+    part(a, b, sill + h, heightVal - sill - h);
+    if (sill > 0) {
+      const x = axis === 'x' ? at : fixed, z = axis === 'x' ? fixed : at;
+      addBox(group, axis === 'x' ? w : 0.055, h, 0.055 + (axis === 'z' ? w - 0.055 : 0), x, baseDatum + sill, z, glass, false, false);
+      for (const hh of [sill, sill + h - 0.04]) {
+        addBox(group, axis === 'x' ? w : 0.26, 0.055, axis === 'x' ? 0.26 : w, x, baseDatum + hh, z, timber);
+      }
+      for (const offset of [-0.5, 0, 0.5]) {
+        addBox(group, 0.05, h, 0.05, x + (axis === 'x' ? w * offset : 0), baseDatum + sill, z + (axis === 'z' ? w * offset : 0), timber);
+      }
+    }
+    from = b;
+  }
+  part(from, end, 0, heightVal);
+}
+
+function rowOfScreens(group, axis, start, end, fixed, interval = 0.27, base = 0.78, height = 1.92) {
+  for (let a = start; a <= end; a += interval) {
+    const x = axis === 'x' ? a : fixed, z = axis === 'x' ? fixed : a;
+    addBox(group, 0.14, height, 0.14, x, base, z, terracotta).rotation.y = Math.PI / 4;
+  }
+  for (const y of [base - 0.08, base + height]) {
+    addBox(group, axis === 'x' ? end - start + 0.22 : 0.19, 0.08, axis === 'x' ? 0.19 : end - start + 0.22,
+      axis === 'x' ? (start + end) / 2 : fixed, y, axis === 'x' ? fixed : (start + end) / 2, sandstone);
+  }
+}
+
+// Double-layer ventilated parasol roof with exposed timber rafters and projecting rain scuppers.
+function parasolRoof(group, x1, x2, z1, z2, y = 3.47, overhang = 0.45, scuppers = []) {
+  const w = x2 - x1, d = z2 - z1, cx = (x1 + x2) / 2, cz = (z1 + z2) / 2;
+  addBox(group, w, 0.16, d, cx, y, cz, roofStone);
+  // Ventilated upper fly-roof separated by short timber purlins
+  for (let x = x1 + 0.4; x <= x2 - 0.4; x += 2.2) {
+    for (let z = z1 + 0.4; z <= z2 - 0.4; z += 2.2) {
+      addBox(group, 0.11, 0.18, 0.11, x, y + 0.16, z, timber);
+    }
+  }
+  addBox(group, w + overhang * 2, 0.08, d + overhang * 2, cx, y + 0.34, cz, terracotta);
+  addBox(group, w + overhang * 2 + 0.08, 0.05, d + overhang * 2 + 0.08, cx, y + 0.42, cz, sandstone);
+  for (const [sx, sz, dirZ] of scuppers) {
+    addBox(group, 0.18, 0.09, 0.65, sx, y + 0.04, sz + dirZ * 0.32, sandstone);
+  }
+}
+
+const roomLabels = [];
+const plantLabels = [];
+function tag(list, label, x, z, y = 0.65) { list.push({ label, pos: new THREE.Vector3(x, y, z) }); }
+
+function bed(group, x, z, baseY = datum) {
+  addBox(group, 1.56, 0.28, 2.08, x, baseY + 0.02, z, timber);
+  addBox(group, 1.48, 0.14, 1.92, x, baseY + 0.30, z, textile);
+  addBox(group, 1.64, 0.64, 0.10, x, baseY + 0.05, z - 0.98, timber);
+  for (const dx of [-0.35, 0.35]) addBox(group, 0.48, 0.07, 0.32, x + dx, baseY + 0.45, z - 0.60, plaster);
+  addBox(group, 1.46, 0.05, 0.74, x, baseY + 0.45, z + 0.48, mat(0x916f50));
+}
+
+function bench(group, x, z, w = 2.1, y = 0.04) {
+  addBox(group, w, 0.10, 0.48, x, y + 0.42, z, timber);
+  for (const offset of [-w * 0.36, w * 0.36]) addBox(group, 0.14, 0.42, 0.40, x + offset, y, z, sandstone);
+}
+
+function table(group, x, z, w = 2.4, d = 1.05, y = 0.86) {
+  addBox(group, w, 0.08, d, x, y, z, timber);
+  for (const dx of [-w * 0.4, w * 0.4]) for (const dz of [-d * 0.34, d * 0.34]) {
+    addBox(group, 0.10, y - 0.40, 0.10, x + dx, 0.40, z + dz, timber);
+  }
+}
+
+function ramp(group, x1, z1, x2, z2, width, hEnd = datum) {
+  const run = Math.hypot(x2 - x1, z2 - z1);
+  const path = new THREE.Shape([new THREE.Vector2(0, 0), new THREE.Vector2(run, 0), new THREE.Vector2(run, hEnd - 0.03)]);
+  const geometry = new THREE.ExtrudeGeometry(path, { depth: width, bevelEnabled: false });
+  const mesh = new THREE.Mesh(geometry, paving);
+  const angle = Math.atan2(z1 - z2, x2 - x1);
+  mesh.rotation.y = angle;
+  mesh.position.set(x1 - Math.sin(angle) * width / 2, 0.03, z1 - Math.cos(angle) * width / 2);
+  mesh.receiveShadow = true;
+  group.add(mesh);
+}
+
+function buildHouse() {
+  // 1. WEST BEDROOM WING (x: -20.0 to -13.4, z: -13.6 to 4.4)
+  addBox(house, 6.8, datum, 18.2, -16.7, 0, -4.6, laterite);
+  tileFloor(house, -20.0, -13.4, -13.6, 4.4, floorMat);
+  // East-facing shaded breeze veranda along the bedroom wing
+  addBox(house, 2.0, datum, 18.2, -12.4, 0, -4.6, sandstone);
+  tileFloor(house, -13.4, -11.4, -13.6, 4.4, shadePaving);
+
+  // Exterior & interior bedroom walls
+  wall(house, 'x', -20.0, -13.4, -13.6, sandstone, [win(-15.5, 1.35, 0.7, 1.65)]);
+  wall(house, 'z', -13.6, 4.4, -20.0, sandstone, [win(-9.4, 1.1, 0.85, 1.55), win(-3.4, 1.1, 0.85, 1.55), win(2.6, 1.1, 0.85, 1.55)]);
+  wall(house, 'x', -20.0, -13.4, 4.4, sandstone, [win(-16.0, 1.85)]);
+  wall(house, 'z', -13.6, 4.4, -13.4, lime, [door(-9.4), door(-3.4), door(2.6)]);
+  for (const z of [-7.8, -1.8]) wall(house, 'x', -19.9, -13.5, z);
+
+  const bedrooms = [
+    ['Guest suite', -9.8, -13.5],
+    ['Bedroom 2', -3.8, -7.7],
+    ['Bedroom 3', 2.2, -1.7]
+  ];
+  for (const [label, zMid, bathStart] of bedrooms) {
+    bed(house, -15.6, zMid);
+    addBox(house, 1.15, 2.15, 0.48, -15.3, datum, zMid - 1.55, timber);
+    tag(roomLabels, label, -15.6, zMid + 0.4);
+
+    // Open-to-sky planted bath court in the NW corner of each bedroom
+    const bathEnd = bathStart + 2.1;
+    wall(house, 'x', -19.9, -17.5, bathEnd, lime);
+    wall(house, 'z', bathStart, bathEnd, -17.5, lime, [door(bathStart + 1.05, 0.75)]);
+    addBox(house, 2.2, 0.02, 1.9, -18.75, datum, bathStart + 1.05, shadePaving, false);
+    addBox(house, 0.65, 0.05, 1.8, -19.55, datum + 0.02, bathStart + 1.05, moss, false);
+    addCyl(house, 0.22, 0.42, -18.1, datum, bathStart + 0.55, plaster);
+  }
+
+  // Bedroom veranda columns & terracotta jaali screens
+  for (const z of [-13.4, -9.8, -6.2, -2.6, 1.0, 4.2]) {
+    addBox(house, 0.34, 0.14, 0.34, -11.55, datum, z, sandstone);
+    addBox(house, 0.20, 2.86, 0.20, -11.55, datum + 0.14, z, timber);
+  }
+  rowOfScreens(house, 'z', -13.0, -10.2, -11.55, 0.28, 0.85, 1.7);
+  rowOfScreens(house, 'z', 1.4, 3.9, -11.55, 0.28, 0.85, 1.7);
+  parasolRoof(roof, -20.2, -11.3, -13.8, 4.6, 3.47, 0.55, [[-11.3, -6.0, 0.4], [-11.3, 0.5, 0.4]]);
+
+  // 2. CENTRAL FLOATING LIVING & DINING PAVILION (x: -11.4 to 3.6, z: -13.4 to -7.4)
+  addBox(house, 15.0, datum + 0.08, 6.2, -3.9, 0, -10.4, laterite);
+  tileFloor(house, -11.4, 3.6, -13.4, -7.4, floorMat, datum + 0.08);
+  // Overhanging south veranda deck overlooking the Lotus Kund
+  addBox(house, 15.2, datum + 0.04, 2.8, -3.8, 0, -6.0, sandstone);
+  tileFloor(house, -11.4, 3.6, -7.4, -4.6, shadePaving, datum + 0.04);
+
+  // North wall has wide folding doors to the cool moss court; South wall opens to the Kund deck
+  wall(house, 'x', -11.4, 3.6, -13.4, lime, [door(-8.6, 2.2), door(-4.8, 2.2), door(0.4, 2.4)]);
+  wall(house, 'x', -11.4, 3.6, -7.4, lime, [door(-8.6, 2.6), door(-4.8, 2.6), door(0.4, 2.6)]);
+  wall(house, 'z', -13.4, -7.4, -3.8, lime, [door(-10.4, 2.2)]);
+
+  // Living Hall furniture
+  addBox(house, 3.1, 0.44, 0.85, -7.6, datum + 0.08, -11.8, terracotta);
+  addBox(house, 2.6, 0.44, 0.80, -7.6, datum + 0.08, -9.0, textile);
+  addBox(house, 1.7, 0.30, 0.85, -7.6, datum + 0.08, -10.4, timber);
+  addBox(house, 0.85, 0.44, 1.8, -10.0, datum + 0.08, -10.4, textile);
+  tag(roomLabels, 'Living pavilion', -7.6, -10.4, 0.85);
+
+  // Dining Pavilion furniture
+  table(house, -0.1, -10.4, 3.1, 1.1, 0.94);
+  for (const z of [-11.3, -9.5]) addBox(house, 2.6, 0.44, 0.42, -0.1, datum + 0.08, z, sandstone);
+  tag(roomLabels, 'Dining hall', -0.1, -10.4, 0.85);
+
+  // Veranda columns & Kund-edge seating
+  for (const x of [-11.2, -7.6, -3.8, 0.0, 3.4]) {
+    addBox(house, 0.34, 0.14, 0.34, x, datum + 0.04, -4.8, sandstone);
+    addBox(house, 0.22, 2.95, 0.22, x, datum + 0.18, -4.8, timber);
+  }
+  bench(house, -5.7, -5.1, 2.3, datum + 0.04);
+  tag(plantLabels, 'Kund veranda', -5.7, -5.9, 1.2);
+
+  // Raised Clerestory Wind-Catcher roof over Living & Dining
+  addBox(roof, 15.2, 0.16, 3.0, -3.8, 3.55, -6.0, roofStone);
+  for (const z of [-13.3, -7.5]) {
+    addBox(roof, 14.8, 0.48, 0.06, -3.9, 3.65, z, glass, false, false);
+    for (const y of [3.59, 4.12]) addBox(roof, 14.8, 0.07, 0.14, -3.9, y, z, timber);
+    for (let x = -11.0; x <= 3.2; x += 2.35) addBox(roof, 0.10, 0.56, 0.10, x, 3.58, z, timber);
+  }
+  parasolRoof(roof, -11.4, 3.6, -13.4, -7.4, 4.15, 0.75, [[-7.6, -7.4, 1], [-0.1, -7.4, 1]]);
+
+  // 3. EAST ARRIVAL, HEARTH & SKY-SUITE WING (x: 3.6 to 11.6, z: -13.4 to 1.6)
+  addBox(house, 8.2, datum, 15.2, 7.6, 0, -5.9, laterite);
+  tileFloor(house, 3.6, 11.6, -13.4, 1.6, floorMat);
+
+  wall(house, 'x', 3.6, 11.6, -13.4, sandstone, [win(7.6, 1.8, 0.85, 1.45)]);
+  wall(house, 'z', -13.4, 1.6, 11.6, sandstone, [win(-11.0, 1.4, 0.85), door(-6.2, 1.05), win(-1.2, 1.4, 0.95)]);
+  wall(house, 'z', -13.4, 1.6, 3.6, lime, [door(-10.4, 1.6), door(-6.2, 1.1), door(-1.2, 1.6)]);
+  wall(house, 'x', 3.6, 11.6, 1.6, lime, [door(7.6, 1.85)]);
+  wall(house, 'x', 3.6, 11.6, -8.6);
+  wall(house, 'x', 3.6, 11.6, -3.8, lime, [door(5.5, 1.1)]);
+  wall(house, 'z', -8.6, -3.8, 7.4);
+
+  // Kitchen, Laundry, Aata Chakki & Entry Lobby
+  addBox(house, 5.2, 0.82, 0.68, 8.6, datum, -12.9, dark);
+  addBox(house, 2.2, 0.82, 1.02, 7.2, datum, -10.8, timber);
+  addBox(house, 0.82, 0.82, 0.65, 5.2, datum, -7.4, plaster);
+  addCyl(house, 0.48, 0.98, 9.8, datum, -6.4, grit);
+  addBox(house, 2.2, 0.44, 0.60, 5.6, datum, -1.2, timber);
+  tag(roomLabels, 'Kitchen', 7.6, -11.0);
+  tag(roomLabels, 'Laundry', 5.5, -6.2);
+  tag(roomLabels, 'Aata Chakki', 9.6, -6.2);
+  tag(roomLabels, 'Arrival lobby', 7.6, -1.1);
+
+  // Arrival Portico (x: 5.4 to 9.8, z: 1.6 to 3.8)
+  addBox(house, 4.6, datum, 2.3, 7.6, 0, 2.75, sandstone);
+  tileFloor(house, 5.4, 9.8, 1.6, 3.8, shadePaving);
+  for (const x of [5.6, 9.6]) {
+    addBox(house, 0.34, 0.14, 0.34, x, datum, 3.6, sandstone);
+    addBox(house, 0.22, 2.86, 0.22, x, datum + 0.14, 3.6, timber);
+  }
+  addBox(roof, 4.8, 0.18, 2.6, 7.6, 3.47, 2.7, roofStone);
+  ramp(house, 7.6, 5.4, 7.6, 3.8, 2.2);
+
+  // Ground roof slab for East Wing (supports First-Floor Sky Suite & Terrace)
+  addBox(roof, 8.2, 0.18, 15.2, 7.6, 3.47, -5.9, roofStone);
+
+  // 4. FIRST-FLOOR PRIMARY SKY SUITE & SUNSET TERRACE (y = 3.65, x: 3.6 to 11.6)
+  const skyY = 3.65;
+  tileFloor(roof, 3.8, 11.4, -13.2, -1.6, shadePaving, skyY);
+  wall(roof, 'x', 3.8, 11.4, -13.2, lime, [win(7.6, 2.2, 1.15, 0.95)], skyY, 2.85);
+  wall(roof, 'z', -13.2, -7.8, 11.4, lime, [win(-10.5, 1.6, 1.15, 0.95)], skyY, 2.85);
+  wall(roof, 'z', -13.2, -5.6, 3.8, lime, [win(-10.5, 2.1, 1.4, 0.75)], skyY, 2.85);
+  wall(roof, 'x', 3.8, 11.4, -7.8, lime, [door(8.6, 1.8)], skyY, 2.85);
+  // Sky Bath
+  wall(roof, 'x', 3.8, 6.4, -5.6, lime, [], skyY, 2.85);
+  wall(roof, 'z', -7.8, -5.6, 6.4, lime, [door(-6.7, 0.75)], skyY, 2.85);
+  bed(roof, 8.2, -10.5, skyY);
+  tag(roomLabels, 'Sky suite (1F)', 8.2, -10.5, skyY + 1.1);
+
+  // Sunset Terrace & Pergola + Tilted Solar Array
+  for (const [x, z] of [[6.6, -2.0], [11.2, -2.0], [11.2, -7.6], [6.6, -7.6]]) {
+    addBox(roof, 0.14, 2.35, 0.14, x, skyY, z, timber);
+  }
+  for (let z = -7.6; z <= -2.0; z += 0.34) {
+    addBox(roof, 4.8, 0.10, 0.12, 8.9, skyY + 2.35, z, timber);
+  }
+  addBox(roof, 4.9, 0.85, 0.12, 8.9, skyY, -1.9, terracotta);
+  addBox(roof, 0.12, 0.85, 5.8, 11.3, skyY, -4.8, terracotta);
+  tag(plantLabels, 'Sunset terrace (1F)', 8.9, -4.6, skyY + 1.2);
+
+  // Parasol roof over Sky Suite with 2 tilted solar panel arrays
+  parasolRoof(roof, 3.6, 11.6, -13.4, -5.4, skyY + 2.85, 0.5);
+  for (const z of [-11.2, -8.4]) {
+    const panel = addBox(roof, 3.4, 0.08, 1.6, 7.6, skyY + 3.45, z, solarMat);
+    panel.rotation.x = 0.26;
+  }
+
+  // Exterior Sculptural Staircase on East side (x: 12.2 to 13.4, z: -2.0 to -8.6)
+  for (let i = 0; i < 16; i++) {
+    addBox(house, 1.15, 0.228 * (i + 1), 0.34, 12.6, 0, -2.2 - i * 0.34, sandstone);
+  }
+  addBox(house, 1.35, 0.18, 1.4, 12.6, 3.47, -8.1, sandstone);
+  addBox(roof, 1.4, 0.18, 2.4, 12.1, 3.47, -7.4, shadePaving);
+  for (let i = 0; i <= 16; i += 4) {
+    addBox(house, 0.06, 0.92, 0.06, 13.12, 0.228 * (i + 1), -2.2 - i * 0.34, timber);
+  }
+}
+
+function canopyTree(group, x, z, size, radius, palette = leaf, seed = 0) {
+  const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.10 * radius, 0.17 * radius, size * 0.72, 9), timber);
+  trunk.position.set(x, size * 0.36, z);
+  trunk.castShadow = true;
+  group.add(trunk);
+  for (let i = 0; i < 13; i++) {
+    const angle = i * 2.399 + seed;
+    const spread = i === 0 ? 0 : radius * (0.28 + (i % 5) * 0.12);
+    const crown = new THREE.Mesh(sphere, palette[i % palette.length]);
+    crown.position.set(x + Math.sin(angle) * spread, size * (0.72 + (i % 5) * 0.045), z + Math.cos(angle) * spread);
+    crown.scale.set(radius * (0.62 + i % 3 * 0.09), size * (0.16 + i % 4 * 0.014), radius * (0.64 + i % 4 * 0.08));
+    crown.castShadow = crown.receiveShadow = true;
+    group.add(crown);
+  }
+}
+
+function borderPlant(group, x, z, r, h, seed, base = 0) {
+  for (let i = 0; i < 4; i++) {
+    const m = new THREE.Mesh(sphere, leaf[(seed + i) % 4]);
+    m.position.set(x + Math.cos(i * 2.4) * r * 0.45, base + h * (0.56 + 0.08 * i), z + Math.sin(i * 2.4) * r * 0.45);
+    m.scale.set(r * 0.78, h * 0.56, r * 0.74);
+    m.castShadow = true;
+    group.add(m);
+  }
+  if (seed % 3 !== 0) {
+    for (let i = 0; i < 3; i++) {
+      const flower = new THREE.Mesh(sphere, bloom[(seed + i) % 3]);
+      flower.position.set(x + Math.sin(i * 2.4) * r * 0.42, base + h * 1.12, z + Math.cos(i * 2.4) * r * 0.42);
+      flower.scale.setScalar(0.068);
+      group.add(flower);
+    }
+  }
+}
+
+function teaMachan(x, z) {
+  // Raised timber deck overlooking the bioswale & orchard
+  addBox(garden, 5.4, 0.52, 4.4, x, 0, z, sandstone);
+  addBox(garden, 5.6, 0.12, 4.6, x, 0.52, z, timber);
+  for (const dx of [-2.45, 2.45]) for (const dz of [-1.95, 1.95]) {
+    addBox(garden, 0.16, 2.75, 0.16, x + dx, 0.64, z + dz, timber);
+  }
+  for (const dz of [-1.95, 1.95]) addBox(roof, 5.3, 0.18, 0.16, x, 3.22, z + dz, timber);
+  for (let dx = -2.6; dx <= 2.61; dx += 0.26) addBox(roof, 0.12, 0.10, 4.4, x + dx, 3.42, z, timber);
+  bench(garden, x, z - 1.35, 2.8, 0.64);
+  bench(garden, x, z + 1.35, 2.8, 0.64);
+  table(garden, x, z, 2.2, 0.9, 1.08);
+  tag(plantLabels, 'Tea machan', x, z, 3.5);
+}
+
+function buildLandscape() {
+  shapeSurface(site, [[-22.5, -15], [15, -15], [15, 12.5], [4, 12.5], [4, 33], [-22.5, 33]], 0.004, sand, 'Site ground');
+
+  // 1. ARRIVAL, PARKING & SACRED CHAMPA COURT
+  route(site, [[15, 6.2], [11.9, 6.2], [11.9, 3.8]], 2.9, 0.034, grit, 'Vehicle drive');
+  addBox(site, 5.3, 0.04, 4.7, 12.0, 0, 3.1, grit, false);
+  for (let x = 9.8; x <= 14.3; x += 2.2) addBox(site, 0.06, 0.012, 3.8, x, 0.045, 2.8, paving, false);
+  tag(plantLabels, 'Parking', 12.0, 3.0, 0.6);
+
+  // Two low-slung parked cars
+  for (const [x, color] of [[10.95, 0x3b4a4e], [13.15, 0xe5dacc]]) {
+    const body = mat(color, 0.48);
+    addBox(site, 1.65, 0.54, 3.6, x, 0.31, 2.9, body);
+    addBox(site, 1.48, 0.42, 2.0, x, 0.85, 2.8, body);
+    addBox(site, 1.35, 0.30, 0.045, x, 0.91, 3.7, dark);
+    for (const dx of [-0.8, 0.8]) for (const z of [1.8, 4.0]) {
+      const wheel = addCyl(site, 0.28, 0.16, x + dx, 0.02, z, dark);
+      wheel.rotation.z = Math.PI / 2;
+      wheel.position.y = 0.29;
+    }
+  }
+
+  // Pedestrian walks
+  route(site, [[15, 7.8], [12.5, 8.2], [9.5, 7.6], [7.6, 5.4]], 1.45, 0.038, walk, 'Arrival walk');
+  route(site, [[7.6, 5.4], [3.5, 4.6], [-4.5, 4.5], [-10.0, 6.5]], 1.45, 0.038, walk, 'Garden walk');
+  route(site, [[-10.0, 6.5], [-10.5, 13.0], [-11.5, 20.0], [-14.0, 26.5], [-18.2, 28.8]], 1.45, 0.038, walk, 'Well promenade');
+  route(site, [[12.6, 1.4], [13.5, -1.5], [13.5, -6.2], [11.7, -6.2]], 1.1, 0.035, walk, 'Mill service route');
+
+  // 2. NORTHERN MOSS & FERN EVAPORATIVE COOLING COURT (z: -14.8 to -13.4)
+  shapeSurface(garden, [[-11.2, -14.8], [3.4, -14.8], [3.4, -13.5], [-11.2, -13.5]], 0.025, moss, 'North moss court');
+  for (let i = 0; i < 14; i++) borderPlant(garden, -10.5 + i * 1.0, -14.2, 0.25, 0.55, i, 0.02);
+  tag(plantLabels, 'North fern court', -4.2, -14.2, 0.65);
+
+  // 3. CENTRAL LOTUS & MONSOON KUND (x: -10.4 to 2.0, z: -4.2 to 2.8)
+  shapeSurface(garden, [[-10.6, -4.4], [2.2, -4.4], [2.2, 3.0], [-10.6, 3.0]], 0.022, sandstone, 'Kund ghat deck');
+  // Stepped ghat ledges on north and east
+  addBox(garden, 12.0, 0.16, 0.65, -4.2, 0.02, -3.9, sandstone);
+  addBox(garden, 0.65, 0.16, 6.4, 1.7, 0.02, -0.7, sandstone);
+  // Water basin
+  shapeSurface(waterGroup, [[-10.0, -3.5], [1.3, -3.5], [1.3, 2.3], [-10.0, 2.3]], 0.06, waterMat, 'Lotus kund');
+  // Stepping-stone bridge across the kund
+  for (let z = -3.0; z <= 2.2; z += 0.95) {
+    addBox(garden, 1.25, 0.12, 0.68, -5.6, 0.02, z, paving);
+  }
+  // Central Champa / Frangipani island in the kund
+  addBox(garden, 2.4, 0.22, 2.2, -1.6, 0.02, -0.6, sandstone);
+  addBox(garden, 2.0, 0.06, 1.8, -1.6, 0.24, -0.6, moss);
+  canopyTree(garden, -1.6, -0.6, 4.6, 1.65, leaf, 3);
+  // Lotus / water-lily pads
+  for (const [lx, lz] of [[-8.5, -1.8], [-7.8, 0.8], [-3.8, -2.0], [0.2, 0.8], [-8.8, 1.2]]) {
+    addCyl(waterGroup, 0.34, 0.02, lx, 0.065, lz, moss);
+  }
+  tag(plantLabels, 'Lotus & monsoon kund', -3.0, -0.6, 1.25);
+
+  // 4. MONSOON BIOSWALE & CHECK-DAM RILLS -> WELL RECHARGE BASIN
+  const bioswalePts = [[-5.6, 2.6], [-5.2, 6.2], [-3.4, 9.8], [-5.8, 14.2], [-9.2, 18.8], [-12.2, 24.0], [-14.2, 28.4]];
+  route(garden, bioswalePts, 1.75, 0.024, grit, 'Bioswale pebble bed');
+  route(waterGroup, bioswalePts, 1.05, 0.042, waterMat, 'Monsoon bioswale flow');
+  // Recharge basin next to Existing Well
+  const rechargePoly = [[-16.2, 26.8], [-12.4, 26.8], [-11.8, 30.2], [-15.8, 31.0]];
+  shapeSurface(garden, rechargePoly, 0.022, grit, 'Well recharge basin');
+  shapeSurface(waterGroup, [[-15.6, 27.3], [-12.9, 27.3], [-12.5, 29.7], [-15.3, 30.3]], 0.048, waterMat, 'Recharge pool');
+  for (let i = 0; i < bioswalePts.length; i++) {
+    const [bx, bz] = bioswalePts[i];
+    borderPlant(garden, bx + 0.95, bz, 0.30, 0.58, i + 1);
+    borderPlant(garden, bx - 0.95, bz + 0.4, 0.28, 0.52, i + 2);
+  }
+  tag(plantLabels, 'Monsoon bioswale', -6.8, 15.6, 0.65);
+  tag(plantLabels, 'Well recharge basin', -14.1, 28.8, 0.65);
+
+  // 5. SUNKEN FAMILY LAWN & AMPHITHEATRE (x: -19.5 to -11.2, z: 6.5 to 14.0)
+  shapeSurface(garden, [[-19.5, 6.5], [-11.5, 6.5], [-11.0, 13.8], [-19.5, 13.8]], 0.02, grass, 'Family lawn');
+  addBox(garden, 6.5, 0.26, 0.55, -15.2, 0.02, 6.6, sandstone);
+  addBox(garden, 0.55, 0.26, 5.8, -11.4, 0.02, 9.6, sandstone);
+  tag(plantLabels, 'Family lawn', -15.5, 10.0, 0.55);
+
+  // 6. MANDALA KITCHEN & HERB GARDEN (x: -19.8 to -13.4, z: 16.0 to 23.5)
+  shapeSurface(garden, [[-20.0, 15.8], [-13.2, 15.8], [-13.2, 23.6], [-20.0, 23.6]], 0.018, mat(0x958c60), 'Herb garden ground');
+  const mx = -16.6, mz = 19.7;
+  addCyl(garden, 0.72, 0.32, mx, 0.02, mz, terracotta);
+  for (let a = 0; a < 6; a++) {
+    const ang = (a / 6) * Math.PI * 2;
+    const rx = mx + Math.cos(ang) * 2.1, rz = mz + Math.sin(ang) * 2.1;
+    const bedMesh = addBox(garden, 1.35, 0.24, 0.95, rx, 0.02, rz, sandstone);
+    bedMesh.rotation.y = -ang;
+    borderPlant(garden, rx, rz, 0.28, 0.38, a, 0.26);
+  }
+  tag(plantLabels, 'Mandala herb garden', mx, mz, 0.75);
+
+  // 7. TEA MACHAN & FRUIT ORCHARD (x: -9.5 to 2.5, z: 11.0 to 30.5)
+  teaMachan(-0.4, 10.2);
+  shapeSurface(garden, [[-9.0, 14.5], [2.5, 14.5], [2.5, 31.0], [-9.0, 31.0]], 0.015, mat(0x918e61), 'Orchard floor');
+  for (const [i, [x, z]] of [
+    [-2.5, 16.5], [0.8, 17.8], [-5.2, 20.5], [-1.2, 22.0], [1.4, 24.0],
+    [-6.8, 25.0], [-2.8, 27.0], [0.6, 28.8], [-7.5, 29.5], [-18.5, 24.8]
+  ].entries()) {
+    canopyTree(garden, x, z, 3.5 + (i % 3) * 0.45, 1.2 + (i % 3) * 0.16, leaf, i);
+  }
+  // West sun-buffer neem/bamboo belt
+  for (let z = -12.0; z <= 24.0; z += 3.6) {
+    canopyTree(garden, -21.2, z, 3.2 + (Math.abs(z) % 2) * 0.8, 1.05, leaf, z);
+  }
+  // Sacred Champa tree near Shiv Mandir
+  canopyTree(garden, 12.0, 10.6, 4.2, 1.35, leaf, 7);
+  bench(garden, 12.2, 9.2, 1.6, 0.02);
+  tag(plantLabels, 'Fruit orchard', -3.0, 23.8, 0.7);
+}
+
+function buildSiteAnchors() {
+  addBox(retained, 0.23, 1.32, 48, -22.48, 0, 9, sandstone);
+  addBox(retained, 26.5, 1.32, 0.23, -9.24, 0, 33, sandstone);
+  addBox(retained, 37.4, 1.18, 0.24, -3.72, 0, -14.98, sandstone);
+  addBox(retained, 0.24, 1.55, 19.77, 15.0, 0, -5.12, sandstone);
+
+  // Main Gate
+  for (const z of [4.92, 8.65]) {
+    addBox(retained, 0.60, 2.26, 0.58, 15, 0, z, dark);
+    addBox(retained, 0.73, 0.12, 0.72, 15, 2.22, z, sandstone);
+  }
+  for (const z of [5.23, 7.28, 8.33]) {
+    addBox(retained, 1.30, 0.79, 0.065, 14.34, 0.19, z, dark);
+    for (let i = 0; i < 8; i++) addBox(retained, 0.032, 0.79, 0.065, 13.76 + i * 0.15, 0.97, z, dark);
+    addBox(retained, 1.32, 0.075, 0.077, 14.34, 1.74, z, dark);
+  }
+
+  // Shiv Mandir
+  addBox(retained, 3, 0.31, 3, 14.25, 0, 10.9, sandstone);
+  addBox(retained, 2.18, 2.17, 2.18, 14.25, 0.31, 10.9, lime);
+  const templeRoof = new THREE.Mesh(new THREE.ConeGeometry(1.44, 2, 8), terracotta);
+  templeRoof.position.set(14.25, 3.47, 10.9);
+  templeRoof.castShadow = true;
+  retained.add(templeRoof);
+  addBox(retained, 0.65, 1.48, 0.07, 14.25, 0.43, 9.78, dark);
+  tag(plantLabels, 'Shiv Mandir', 14.25, 10.9, 4.6);
+
+  // Existing Well
+  const well = new THREE.Mesh(new THREE.TorusGeometry(1.12, 0.215, 12, 45), sandstone);
+  well.rotation.x = Math.PI / 2;
+  well.position.set(-19.2, 0.76, 30.2);
+  well.castShadow = true;
+  retained.add(well);
+  addCyl(retained, 0.94, 0.09, -19.2, 0.60, 30.2, dark);
+  addBox(retained, 4.95, 0.44, 0.16, -19.31, 0, 32.15, sandstone);
+  addBox(retained, 0.16, 0.44, 3.67, -21.71, 0, 30.34, sandstone);
+  shapeSurface(retained, [[-21.7, 27.76], [-17.1, 27.82], [-16.50, 31.79], [-21.58, 32.12]], 0.027, paving, 'Well court');
+  bench(retained, -18.40, 32.06, 1.55);
+  tag(plantLabels, 'Existing well', -19.2, 30.2, 1.15);
+  tag(plantLabels, 'Main gate', 15.1, 6.7, 2.55);
+}
+
+// Village context traced from local street and satellite map geometry.
+const villageScale = 0.72;
+const villageRoads = [
+  [4.2, [[85, 342], [135, 363], [193, 382], [204, 330], [222, 309], [246, 308], [280, 325], [315, 346], [384, 345], [409, 359], [461, 359], [500, 366], [535, 390]]],
+  [4.0, [[246, 308], [277, 215], [307, 152], [317, 113], [327, 38], [316, -4]]],
+  [3.2, [[175, 90], [225, 102], [272, 112], [317, 123]]],
+  [3.0, [[113, 181], [174, 194], [231, 210], [277, 215]]],
+  [2.8, [[241, 173], [287, 196]]],
+  [4.0, [[307, 152], [343, 178], [388, 196], [420, 216], [448, 245], [475, 259], [479, 303], [461, 359]]],
+  [2.8, [[343, 178], [340, 213], [342, 238]]],
+  [3.2, [[420, 216], [431, 171], [442, 145], [491, 151], [506, 171], [504, 220]]],
+  [2.7, [[491, 151], [518, 129]]],
+  [4.4, [[475, 259], [490, 232], [519, 217], [548, 211], [615, 216], [671, 228], [712, 242]]],
+  [2.6, [[397, 350], [392, 331], [393, 300]]],
+  [4.4, [[193, 382], [174, 451], [155, 507], [154, 555], [138, 611], [153, 623], [191, 644]]],
+  [3.2, [[427, 447], [438, 482], [423, 531], [396, 595]]],
+  [4.3, [[483, 428], [516, 448], [571, 465], [642, 487], [687, 498], [707, 510], [698, 545], [675, 599], [637, 687]]],
+  [3.8, [[1021, 11], [1051, 36], [1106, 58]]]
+];
+
+const highwayMap = [[-10, 555], [145, 515], [271, 482], [426, 448], [479, 431], [507, 414], [547, 382], [630, 314], [724, 240], [840, 151], [982, 42], [1032, 0]];
+const tadaiOutline = [[622, 343], [646, 323], [674, 300], [703, 280], [729, 277], [742, 286], [751, 305], [745, 323], [729, 335], [700, 347], [670, 362], [647, 371], [630, 363]];
+const villageFootprints = [
+  [993,10,18,14,-55], [868,17,11,16,-63], [1096,40,12,13,-72], [1039,42,4,9,-90], [1044,52,4,7,-74],
+  [1093,67,7,6,-73], [717,70,25,19,-78], [463,71,10,13,-78], [1057,72,31,23,-79], [889,76,5,9,-32],
+  [988,78,10,16,-56], [502,81,20,5,-78], [273,82,10,23,-74], [238,85,14,16,-76], [966,87,10,16,-75],
+  [1025,99,9,7,-71], [498,101,18,5,-77], [309,102,22,21,-75], [455,102,37,9,-76], [401,106,26,9,-76],
+  [1009,109,13,20,-69], [176,110,28,23,-75], [418,110,26,22,-76], [442,112,18,8,-76], [492,117,12,7,-76],
+  [462,121,4,10,-80], [811,125,6,18,-77], [408,126,9,23,-76], [916,126,9,5,-80], [355,127,19,17,-80],
+  [1064,127,8,14,-72], [448,131,12,7,-84], [772,131,20,14,-85], [258,134,20,18,-73], [423,134,8,4,-77],
+  [794,134,29,11,-82], [385,140,25,18,-76], [405,145,20,6,-74], [433,147,9,7,-74], [224,148,11,15,-71],
+  [509,149,18,22,-76], [465,150,4,20,-77], [353,153,9,8,-69], [234,154,16,4,-69], [411,157,4,7,-80],
+  [966,157,33,13,-79], [481,160,13,8,-76], [779,161,16,19,-85], [889,161,33,21,-81], [265,162,19,12,-71],
+  [429,165,9,7,-72], [592,169,6,19,-78], [405,170,14,11,-75], [327,172,14,10,-4], [278,173,23,8,-71],
+  [385,173,11,7,-74], [455,174,13,11,-68], [708,175,12,6,-81], [630,176,8,19,-81], [423,180,12,9,-63],
+  [774,180,22,14,-82], [739,182,15,8,-68], [447,184,9,18,-65], [360,186,10,11,-73], [577,187,13,5,-76],
+  [476,188,11,12,-69], [519,189,13,12,-78], [209,192,8,5,-79], [332,192,8,24,-7], [755,196,13,7,-42],
+  [236,202,11,11,-69], [494,202,20,6,-71], [442,203,9,8,-63], [590,203,12,6,-77], [317,204,21,6,-7],
+  [459,204,9,7,-63], [887,204,26,7,-83], [705,205,35,17,-81], [384,206,22,10,-74], [651,207,20,6,-90],
+  [334,208,6,6,-90], [352,208,9,8,-79], [359,208,8,4,-79], [469,209,10,8,-63], [826,211,13,24,-72],
+  [370,212,6,11,-73], [308,213,8,24,-86], [690,220,7,4,-90], [449,222,14,11,-59], [260,226,15,8,-73],
+  [306,226,14,22,-73], [329,228,11,15,-73], [465,228,12,10,-59], [876,231,23,21,-77], [551,233,14,6,-81],
+  [581,233,4,14,-2], [391,234,11,14,-73], [233,235,15,5,-68], [651,236,4,15,-82], [239,238,17,6,-67],
+  [506,239,18,7,-73], [609,239,17,15,-79], [638,239,11,6,-76], [496,243,16,8,-71], [204,244,9,8,-68],
+  [394,246,4,14,-74], [622,246,4,7,-90], [338,249,13,4,-81], [516,249,9,10,-79], [226,250,6,13,-75],
+  [670,250,20,23,-72], [385,252,9,14,-73], [767,255,27,6,-87], [806,255,21,9,-81], [310,257,17,35,-77],
+  [438,257,13,12,-67], [240,258,11,15,-73], [208,262,19,17,-72], [494,262,14,11,-79], [505,262,18,8,-79],
+  [814,262,9,7,-81], [194,263,7,7,-77], [448,263,5,7,-85], [777,263,9,11,-88], [381,265,14,13,-73],
+  [341,268,12,10,-74], [221,269,8,3,-74], [522,269,7,12,-81], [776,271,5,10,-90], [425,272,10,9,-84],
+  [198,273,5,13,-72], [253,274,4,9,-83], [317,274,8,14,-73], [303,277,8,6,-6], [803,278,8,12,-83],
+  [230,279,9,14,-73], [270,279,11,5,-75], [505,279,12,9,-79], [289,280,11,10,-73], [410,285,10,14,-84],
+  [384,286,16,12,-73], [177,288,28,9,-73], [610,288,19,14,-48], [328,290,14,8,-73], [873,292,26,25,-80],
+  [288,293,11,11,-73], [358,294,13,8,-74], [223,295,14,11,-73], [491,297,7,7,-80], [464,300,7,14,-82],
+  [377,301,9,23,-80], [270,302,15,8,-73], [279,306,15,3,-73], [509,306,18,11,-79], [170,307,10,7,-73],
+  [401,307,7,8,-80], [555,307,16,19,-60], [288,310,16,6,-63], [462,312,13,15,-79], [520,314,4,10,-69],
+  [304,316,24,11,-68], [484,319,14,8,-79], [497,319,5,7,-76], [593,320,26,11,-37], [168,322,18,10,-73],
+  [511,324,14,19,-79], [569,324,12,11,-48], [420,326,3,12,-70], [459,328,16,15,-79], [371,330,5,10,-84],
+  [491,332,14,2,-74], [347,334,7,12,-74], [430,337,8,8,-81], [382,339,5,8,-90], [137,340,23,12,-75],
+  [441,341,4,9,-5], [496,341,16,6,-69], [532,346,9,4,-59], [448,350,6,13,-84], [431,351,6,6,-74],
+  [174,355,21,10,-75], [528,357,8,4,-79], [373,361,11,5,-48], [539,362,3,10,-58], [526,369,11,14,-64],
+  [332,370,10,13,-69], [310,373,10,10,-71], [295,374,19,15,-70], [235,376,12,16,-72], [448,380,12,15,-77],
+  [375,381,14,45,-77], [415,381,24,7,-77], [278,382,15,5,-77], [464,382,16,15,-77], [475,382,15,4,-77],
+  [504,383,11,13,-69], [421,384,12,5,-79], [436,384,4,10,-5], [306,385,7,10,-72], [330,388,17,14,-65],
+  [158,389,33,17,-73], [235,391,14,6,-80], [264,393,28,6,-71], [511,393,14,3,-37], [302,394,10,12,-72],
+  [460,398,11,14,-80], [271,401,17,9,-72], [481,401,17,12,-77], [366,402,21,15,-77], [422,403,9,13,-85],
+  [376,404,9,4,-77], [321,405,11,7,-72], [388,410,23,9,-77], [459,410,9,5,-73], [245,411,10,30,-71],
+  [443,411,25,10,-77], [85,415,4,8,-90], [214,416,21,16,-72], [311,418,16,10,-73], [267,419,9,7,-66],
+  [326,422,13,11,-74], [531,424,15,22,-58], [233,426,4,8,-76], [261,426,5,12,-63], [87,427,9,9,-90],
+  [564,427,5,4,-72], [78,430,8,3,-90], [424,430,14,15,-86], [141,432,19,9,-72], [272,435,8,10,-66],
+  [255,437,14,12,-64], [335,437,41,10,-77], [376,440,8,5,-83], [603,441,5,25,-71], [208,444,12,8,-65],
+  [592,445,4,8,-72], [666,448,5,9,-77], [299,450,16,12,-76], [157,452,7,24,-72], [527,452,13,12,-77],
+  [500,454,21,7,-77], [605,454,13,10,-74], [618,458,13,7,-82], [226,459,23,24,-81], [485,460,22,13,-77],
+  [61,464,7,7,-83], [664,466,29,9,-71], [421,473,18,14,-78], [71,476,31,12,-82], [522,477,31,14,-77],
+  [85,480,21,14,-82], [448,480,37,7,-77], [103,483,18,10,-72], [482,486,19,8,-79], [492,486,13,7,-77],
+  [175,491,9,7,-73], [332,491,15,11,-82], [139,493,15,19,-72], [405,494,16,13,-72], [425,495,9,3,-86],
+  [460,496,12,21,-77], [116,501,18,13,-72], [489,501,16,7,-77], [992,501,6,7,-76], [480,502,11,7,-79],
+  [356,508,11,11,-72], [517,508,16,9,-77], [389,513,26,29,-74], [336,515,10,7,-72], [987,516,21,8,-69],
+  [490,518,12,18,-77], [675,519,29,22,-78], [505,522,14,10,-77], [64,525,12,14,-90], [660,525,7,4,-81],
+  [259,527,15,10,-61], [538,536,6,23,-68], [203,538,7,13,-58], [375,542,9,26,-72], [401,545,24,16,-73],
+  [129,550,13,14,-71], [146,553,24,18,-76], [198,555,21,8,-59], [222,557,14,13,-61], [175,558,18,18,-60],
+  [245,559,22,16,-61], [780,560,24,46,-71], [296,567,13,27,-71], [319,568,14,9,-76], [109,570,19,11,-58],
+  [346,574,29,21,-72], [200,580,10,13,-52], [101,584,11,9,-58], [235,584,25,10,-54], [16,586,20,8,-52],
+  [375,592,12,30,-72], [25,609,11,18,-55], [2,610,8,4,-90], [385,624,13,3,-71], [197,629,13,9,-63],
+  [254,629,8,14,-59], [273,638,4,14,-55], [247,639,8,7,-73], [207,644,9,16,-63], [169,647,11,5,-55],
+  [272,648,12,7,-69], [240,651,8,6,-60], [436,651,6,4,-67], [489,653,14,4,-79], [132,657,8,24,-62],
+  [398,661,8,37,-65], [488,665,7,8,-79], [422,668,19,10,-62], [12,674,10,23,-58], [169,676,8,10,-63],
+  [529,679,6,17,-64], [201,680,18,17,-61], [479,683,6,6,-68]
+];
+
+function villagePoint([u, v]) {
+  const dx = u - 547, dy = v - 382;
+  return [32 + villageScale * (-0.625 * dx - 0.781 * dy), 6.7 + villageScale * (0.781 * dx - 0.625 * dy)];
+}
+
+function buildVillageBuildings() {
+  const footprints = villageFootprints.filter(([u, v, width, depth]) => {
+    const [x, z] = villagePoint([u, v]);
+    const margin = villageScale * Math.hypot(width, depth) / 2;
+    return x + margin < -37 || x - margin > 31 || z + margin < -24 || z - margin > 42;
+  });
+  const unitBox = new THREE.BoxGeometry(1, 1, 1);
+  const walls = new THREE.InstancedMesh(unitBox, new THREE.MeshStandardMaterial({ roughness: 0.92 }), footprints.length);
+  const roofs = new THREE.InstancedMesh(unitBox, new THREE.MeshStandardMaterial({ roughness: 0.92 }), footprints.length);
+  const wallColors = [0xcab99d, 0xd1bb9b, 0xd7cfba, 0xaea99a, 0xe1d3b7, 0xc6a583];
+  const roofColors = [0xaaa08f, 0xb6a691, 0xccc0ab, 0x98968b, 0xc3b699, 0xa7795b];
+  const transform = new THREE.Object3D();
+  const tint = new THREE.Color();
+  footprints.forEach(([u, v, width, depth, degrees], i) => {
+    const [x, z] = villagePoint([u, v]);
+    const angle = THREE.MathUtils.degToRad(degrees);
+    const along = villagePoint([u + Math.cos(angle), v + Math.sin(angle)]);
+    const paletteIndex = (u + v * 3) % wallColors.length;
+    const height = 2.5 + ((u * 13 + v * 7) % 33) * 0.1;
+    transform.rotation.y = Math.atan2(z - along[1], along[0] - x);
+    transform.position.set(x, height / 2, z);
+    transform.scale.set(width * villageScale, height, depth * villageScale);
+    transform.updateMatrix();
+    walls.setMatrixAt(i, transform.matrix);
+    walls.setColorAt(i, tint.setHex(wallColors[paletteIndex]));
+    transform.position.y = height + 0.12;
+    transform.scale.set(width * villageScale + 0.22, 0.24, depth * villageScale + 0.22);
+    transform.updateMatrix();
+    roofs.setMatrixAt(i, transform.matrix);
+    roofs.setColorAt(i, tint.setHex(roofColors[paletteIndex]));
+  });
+  walls.name = 'Village building footprints';
+  roofs.name = 'Village rooftops';
+  surroundingsGroup.add(walls, roofs);
+}
+
+function buildContext() {
+  const terrain = new THREE.Mesh(new THREE.PlaneGeometry(2000, 2000), mat(0xb59973));
+  terrain.rotation.x = -Math.PI / 2;
+  terrain.position.y = -0.085;
+  terrain.receiveShadow = true;
+  surroundingsGroup.add(terrain);
+
+  const peripheralFields = mat(0x8e915d);
+  for (const [x, z, w, d] of [[-45, 8, 43, 48], [-35, 52, 49, 22], [51, -20, 34, 31], [-66, -29, 36, 27],
+    [-79, 111, 45, 50], [30, 146, 47, 37], [110, -55, 50, 39], [133, 30, 53, 44]]) {
+    addBox(surroundingsGroup, w, 0.008, d, x, -0.076, z, peripheralFields, false, true);
+  }
+  const highway = mat(0x555650), lane = mat(0xaf9e83);
+  route(surroundingsGroup, highwayMap.map(villagePoint), 7, -0.015, highway, 'SH1');
+  for (const [width, path] of villageRoads) route(surroundingsGroup, path.map(villagePoint), width, -0.019, lane);
+  route(surroundingsGroup, [[-30, -17.50], [17.38, -17.50], [17.38, 6.70], [32, 6.70]], 4.5, -0.012, lane, 'Local roads');
+  route(surroundingsGroup, [[15, 6.70], [17.38, 6.70]], 3.65, -0.010, lane);
+  shapeSurface(surroundingsGroup, tadaiOutline.map(villagePoint), -0.024, waterMat, 'Tadai pond');
+  addBox(surroundingsGroup, 10.8, 5.45, 20.35, 9.54, 0, 22.75, lime);
+  addBox(surroundingsGroup, 10.93, 0.15, 20.45, 9.54, 5.45, 22.75, sandstone);
+  addBox(surroundingsGroup, 9.25, 3.92, 18.3, 24.30, 0, -5.33, lime);
+  buildVillageBuildings();
+}
+
+buildSiteAnchors();
+buildHouse();
+buildLandscape();
+buildContext();
+
+const views = {
+  site: { eye: [-30, 52, 46], aim: [-5.5, 0.45, 10.5], note: 'Two breathable wings and a floating living pavilion frame a stepped lotus kund, feeding a bioswale to the existing well.' },
+  plan: { eye: [-4.68, 72, 9.2], aim: [-4.68, 0, 8.0], note: 'Three connected pavilions open north-to-south for cross-ventilation, with three bedrooms west and service/sky suite east.' },
+  kund: { eye: [-0.8, 4.9, 6.4], aim: [-5.6, 1.4, -5.2], note: 'Prevailing breezes cool over the stepped lotus kund before entering the floating living pavilion through sliding timber doors.' },
+  garden: { eye: [6.8, 9.2, 24.5], aim: [-9.2, 1.2, 13.5], note: 'A stone-lined monsoon bioswale carries roof runoff past the tea machan, mandala herb garden and orchard into the well recharge basin.' },
+  arrival: { eye: [24, 12.0, 14.2], aim: [8.8, 1.0, 3.3], note: 'Permeable parking and a Champa-shaded court beside Shiv Mandir lead to the arrival portico, while the mill has a separate east route.' },
+  village: { eye: [28, 1000, -3], aim: [58, 0, 20], note: 'The plot sits along Vinega / Binega village lanes near SH1, Shiv Mandir and Tadai pond.' }
+};
+
+const sunlightStudies = {
+  morning: [-32, 38, 12, 0xffe5c6, 2.35],
+  midday: [15, 57, 10, 0xffefd8, 2.65],
+  evening: [28, 28, -12, 0xffcc91, 2.35]
+};
+
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const mobile = matchMedia('(max-width: 700px)');
+const position = new THREE.Vector3(), target = new THREE.Vector3(), startPosition = new THREE.Vector3(), startTarget = new THREE.Vector3();
+const projected = new THREE.Vector3();
+let activeView = 'site';
+let transitionStart = null;
+
+const roofsToggle = document.getElementById('roofs');
+const monsoonToggle = document.getElementById('monsoon');
+const labelsToggle = document.getElementById('labels');
+const contextToggle = document.getElementById('context');
+
+function setProjection() {
+  camera.near = activeView === 'village' ? 32 : 0.12;
+  const fit = activeView === 'village' ? 0.50 : activeView === 'plan' ? 0.33 : 0;
+  camera.fov = THREE.MathUtils.radToDeg(2 * Math.atan(Math.max(Math.tan(THREE.MathUtils.degToRad(21)), fit / camera.aspect)));
+  camera.updateProjectionMatrix();
+}
+
+function setView(name, animated = true) {
+  const view = views[name];
+  const distantChange = activeView === 'village' || name === 'village';
+  activeView = name;
+  transitionStart = null;
+  controls.maxDistance = name === 'village' ? 1750 : 145;
+  scene.fog.density = name === 'village' ? 0.0002 : 0.002;
+  roofsToggle.checked = name !== 'plan';
+  roof.visible = roofsToggle.checked;
+  if (name === 'village') contextToggle.checked = surroundingsGroup.visible = true;
+  setProjection();
+  position.set(...view.eye);
+  target.set(...view.aim);
+  if (animated && !reducedMotion.matches && !distantChange) {
+    startPosition.copy(camera.position);
+    startTarget.copy(controls.target);
+    transitionStart = performance.now();
+  } else {
+    camera.position.copy(position);
+    controls.target.copy(target);
+    controls.update();
+  }
+  document.getElementById('view-note').textContent = view.note;
+  for (const button of document.querySelectorAll('[data-view]')) {
+    button.setAttribute('aria-pressed', String(button.dataset.view === name));
+  }
+}
+
+function setSun(name) {
+  const [x, y, z, color, intensity] = sunlightStudies[name];
+  sunlight.position.set(x, y, z);
+  sunlight.color.setHex(color);
+  sunlight.intensity = intensity;
+  for (const button of document.querySelectorAll('[data-sun]')) {
+    button.setAttribute('aria-pressed', String(button.dataset.sun === name));
+  }
+}
+
+const labelLayer = document.getElementById('labels-layer');
+const villageMarks = [['Family site', -6, 1, 4], ['SH1', 35, 1, 158], ['Tadai pond', 9, 1, 107], ['Vinega / Binega', 169, 1, -121]];
+const labelPins = [
+  ...roomLabels.map(pin => ({ ...pin, mode: 'plan' })),
+  ...plantLabels.map(pin => ({ ...pin, mode: 'site' })),
+  ...villageMarks.map(([label, x, y, z]) => ({ label, pos: new THREE.Vector3(x, y, z), mode: 'village' }))
+].map(pin => {
+  const el = document.createElement('span');
+  el.className = 'pin';
+  el.textContent = pin.label;
+  labelLayer.append(el);
+  return { ...pin, el };
+});
+
+function updateLabels() {
+  const w = innerWidth, h = innerHeight;
+  for (const { el, pos, mode, label } of labelPins) {
+    const visibleMode = activeView === 'village' ? mode === 'village'
+      : activeView === 'plan' ? (mode === 'plan' || ['Existing well', 'Fruit orchard', 'Lotus & monsoon kund', 'Main gate'].includes(label))
+      : mode === 'site';
+    if (!labelsToggle.checked || !visibleMode) { el.hidden = true; continue; }
+    projected.copy(pos).project(camera);
+    const x = (projected.x + 1) * w / 2, y = (1 - projected.y) * h / 2;
+    el.hidden = projected.z > 1 || projected.z < -1 || x < 31 || x > w - 31 || y < 35 || y > h - 35;
+    if (!el.hidden) {
+      el.style.left = x + 'px';
+      el.style.top = y + 'px';
+    }
+  }
+}
+
+const panel = document.getElementById('controls');
+const menu = document.getElementById('menu');
+function setPanel(open) {
+  panel.classList.toggle('collapsed', !open);
+  menu.setAttribute('aria-expanded', String(open));
+}
+menu.addEventListener('click', () => setPanel(panel.classList.contains('collapsed')));
+for (const button of document.querySelectorAll('[data-view]')) {
+  button.addEventListener('click', () => {
+    setView(button.dataset.view);
+    if (mobile.matches) setPanel(false);
+  });
+}
+for (const button of document.querySelectorAll('[data-sun]')) {
+  button.addEventListener('click', () => setSun(button.dataset.sun));
+}
+roofsToggle.addEventListener('change', () => roof.visible = roofsToggle.checked);
+monsoonToggle.addEventListener('change', () => waterGroup.visible = monsoonToggle.checked);
+contextToggle.addEventListener('change', () => surroundingsGroup.visible = contextToggle.checked);
+controls.addEventListener('start', () => transitionStart = null);
+
+document.getElementById('export').addEventListener('click', async event => {
+  const button = event.currentTarget;
+  button.disabled = true;
+  button.textContent = 'Preparing model…';
+  try {
+    const buffer = await new GLTFExporter().parseAsync(scene, { binary: true, onlyVisible: false });
+    const url = URL.createObjectURL(new Blob([buffer], { type: 'model/gltf-binary' }));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'the_monsoon_spine.glb';
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
+    button.textContent = 'Export .GLB for Blender';
+  } catch (error) {
+    button.textContent = 'Export failed · retry';
+    console.error(error);
+  } finally {
+    button.disabled = false;
+  }
+});
+
+addEventListener('resize', () => {
+  camera.aspect = innerWidth / innerHeight;
+  setProjection();
+  renderer.setSize(innerWidth, innerHeight);
+});
+
+setSun('morning');
+setView('site', false);
+
+function render(now) {
+  requestAnimationFrame(render);
+  if (transitionStart !== null) {
+    const t = THREE.MathUtils.clamp((now - transitionStart) / 675, 0, 1);
+    const ease = t * t * (3 - 2 * t);
+    camera.position.lerpVectors(startPosition, position, ease);
+    controls.target.lerpVectors(startTarget, target, ease);
+    if (t === 1) transitionStart = null;
+  }
+  controls.update();
+  renderer.render(scene, camera);
+  updateLabels();
+}
+requestAnimationFrame(render);
+</script>
+</body>
+</html>
