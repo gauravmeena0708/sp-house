@@ -594,15 +594,34 @@ function buildHouseFromLayout() {
   addBox(baseGroup, 1.2, 0.65, 0.8, -19.8, 0, -14.3, new THREE.MeshStandardMaterial({ color: 0x456b8c, roughness: 0.8 }));
   addCyl(baseGroup, 0.36, 0.36, 0.24, -18.0, 0, -14.2, matDarkMetal, 12);
 
-  // --- Far Left Room R1 + Front Baramda Porch (IMG20261128175105.jpg) ---
+  // R1 and its enclosed front baramda.
+  const r1RoomDoor = { center: -15.4, width: 0.95, height: 2.1 };
+  const r1FrontDoor = { center: -15.4, width: 0.95, height: 2.1 };
+  const r1SideDoor = { center: -8.33, width: 0.86, height: 2.1 };
   addBox(baseGroup, 4.2, 0.38, 5.2, -15.6, 0, -12.2, matPlinth);
-  addRoomShell(-15.6, -12.2, 4.2, 5.2, 2.95, 0.38, matWingPaint);
+  addRoomShell(-15.6, -12.2, 4.2, 5.2, 2.95, 0.38, matWingPaint, { frontDoors: [r1RoomDoor] });
   addBox(roofGroup, 4.35, 0.14, 5.35, -15.6, 3.33, -12.2, matRoof);
-  // Left Baramda cantilevered porch with patterned skirting, blue steps, arched railing & street-light pole
   addBox(baseGroup, 3.8, 0.38, 2.0, -15.4, 0, -8.6, matPlinth);
   addBox(baseGroup, 3.8, 0.04, 2.0, -15.4, 0.38, -8.6, matTerrazzo);
-  addBox(baseGroup, 3.8, 0.65, 0.05, -15.4, 0.4, -9.58, matSkirting);
-  addDoor(baseGroup, 0.95, 2.1, -15.4, 0.42, -9.58, matDarkMetal, true);
+  addRoomShell(-15.4, -8.6, 3.8, 2.0, 2.85, 0.4, matWingPaint, {
+    frontDoors: [r1FrontDoor],
+    rightDoors: [r1SideDoor],
+    sharedRear: true,
+    existingFloor: true
+  });
+  const skirtingWidth = (3.8 - r1RoomDoor.width) / 2;
+  for (const offset of [-1, 1]) {
+    addBox(baseGroup, skirtingWidth, 0.65, 0.05,
+      r1RoomDoor.center + offset * (r1RoomDoor.width + skirtingWidth) / 2, 0.4, -9.58, matSkirting);
+  }
+  addDoor(baseGroup, r1RoomDoor.width, r1RoomDoor.height, r1RoomDoor.center, 0.42, -9.58, matDarkMetal, true)
+    .name = 'R1 room door';
+  addDoor(baseGroup, r1FrontDoor.width, r1FrontDoor.height, r1FrontDoor.center, 0.4, -7.57, matWood)
+    .name = 'R1 baramda front door';
+  const r1PlatformEntry = addDoor(baseGroup, r1SideDoor.width, r1SideDoor.height,
+    -13.47, 0.4, r1SideDoor.center, matWood);
+  r1PlatformEntry.rotation.y = Math.PI / 2;
+  r1PlatformEntry.name = 'R1 baramda side door';
   for (let s = 0; s < 3; s++) {
     addBox(baseGroup, 2.2, 0.13 * (3 - s), 0.3, -15.4, 0, -7.5 + s * 0.28, matMainPaint);
   }
@@ -611,8 +630,6 @@ function buildHouseFromLayout() {
     addBox(baseGroup, 0.95, 0.32, 0.34, -13.15, 0.42 + s * 0.32, -9.55 - s * 0.32, matRoof);
   }
   addBox(roofGroup, 3.8, 0.14, 2.1, -15.4, 3.25, -8.6, matTrim);
-  addBox(baseGroup, 0.18, 2.85, 0.18, -17.1, 0.4, -7.7, matTrim);
-  addBox(baseGroup, 0.18, 2.85, 0.18, -13.7, 0.4, -7.7, matTrim);
   addIronRailing(roofGroup, 3.8, -15.4, 3.39, -7.6, 'x', false);
   addIronRailing(roofGroup, 2.0, -17.25, 3.39, -8.6, 'z', false);
   // Angled street-light pole on porch roof corner
@@ -821,32 +838,10 @@ function buildHouseFromLayout() {
   baseGroup.add(r3Ramp);
   addBox(baseGroup, 3.75, 0.4, 3.3, -7.48, 0, -7.95, matPlinth);
   addBox(baseGroup, 3.75, 0.04, 3.3, -7.48, 0.4, -7.95, matTerrazzo);
-
-  // Enclosed R3 baramda shares the room's front wall and leaves a passage beside the washing-machine enclosure.
-  const r3BaramdaX = -8.4, r3BaramdaZ = -7.95;
-  const r3FrontDoor = { center: r3BaramdaX, width: 0.93, height: 2.1 };
-  const r3SideDoor = { center: washerOpening.center, width: 0.85, height: 2.1 };
-  addRoomShell(r3BaramdaX, r3BaramdaZ, 1.9, 3.3, 2.68, 0.4, matWingPaint, {
-    frontDoors: [r3FrontDoor],
-    rightDoors: [r3SideDoor],
-    sharedRear: true,
-    existingFloor: true
-  });
-  const r3MainEntry = addDoor(baseGroup, r3FrontDoor.width, r3FrontDoor.height,
-    r3FrontDoor.center, 0.4, -6.27, matWood);
-  r3MainEntry.name = 'R3 baramda front door';
-  const r3WasherEntry = addDoor(baseGroup, r3SideDoor.width, r3SideDoor.height,
-    -7.42, 0.4, r3SideDoor.center, matWood);
-  r3WasherEntry.rotation.y = Math.PI / 2;
-  r3WasherEntry.name = 'R3 baramda side door';
-  addBox(roofGroup, 2.06, 0.15, 3.4, r3BaramdaX, 3.08, r3BaramdaZ, matTrim);
-  addBox(baseGroup, 1.23, 0.25, 0.34, r3BaramdaX, 0, -6.13, matPlinth);
-  addBox(baseGroup, 1.23, 0.12, 0.31, r3BaramdaX, 0, -5.805, matPlinth);
-
-  // Keep both baramda entrances clear of the drum and handpump.
-  addCyl(baseGroup, 0.28, 0.28, 0.85, -8.83, 0.44, -8.97, new THREE.MeshStandardMaterial({ color: 0x1e5ca8, roughness: 0.5 }), 12);
-  addBox(baseGroup, 0.34, 0.16, 0.37, -8.93, 0.44, -7.35, matDarkMetal);
-  addCyl(baseGroup, 0.05, 0.05, 0.95, -8.93, 0.60, -7.35, matDarkMetal, 8);
+  // R3 platform props: blue water drum, handpump & black chair (images4)
+  addCyl(baseGroup, 0.28, 0.28, 0.85, -8.65, 0.44, -6.95, new THREE.MeshStandardMaterial({ color: 0x1e5ca8, roughness: 0.5 }), 12);
+  addCyl(baseGroup, 0.05, 0.05, 0.95, -7.85, 0.44, -8.55, matDarkMetal, 8);
+  addBox(baseGroup, 0.48, 0.44, 0.48, -7.45, 0.44, -8.75, matDarkMetal);
   // Front stairs & Red/Blue Ramp (shifted toward Kitchen/black-marble side) with green turf mat + green runner mat
   for (let s = 0; s < 2; s++) {
     addBox(baseGroup, 3.6, 0.18 * (2 - s), 0.36, 4.8, 0, -3.52 + s * 0.34, matMainPaint);
@@ -1783,10 +1778,10 @@ function rebuildFurnitureAndVehicles(era) {
   addBox(furnitureGroup, 0.52, 0.55, 0.75, 4.9, 0.22, -2.2, new THREE.MeshStandardMaterial({ color: 0x252b30 }));
   addCyl(furnitureGroup, 0.22, 0.22, 0.05, 3.5, 0.22, -1.2, new THREE.MeshStandardMaterial({ color: 0xd93644 }), 10).rotation.z = Math.PI / 2;
 
-  // Clothesline along the open R2 platform, ending before the enclosed R3 baramda.
-  addBox(furnitureGroup, 3.1, 0.015, 0.015, -11.05, 2.35, -9.15, matSilver);
+  // Clothesline strung along R2–R3 front eaves
+  addBox(furnitureGroup, 5.2, 0.015, 0.015, -10.0, 2.35, -9.15, matSilver);
   for (let i = 0; i < 4; i++) {
-    addBox(furnitureGroup, 0.63, 0.85, 0.025, -12.12 + i * 0.71, 1.48, -9.15,
+    addBox(furnitureGroup, 0.63, 0.85, 0.025, -11.6 + i * 1.1, 1.48, -9.15,
       new THREE.MeshStandardMaterial({ color: [0xc52645, 0x315ba0, 0x26292e, 0xa9a59c][i] }));
   }
 
@@ -1805,7 +1800,7 @@ function rebuildFurnitureAndVehicles(era) {
   furnitureGroup.add(makeCharpai(4.5, -3.5, 0.05));
   furnitureGroup.add(makeCharpai(2.2, -3.0, 1.5));
   furnitureGroup.add(makeChair(3.2, -4.6, 0x3b3532));
-  furnitureGroup.add(makeChair(-8.87, -8.24, 0xd8d4ca));
+  furnitureGroup.add(makeChair(-9.2, -7.2, 0xd8d4ca));
 }
 
 // ---------------------------------------------------------------------------
@@ -1913,7 +1908,7 @@ const pinDefs = [
   ['Baramda & Open Platform', [3.85, 4.4, -6.0]],
   ['K (Kitchen)', [-4.1, 4.2, -6.8]],
   ['R · R · R (Rooms)', [-9.5, 4.2, -12.0]],
-  ['R3 Baramda', [-8.4, 3.25, -7.95]],
+  ['R1 Baramda', [-15.4, 3.45, -8.6]],
   ['Side Room', [11.9, 3.65, -7.5]],
   ['Aata Chakki', [11.9, 3.35, -4.05]],
   ['Main Gate', [15.0, 2.6, 6.7]],
