@@ -744,9 +744,11 @@ function buildHouseFromLayout() {
   addBox(baseGroup, 1.85, 0.45, 0.82, 2.8, 0.44, -7.15, new THREE.MeshStandardMaterial({ color: 0x6b3230, roughness: 0.85 }));
   addBox(baseGroup, 1.85, 0.45, 0.82, 0.5, 0.44, -8.75, new THREE.MeshStandardMaterial({ color: 0xc9b48d, roughness: 0.9 }));
 
-  // Same-height OPEN Platform WITHOUT roof (extends across K/Baramda x=-7.5..+8.8 to z=-5.1, plus walkway & R2-R3 split platform)
-  addBox(baseGroup, 16.3, 0.4, 1.4, 0.65, 0, -5.8, matPlinth);
-  addBox(baseGroup, 16.3, 0.04, 1.4, 0.65, 0.4, -5.8, matTerrazzo);
+  // Same-height OPEN Platform WITHOUT roof: 2.8m deep in front of Baramda (equal to Baramda width) + 1.4m strip by Kitchen
+  addBox(baseGroup, 11.4, 0.4, 2.8, 3.1, 0, -5.1, matPlinth);
+  addBox(baseGroup, 11.4, 0.04, 2.8, 3.1, 0.4, -5.1, matTerrazzo);
+  addBox(baseGroup, 4.9, 0.4, 1.4, -5.05, 0, -5.8, matPlinth);
+  addBox(baseGroup, 4.9, 0.04, 1.4, -5.05, 0.4, -5.8, matTerrazzo);
   addBox(baseGroup, 1.9, 0.4, 3.1, -6.55, 0, -8.05, matPlinth);
   addBox(baseGroup, 1.9, 0.04, 3.1, -6.55, 0.4, -8.05, matTerrazzo);
   // R2-R3 Front Platform split by central pink-tiled ramp (2026-11-29_front_view_r2_r3_rooms_central_ramp_platform_clothesline.jpg)
@@ -762,17 +764,17 @@ function buildHouseFromLayout() {
   addCyl(baseGroup, 0.28, 0.28, 0.85, -8.65, 0.44, -6.95, new THREE.MeshStandardMaterial({ color: 0x1e5ca8, roughness: 0.5 }), 12);
   addCyl(baseGroup, 0.05, 0.05, 0.95, -7.85, 0.44, -8.55, matDarkMetal, 8);
   addBox(baseGroup, 0.48, 0.44, 0.48, -7.45, 0.44, -8.75, matDarkMetal);
-  // Front stairs & Red/Blue Ramp with green turf mat + green runner mat on platform (kitchen.jpeg)
+  // Front stairs & Red/Blue Ramp (shifted toward Kitchen/black-marble side) with green turf mat + green runner mat
   for (let s = 0; s < 2; s++) {
-    addBox(baseGroup, 3.6, 0.18 * (2 - s), 0.36, 4.6, 0, -4.92 + s * 0.34, matMainPaint);
+    addBox(baseGroup, 3.6, 0.18 * (2 - s), 0.36, 4.8, 0, -3.52 + s * 0.34, matMainPaint);
   }
   const ramp = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.36, 1.35), matPlinth);
-  ramp.position.set(1.2, 0.18, -4.5); ramp.rotation.x = 0.26; ramp.castShadow = true; ramp.receiveShadow = true;
+  ramp.position.set(0.0, 0.18, -3.1); ramp.rotation.x = 0.26; ramp.castShadow = true; ramp.receiveShadow = true;
   baseGroup.add(ramp);
   const turfMat = new THREE.MeshStandardMaterial({ color: 0x2e6f34, roughness: 0.9 });
   const rampTurf = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.03, 0.55), turfMat);
-  rampTurf.position.set(1.2, 0.38, -4.55); rampTurf.rotation.x = 0.26; baseGroup.add(rampTurf);
-  addBox(baseGroup, 3.2, 0.02, 0.65, 4.6, 0.445, -5.8, turfMat, false, true);
+  rampTurf.position.set(0.0, 0.38, -3.15); rampTurf.rotation.x = 0.26; baseGroup.add(rampTurf);
+  addBox(baseGroup, 3.2, 0.02, 0.65, 4.8, 0.445, -4.5, turfMat, false, true);
 
   // Baramda pillars, jali lattice & mesh door (under Baramda roof at z = -6.55)
   for (const px of [-0.95, 2.2, 5.4, 8.65]) {
@@ -956,7 +958,7 @@ function buildPlotWallsAndWell() {
   const soilMat = new THREE.MeshStandardMaterial({ color: 0x765438, roughness: 1.0 });
   addBox(courtyardGroup, 6.5, 0.027, 3.4, 11.65, 0, 6.7, concreteMat, false, true);
   addBox(courtyardGroup, 10.0, 0.028, 3.8, -12.5, 0, -5.7, concreteMat, false, true);
-  for (const [bx, bz, bw, bd] of [[1.6, -3.4, 2.2, 2.0], [-6.5, 4.5, 2.6, 2.5], [7.4, -0.5, 2.1, 1.9]]) {
+  for (const [bx, bz, bw, bd] of [[2.6, -2.0, 2.2, 2.0], [-6.5, 4.5, 2.6, 2.5], [7.4, -0.5, 2.1, 1.9]]) {
     addBox(courtyardGroup, bw, 0.24, bd, bx, 0, bz, matPlinth);
     addBox(courtyardGroup, bw - 0.22, 0.035, bd - 0.22, bx, 0.24, bz, soilMat);
   }
@@ -1212,7 +1214,7 @@ function rebuildTrees(era) {
   const lemonPal = [0x588c38, 0x75a642, 0xd4c93b];
 
   // 1) Front Courtyard Neem Tree beside Ramp with Coral Trumpet-Vine Flowers & Hanging Planters
-  const neemFront = makeTree(1.6, -3.4, 5.2 * s, 1.65 * s, neemPal);
+  const neemFront = makeTree(2.6, -2.0, 5.2 * s, 1.65 * s, neemPal);
   const coralMat = new THREE.MeshStandardMaterial({ color: 0xe66850, roughness: 0.6 });
   for (let i = 0; i < 10; i++) {
     const a = i * 0.65, fl = new THREE.Mesh(new THREE.SphereGeometry(0.11, 6, 6), coralMat);
@@ -1335,7 +1337,7 @@ function rebuildTrees(era) {
   // 9) Border shrubs, flowering climbers & hanging Baramda pots (from landscape edition)
   for (let z = -7; z < 27; z += 1.65) shrubAt(treesGroup, -21.7, z, 0.65 * s, 0.8 * s, Math.round(z) % 3 === 0);
   for (let x = -15; x < 3; x += 1.45) shrubAt(treesGroup, x, 32, 0.7 * s, 1.0 * s, Math.round(x) % 3 === 0);
-  for (const [vx, vz] of [[1.6, -3.4], [-6.5, 4.5], [11.6, 10.2]]) vine(treesGroup, vx, vz, 2.9 * s, 0.48 * s);
+  for (const [vx, vz] of [[2.6, -2.0], [-6.5, 4.5], [11.6, 10.2]]) vine(treesGroup, vx, vz, 2.9 * s, 0.48 * s);
   for (let i = 0; i < 5; i++) {
     const hx = 0.3 + i * 1.5;
     addPot(treesGroup, hx, -6.35, 0.14, 2.15, i);
