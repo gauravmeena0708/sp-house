@@ -164,8 +164,15 @@ def build():
     add_box(col_house, "Plants_Bed_Gate", 4.2, 6.4, 0.4, 12.9, -1.2, 0.0, m_plinth)
 
     # ONE Connected Ground-Floor Roof Slab across R4 + K + H + H + R
-    add_box(col_house, "GF_Connected_Roof_Back", 17.9, 5.5, 0.26, 3.3, 12.15, 3.53, m_roof)
-    add_box(col_house, "GF_Connected_Roof_Front", 14.8, 3.4, 0.26, 4.8, 7.85, 3.53, m_roof)
+    add_box(col_house, "GF_Connected_Roof_Back", 20.8, 5.5, 0.26, 4.7, 12.15, 3.53, m_roof)
+    add_box(col_house, "GF_Connected_Roof_Front", 14.5, 3.5, 0.26, 1.55, 7.75, 3.53, m_roof)
+
+    # Continue the shared terrace parapet around the side-room slab to the mill wall.
+    add_box(col_house, "SideRoom_Roof_Slab", 6.32, 4.05, 0.20, 11.9, 7.5, 3.53, m_trim)
+    add_box(col_house, "Terrace_Parapet_Back", 12.95, 0.18, 0.95, 8.5, 14.88, 3.74, m_main)
+    add_box(col_house, "Terrace_Parapet_East", 0.18, 9.29, 0.95, 14.91, 10.235, 3.73, m_main)
+    add_box(col_house, "SideRoom_Parapet_Front", 6.2, 0.18, 0.95, 11.9, 5.59, 3.73, m_main)
+    add_box(col_house, "SideRoom_Parapet_Return", 0.18, 0.83, 0.95, 8.89, 6.005, 3.73, m_main)
 
     # 4. First Floor (2nd Story) Room ABOVE Kitchen (K) & R4
     tx, ty, tw, td = -3.35, 10.5, 4.5, 8.6

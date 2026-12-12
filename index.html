@@ -48,8 +48,8 @@
   header {
     top: 14px; left: 14px;
     padding: 13px 16px;
-    max-width: min(360px, calc(100vw - 74px));
-    pointer-events: none;
+    max-width: min(390px, calc(100vw - 94px));
+    pointer-events: auto;
   }
   .eyebrow { font-size: 10px; letter-spacing: 1.8px; font-weight: 700; color: #4f775c; text-transform: uppercase; }
   body.night .eyebrow { color: #f6b95a; }
@@ -57,9 +57,9 @@
   .sub { font-size: 12px; color: #5c6e62; }
 
   .controls {
-    right: 14px; top: 14px;
+    right: 14px; top: 60px; z-index: 4;
     width: 216px; padding: 12px;
-    max-height: calc(100dvh - 135px);
+    max-height: calc(100dvh - 225px);
     overflow-y: auto;
   }
   .controls h2 { font-size: 11px; margin: 4px 0 7px; color: #5c6e62; text-transform: uppercase; letter-spacing: 1px; }
@@ -107,15 +107,27 @@
     box-shadow: 0 3px 8px rgba(0, 0, 0, 0.12);
   }
   body.night .pin { background: rgba(22, 30, 42, 0.9); border-color: #506684; color: #e4ebf5; }
+  .pin[aria-hidden="true"] { visibility: hidden; }
   .hidden { display: none !important; }
 
-  #togglePanel { display: none; position: absolute; right: 12px; top: 12px; width: 40px; height: 40px; font-size: 18px; z-index: 5; }
+  #togglePanel { position: absolute; right: 14px; top: 14px; min-height: 36px; padding: 6px 10px; z-index: 5; }
+  .primary-views, .mode-tools { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 9px; }
+  .primary-views button, .mode-tools button { padding: 5px 9px; }
+  .mode-tools { align-items: center; }
+  .mode-tools button:disabled { opacity: 0.45; cursor: default; }
+  .plan-scale { margin-left: 5px; display: inline-block; text-align: center; font-size: 11px; }
+  .plan-scale::after { content: ''; display: block; height: 4px; border: solid currentColor; border-width: 0 1px 1px; }
+  body.floor-plan canvas { cursor: grab; }
+  body.eye-tour canvas { cursor: default; }
+  body.floor-plan .timeline-dock, body.eye-tour .timeline-dock { width: min(580px, calc(100vw - 120px)); }
+  body.floor-plan .era-desc, body.eye-tour .era-desc { display: none; }
   #err { position: fixed; inset: 35% 15% auto; text-align: center; background: #fff; padding: 20px; border-radius: 14px; box-shadow: 0 10px 40px rgba(0,0,0,0.2); z-index: 10; }
 
   @media (max-width: 720px) {
-    #togglePanel { display: block; }
-    .controls.mobileClosed { display: none; }
-    .controls { top: 60px; width: 190px; }
+    header { left: 10px; top: 10px; padding: 9px 10px; }
+    #togglePanel { right: 10px; top: 10px; }
+    .controls { right: 10px; width: 190px; }
+    body.floor-plan .timeline-dock, body.eye-tour .timeline-dock { width: auto; }
     .timeline-dock { left: 10px; right: 58px; bottom: 10px; transform: none; width: auto; padding: 8px 10px; }
     .era-steps { grid-template-columns: repeat(3, 1fr); }
     .tools { right: 10px; bottom: 10px; }
@@ -138,21 +150,35 @@
 <header class="panel">
   <div class="eyebrow">FAMILY HOME · PROPOSED LAYOUT</div>
   <h1>Our Village Home (2020–2026)</h1>
-  <div class="sub" id="viewNote">Choose a camera view to explore the house, lane or village.</div>
+  <div class="sub" id="viewNote" aria-live="polite">The family home from across the courtyard.</div>
+  <nav class="primary-views" aria-label="House views">
+    <button data-view="home" aria-pressed="true">House</button>
+    <button data-view="top" aria-pressed="false">Floor Plan</button>
+    <button data-view="tour" aria-pressed="false">Tour</button>
+    <button data-view="orbit" aria-pressed="false">Aerial</button>
+  </nav>
+  <div class="mode-tools hidden" id="planTools" role="group" aria-label="Floors">
+    <button data-floor="ground" aria-pressed="true">Ground</button>
+    <button data-floor="first" aria-pressed="false">First floor</button>
+    <span class="plan-scale" id="planScale"></span>
+  </div>
+  <div class="mode-tools hidden" id="tourTools" role="group" aria-label="Tour stops">
+    <button id="tourPrevious">Previous</button>
+    <span id="tourProgress"></span>
+    <button id="tourNext">Next</button>
+  </div>
 </header>
 
-<button id="togglePanel" aria-label="Toggle controls">☰</button>
+<button id="togglePanel" aria-expanded="false" aria-controls="controls">Options</button>
 
-<aside class="panel controls mobileClosed" id="controls">
+<aside class="panel controls hidden" id="controls" aria-label="View options">
   <h2>Camera Views</h2>
   <div class="buttons">
-    <button data-view="orbit" class="active">3D Aerial</button>
     <button data-view="front">Baramda</button>
     <button data-view="inside">Inside House</button>
     <button data-view="gate">Gate &amp; SH1</button>
     <button data-view="rooftop">Rooftop</button>
     <button data-view="well">Well &amp; Farm</button>
-    <button data-view="top">Top Plan</button>
     <button data-view="lane">Aata Chakki Lane</button>
     <button data-view="village">Village Overview</button>
   </div>
@@ -230,8 +256,21 @@ renderer.toneMappingExposure = 1.05;
 wrap.appendChild(renderer.domElement);
 
 const scene = new THREE.Scene();
+const kitchenTourLight = new THREE.PointLight(0xffe6bc, 9, 5);
+kitchenTourLight.position.set(-3.75, 2.7, -8.35);
+kitchenTourLight.visible = false;
+scene.add(kitchenTourLight);
 const camera = new THREE.PerspectiveCamera(44, window.innerWidth / window.innerHeight, 0.2, 2400);
+const planCamera = new THREE.OrthographicCamera(-20, 20, 12, -12, 1, 80);
+planCamera.up.set(0, 0, -1);
 const controls = new OrbitControls(camera, renderer.domElement);
+const planControls = new OrbitControls(planCamera, renderer.domElement);
+planControls.enabled = false;
+planControls.enableRotate = false;
+planControls.mouseButtons.LEFT = THREE.MOUSE.PAN;
+planControls.touches.ONE = THREE.TOUCH.PAN;
+planControls.minZoom = 0.8;
+planControls.maxZoom = 5;
 controls.enableDamping = true;
 controls.dampingFactor = 0.07;
 controls.maxPolarAngle = Math.PI / 2 - 0.025;
@@ -530,6 +569,14 @@ function addIronRailing(parent, len, x, y, z, axis = 'x', xPattern = false) {
 const baseGroup = new THREE.Group();
 const roofGroup = new THREE.Group();
 const interiorGroup = new THREE.Group();
+const planWallCaps = new THREE.Group();
+const upperFloorGroup = new THREE.Group();
+roofGroup.add(upperFloorGroup);
+planWallCaps.visible = false;
+scene.add(planWallCaps);
+const groundSectionY = 1.6;
+const firstSectionY = 5.05;
+const sectionWall = new THREE.MeshBasicMaterial({ color: 0x303e3b });
 const courtyardGroup = new THREE.Group();
 const wallsGroup = new THREE.Group();
 const surroundingsGroup = new THREE.Group();
@@ -538,14 +585,20 @@ const furnitureGroup = new THREE.Group();
 
 scene.add(baseGroup, roofGroup, interiorGroup, courtyardGroup, wallsGroup, surroundingsGroup, treesGroup, furnitureGroup);
 
-function addRoomWall(axis, start, end, fixed, h, y, thickness, mat, doorways) {
+function addRoomWall(axis, start, end, fixed, h, y, thickness, mat, doorways, parent = baseGroup) {
   const addSection = (from, to, bottom, height) => {
     const center = (from + to) / 2;
     const length = to - from;
-    if (axis === 'x') {
-      addBox(baseGroup, length, height, thickness, center, bottom, fixed, mat);
-    } else {
-      addBox(baseGroup, thickness, height, length, fixed, bottom, center, mat);
+    if (length <= 0 || height <= 0) return;
+    const alongX = axis === 'x';
+    const width = alongX ? length : thickness;
+    const depth = alongX ? thickness : length;
+    const x = alongX ? center : fixed;
+    const z = alongX ? fixed : center;
+    addBox(parent, width, height, depth, x, bottom, z, mat);
+    const cut = parent === upperFloorGroup ? firstSectionY : groundSectionY;
+    if (bottom < cut && bottom + height > cut) {
+      addBox(planWallCaps, width, 0.008, depth, x, cut - 0.025, z, sectionWall, false, false);
     }
   };
   let from = start;
@@ -560,16 +613,16 @@ function addRoomWall(axis, start, end, fixed, h, y, thickness, mat, doorways) {
   addSection(from, end, y, h);
 }
 
-function addRoomShell(x, z, w, d, h, y, wallMat, { frontDoors = [], leftDoors = [], rightDoors = [], sharedRear = false, existingFloor = false } = {}) {
+function addRoomShell(x, z, w, d, h, y, wallMat, { frontDoors = [], leftDoors = [], rightDoors = [], sharedRear = false, existingFloor = false, parent = baseGroup } = {}) {
   const t = 0.22;
   const left = x - w / 2, right = x + w / 2;
   const rear = z - d / 2, front = z + d / 2;
-  if (!existingFloor) addBox(baseGroup, w, 0.04, d, x, y, z, matTerrazzo, false, true);
-  if (!sharedRear) addBox(baseGroup, w, h, t, x, y, rear + t / 2, wallMat);
-  addRoomWall('x', left, right, front - t / 2, h, y, t, wallMat, frontDoors);
+  if (!existingFloor) addBox(parent, w, 0.04, d, x, y, z, matTerrazzo, false, true);
+  if (!sharedRear) addRoomWall('x', left, right, rear + t / 2, h, y, t, wallMat, [], parent);
+  addRoomWall('x', left, right, front - t / 2, h, y, t, wallMat, frontDoors, parent);
   const sideStart = sharedRear ? rear : rear + t;
-  addRoomWall('z', sideStart, front - t, left + t / 2, h, y, t, wallMat, leftDoors);
-  addRoomWall('z', sideStart, front - t, right - t / 2, h, y, t, wallMat, rightDoors);
+  addRoomWall('z', sideStart, front - t, left + t / 2, h, y, t, wallMat, leftDoors, parent);
+  addRoomWall('z', sideStart, front - t, right - t / 2, h, y, t, wallMat, rightDoors, parent);
 }
 
 let solarGroup, shadeNetGroup, garlandsGroup, diwaliGroup;
@@ -585,7 +638,7 @@ function buildHouseFromLayout() {
   const parkTinMat = new THREE.MeshStandardMaterial({ color: 0x5d6e74, roughness: 0.65, metalness: 0.3, side: THREE.DoubleSide });
   const parkTin = new THREE.Mesh(new THREE.BoxGeometry(5.6, 0.06, 5.5), parkTinMat);
   parkTin.position.set(-19.6, 3.08, -12.25); parkTin.rotation.x = 0.12; parkTin.castShadow = true; parkTin.receiveShadow = true;
-  baseGroup.add(parkTin);
+  roofGroup.add(parkTin);
   for (const px of [-22.2, -19.6, -17.0]) {
     addCyl(baseGroup, 0.055, 0.055, 2.8, px, 0, -9.6, matDarkMetal, 8);
   }
@@ -639,8 +692,13 @@ function buildHouseFromLayout() {
 
   // --- Rooms R2, R3 (x = -13.5 to -6.5, hollow walls + partition + stone-slab roof in roofGroup) ---
   addBox(baseGroup, 7.0, 0.38, 5.2, -10.0, 0, -12.2, matPlinth);
-  addRoomShell(-10.0, -12.2, 7.0, 5.2, 3.05, 0.38, matWingPaint);
-  addBox(baseGroup, 0.2, 3.05, 4.8, -10.0, 0.38, -12.2, matWingPaint); // partition between R2 & R3
+  addRoomShell(-10.0, -12.2, 7.0, 5.2, 3.05, 0.38, matWingPaint, {
+    frontDoors: [
+      { center: -11.3, width: 0.95, height: 2.1 },
+      { center: -10.0, width: 1.05, height: 2.15 }
+    ]
+  });
+  addRoomWall('z', -14.6, -10.75, -10.0, 3.05, 0.38, 0.2, matWingPaint, []);
   // R4 (x = -5.6 to -2.4) keeps pakka connection to K/H (separated from R2-R3 by 0.9m / 3ft gap)
   addBox(baseGroup, 3.2, 0.38, 5.2, -4.0, 0, -12.2, matPlinth);
   addRoomShell(-4.0, -12.2, 3.2, 5.2, 3.05, 0.38, matWingPaint);
@@ -691,7 +749,7 @@ function buildHouseFromLayout() {
   const hallOpenings = [h1Window, ...hallDoors];
   addBox(baseGroup, 16.1, 0.38, 5.3, 6.95, 0, -12.15, matPlinth);
   addRoomShell(6.95, -12.15, 16.1, 5.3, 3.15, 0.38, matMainPaint, { frontDoors: hallOpenings });
-  addBox(baseGroup, 0.22, 3.15, 4.86, hallPartitionX, 0.38, -12.15, matMainPaint);
+  addRoomWall('z', -14.58, -9.72, hallPartitionX, 3.15, 0.38, 0.22, matMainPaint, []);
   for (const { center, width, height } of hallDoors) {
     addBox(baseGroup, 0.045, height - 0.05, width - 0.04,
       center - width / 2 + 0.04, 0.42, -9.72 - width / 2, matWood);
@@ -749,8 +807,17 @@ function buildHouseFromLayout() {
   const tx = -3.35, tw = 4.5, tz = -10.5, td = 8.6;
   addBox(roofGroup, 0.28, 3.35, 0.08, tx - tw / 2 + 0.16, 3.5, tz + td / 2 + 0.02, matTrim);
   addBox(roofGroup, 0.28, 3.35, 0.08, tx + 0.45, 3.5, tz + td / 2 + 0.02, matTrim);
-  addBox(roofGroup, 2.9, 3.1, td, tx - 0.8, 3.69, tz, matMainPaint);
-  addBox(roofGroup, 1.6, 3.1, td - 2.2, tx + 1.45, 3.69, tz - 1.1, matMainPaint);
+  const upperRear = tz - td / 2, upperFront = tz + td / 2, balconyEdge = upperFront - 2.2;
+  const upperLeft = tx - tw / 2, upperRight = tx + tw / 2, balconyLeft = upperRight - 1.6;
+  addBox(upperFloorGroup, 2.9, 0.04, td, tx - 0.8, 3.72, tz, matTerrazzo);
+  addBox(upperFloorGroup, 1.6, 0.04, td - 2.2, tx + 1.45, 3.72, tz - 1.1, matTerrazzo);
+  addRoomWall('x', upperLeft, upperRight, upperRear + 0.11, 3.1, 3.69, 0.22, matMainPaint, [], upperFloorGroup);
+  addRoomWall('z', upperRear + 0.22, upperFront - 0.22, upperLeft + 0.11, 3.1, 3.69, 0.22, matMainPaint, [], upperFloorGroup);
+  addRoomWall('z', upperRear + 0.22, balconyEdge - 0.22, upperRight - 0.11, 3.1, 3.69, 0.22, matMainPaint, [], upperFloorGroup);
+  addRoomWall('x', balconyLeft, upperRight, balconyEdge - 0.11, 3.1, 3.69, 0.22, matMainPaint,
+    [{ center: tx + 1.45, width: 1.1, height: 2.15 }], upperFloorGroup);
+  addRoomWall('z', balconyEdge, upperFront - 0.22, balconyLeft + 0.11, 3.1, 3.69, 0.22, matMainPaint, [], upperFloorGroup);
+  addRoomWall('x', upperLeft, balconyLeft + 0.22, upperFront - 0.11, 3.1, 3.69, 0.22, matMainPaint, [], upperFloorGroup);
   addWindow(roofGroup, 1.35, 1.3, tx - 0.8, 4.65, tz + td / 2, true);
   for (const wz of [-13.2, -11.4, -9.2]) {
     addWindow(roofGroup, 1.15, 1.25, tx - tw / 2, 4.75, wz, true).rotation.y = Math.PI / 2;
@@ -883,7 +950,10 @@ function buildHouseFromLayout() {
   // --- First Floor (1F) over H1/H2: Mesh-Enclosed Baramda, Stairs, Niche & Terrace Parapet ---
   const panelMat = new THREE.MeshStandardMaterial({ color: 0xe8e4dc, roughness: 0.7 });
   // 1F room corner over H1 north-west + 3-shelf white niche facing east terrace
-  addBox(roofGroup, 3.15, 3.1, 4.5, 0.48, 3.69, -12.55, matMainPaint);
+  const upperRoomDoor = { center: 1.1, width: 0.95, height: 2.1 };
+  addRoomShell(0.48, -12.55, 3.15, 4.5, 3.1, 3.69, matMainPaint, {
+    frontDoors: [upperRoomDoor], parent: upperFloorGroup
+  });
   addBox(roofGroup, 0.18, 1.35, 0.85, 2.08, 4.45, -10.95, matTrim);
   for (const sy of [4.85, 5.25]) addBox(roofGroup, 0.22, 0.05, 0.8, 2.1, sy, -10.95, matTrim);
   // 1F mesh-enclosed baramda/lobby (x = -1.1..+2.05, z = -10.3..-6.75) + overhang roof
@@ -903,11 +973,8 @@ function buildHouseFromLayout() {
   const foldCharpai = new THREE.Mesh(new THREE.BoxGeometry(0.12, 1.05, 1.75), new THREE.MeshStandardMaterial({ color: 0xb89668, roughness: 0.9 }));
   foldCharpai.position.set(2.16, 4.25, -8.05); foldCharpai.rotation.z = 0.08; roofGroup.add(foldCharpai);
   addBox(roofGroup, 0.42, 0.34, 0.52, 2.25, 3.74, -9.9, new THREE.MeshStandardMaterial({ color: 0xe2b72b, roughness: 0.7 }));
-  // Continuous blue parapet around 1F terrace over H1, H2 & Baramda (Aata Chakki has lower tin roof)
+  // The parapet follows the outside edge of the connected terrace and side-room slab.
   addBox(roofGroup, 12.95, 0.95, 0.18, 8.5, 3.74, -14.88, matMainPaint);
-  addBox(roofGroup, 0.18, 0.95, 5.45, 14.92, 3.74, -12.2, matMainPaint);
-  addBox(roofGroup, 6.15, 0.95, 0.18, 11.9, 3.74, -9.55, matMainPaint);
-  addBox(roofGroup, 0.18, 0.95, 3.55, 8.85, 3.74, -7.8, matMainPaint);
   addBox(roofGroup, 0.95, 0.72, 0.42, 6.2, 4.18, -14.65, matDarkMetal);
   addBox(roofGroup, 0.85, 0.56, 0.34, 11.4, 4.12, -14.66, matTrim);
 
@@ -946,6 +1013,17 @@ function buildHouseFromLayout() {
     sharedRear: true
   });
   addBox(roofGroup, serviceWidth + 0.12, 0.20, roomDivider - sideRear + 0.05, serviceX, 3.53, sideZ, matTrim);
+  const parapetThickness = 0.18, parapetHeight = 0.95, parapetBase = 3.73;
+  const eastRoofEdge = serviceX + serviceWidth / 2 - parapetThickness / 2;
+  const westRoofEdge = serviceX - serviceWidth / 2 + parapetThickness / 2;
+  const frontRoofEdge = roomDivider - parapetThickness / 2;
+  const backRoofEdge = -14.88;
+  addBox(roofGroup, parapetThickness, parapetHeight, frontRoofEdge - backRoofEdge,
+    eastRoofEdge, parapetBase, (frontRoofEdge + backRoofEdge) / 2, matMainPaint).name = 'Terrace and side-room east parapet';
+  addBox(roofGroup, serviceWidth, parapetHeight, parapetThickness,
+    serviceX, parapetBase, frontRoofEdge, matMainPaint).name = 'Side-room front parapet';
+  addBox(roofGroup, parapetThickness, parapetHeight, frontRoofEdge + 6.42,
+    westRoofEdge, parapetBase, (frontRoofEdge - 6.42) / 2, matMainPaint).name = 'Side-room parapet return';
   addRoomWall('z', sideRear, -6.5, serviceWallX - 0.008, 2.8, 0.4, 0.014, baramdaPaint, [endDoor]);
 
   // The side-room door opens from the baramda, with its window on the same wall beyond the screen.
@@ -1861,46 +1939,171 @@ function applyEra(eraKey) {
 // Camera Views & Area Labels
 // ---------------------------------------------------------------------------
 const VIEWS = {
-  orbit:   { pos: [26, 34, 38],    target: [0, 1.5, 4] },
-  front:   { pos: [2.5, 4.2, 8.5], target: [2.0, 2.8, -10] },
-  inside:  { pos: [2, 33, 4.5],    target: [2, 1.0, -9.5] },
-  gate:    { pos: [22, 3.3, 6.7],   target: [15, 1.35, 6.7] },
-  rooftop: { pos: [-3.3, 9.5, -9], target: [-6, 1.5, 8] },
-  well:    { pos: [-5, 12, 34],    target: [-16, 1.0, 22] },
-  top:     { pos: [0, 74, 6.1],    target: [0, 0, 6] },
-  lane:    { pos: [18.2, 7.7, 8.3], target: [17.5, 0.8, -8] },
-  village: { pos: [30, 1000, -3], target: [58, 0, 20] }
+  home:    { pos: [0.5, 6.6, 11.8], target: [-1.2, 2.4, -8.4], note: 'The family home from across the courtyard.' },
+  orbit:   { pos: [26, 34, 38], target: [0, 1.5, 4], note: 'Explore the house, orchard and surrounding plot.' },
+  front:   { pos: [2.5, 4.2, 8.5], target: [2, 2.8, -10], note: 'The covered baramda and raised platform.' },
+  inside:  { pos: [2, 33, 4.5], target: [2, 1, -9.5], note: 'Ground-floor rooms with the roofs removed.' },
+  gate:    { pos: [22, 3.3, 6.7], target: [15, 1.35, 6.7], note: 'Arrival from the lane off SH1.' },
+  rooftop: { pos: [-3.3, 9.5, -9], target: [-6, 1.5, 8], note: 'The terrace, solar panels and water tank.' },
+  well:    { pos: [-5, 12, 34], target: [-16, 1, 22], note: 'The orchard and path to the well.' },
+  lane:    { pos: [18.2, 7.7, 8.3], target: [17.5, 0.8, -8], note: 'Proposed 4.5 m lane from the back road to the main gate approach.' },
+  village: { pos: [30, 1000, -3], target: [58, 0, 20], note: 'Vinega / Binega and surroundings from street and satellite maps. Buildings are approximate.' }
 };
 
+const FLOORS = {
+  ground: {
+    center: [-1.3, -9], size: [40, 19], section: groundSectionY, bottom: -0.5,
+    label: 'Ground floor', note: 'Rooms, doors and platforms at model scale.'
+  },
+  first: {
+    center: [4.5, -11], size: [26, 14], section: firstSectionY, bottom: 3.46,
+    label: 'First floor', note: 'Upper rooms, mesh baramda and the terrace over the side room.'
+  }
+};
+const TOUR = [
+  { name: 'Main gate', pos: [18, 1.65, 6.7], target: [8, 1.55, 6.5], note: 'Approach from the lane beside Shiv Mandir.' },
+  { name: 'Courtyard', pos: [8, 1.65, 7.4], target: [0.5, 1.75, -7.8], note: 'Cross the courtyard toward the main baramda.' },
+  { name: 'Baramda', pos: [6.8, 2.07, -7.05], target: [-2.7, 1.85, -8.4], note: 'From the covered veranda, the kitchen is at the far end.' },
+  { name: 'Kitchen', pos: [-4.0, 1.98, -6.62], target: [-4.45, 1.3, -9.12], light: true, note: 'Step inside the kitchen from the shared landing.' }
+];
+
+let activeView = 'home';
+let activeFloor = 'ground';
+let tourStop = 0;
+const planEyeY = 35;
+const optionPanel = document.getElementById('controls');
+const optionButton = document.getElementById('togglePanel');
+const viewNote = document.getElementById('viewNote');
+
+function showOptions(show) {
+  optionPanel.classList.toggle('hidden', !show);
+  optionButton.setAttribute('aria-expanded', String(show));
+}
+
+function updatePlanScale() {
+  const worldWidth = (planCamera.right - planCamera.left) / planCamera.zoom;
+  const pixelsPerMetre = window.innerWidth / worldWidth;
+  const metres = [5, 2, 1, 0.5].find(length => length * pixelsPerMetre <= 145) ?? 0.5;
+  const scale = document.getElementById('planScale');
+  scale.textContent = `${metres} m`;
+  scale.setAttribute('aria-label', `${metres} metres at model scale`);
+  scale.style.width = `${metres * pixelsPerMetre}px`;
+}
+
 function updateViewProjection() {
+  camera.aspect = window.innerWidth / window.innerHeight;
   camera.near = villageOverview ? 40 : 0.2;
-  camera.fov = villageOverview
-    ? THREE.MathUtils.radToDeg(2 * Math.atan(Math.max(0.405, 0.49 / camera.aspect)))
-    : 44;
+  if (activeView === 'home' || villageOverview) {
+    const verticalHalf = Math.tan(THREE.MathUtils.degToRad(22));
+    const horizontalHalf = villageOverview ? 0.49 : 0.72;
+    camera.fov = THREE.MathUtils.radToDeg(2 * Math.atan(Math.max(verticalHalf, horizontalHalf / camera.aspect)));
+  } else {
+    camera.fov = activeView === 'tour' ? 58 : 44;
+  }
   camera.updateProjectionMatrix();
+
+  const { size, section, bottom } = FLOORS[activeFloor];
+  const height = Math.max(size[1], size[0] / camera.aspect);
+  const width = height * camera.aspect;
+  Object.assign(planCamera, {
+    left: -width / 2, right: width / 2, top: height / 2, bottom: -height / 2,
+    near: planEyeY - section, far: planEyeY - bottom
+  });
+  planCamera.updateProjectionMatrix();
+  updatePlanScale();
+}
+planControls.addEventListener('change', updatePlanScale);
+
+function syncLayers() {
+  const plan = activeView === 'top';
+  const first = plan && activeFloor === 'first';
+  const visible = id => document.getElementById(id).checked;
+  roofGroup.visible = first || (!plan && !visible('viewInside'));
+  for (const id of ['viewInside', 'trees', 'furniture', 'walls', 'surroundings']) {
+    document.getElementById(id).disabled = plan;
+  }
+  document.getElementById('spin').disabled = plan || activeView === 'tour';
+  baseGroup.visible = !first;
+  interiorGroup.visible = !first;
+  courtyardGroup.visible = !first;
+  planWallCaps.visible = plan;
+  wallsGroup.visible = !plan && visible('walls');
+  treesGroup.visible = !plan && visible('trees');
+  furnitureGroup.visible = !plan && visible('furniture');
+  surroundingsGroup.visible = !plan && visible('surroundings');
+}
+
+function setFloor(name) {
+  activeFloor = name;
+  const { center: [x, z], label, note } = FLOORS[name];
+  planCamera.zoom = 1;
+  planCamera.position.set(x, planEyeY, z);
+  planControls.target.set(x, 0, z);
+  planControls.update();
+  updateViewProjection();
+  viewNote.textContent = `${label} · ${note}`;
+  document.querySelectorAll('[data-floor]').forEach(button => {
+    const selected = button.dataset.floor === name;
+    button.classList.toggle('active', selected);
+    button.setAttribute('aria-pressed', String(selected));
+  });
+  syncLayers();
+}
+
+function setTourStop(index) {
+  tourStop = THREE.MathUtils.clamp(index, 0, TOUR.length - 1);
+  const { name, pos, target, note, light = false } = TOUR[tourStop];
+  kitchenTourLight.visible = light;
+  camera.position.set(...pos);
+  camera.lookAt(...target);
+  viewNote.textContent = `${name} · ${note}`;
+  document.getElementById('tourProgress').textContent = `${tourStop + 1} of ${TOUR.length}`;
+  document.getElementById('tourPrevious').disabled = tourStop === 0;
+  document.getElementById('tourNext').disabled = tourStop === TOUR.length - 1;
 }
 
 function setView(name) {
-  const v = VIEWS[name] || VIEWS.orbit;
+  activeView = name;
+  const plan = name === 'top', tour = name === 'tour';
   villageOverview = name === 'village';
+  controls.enabled = !plan && !tour;
+  planControls.enabled = plan;
+  kitchenTourLight.visible = false;
+  renderer.shadowMap.enabled = !plan;
   controls.maxDistance = villageOverview ? 1850 : 140;
-  const era = ERAS[currentEraKey];
-  scene.fog.density = villageOverview ? 0.00017 : era.night ? 0.006 : 0.003;
-  if (name === 'inside' || name === 'lane' || villageOverview) {
-    const cutaway = name === 'inside';
-    document.getElementById('viewInside').checked = cutaway;
-    roofGroup.visible = !cutaway;
-  }
-  const notes = {
-    village: 'Vinega / Binega and surroundings from the street and satellite maps. Buildings are approximate.',
-    lane: 'Proposed 4.5 m lane from the back road to the main gate approach.'
-  };
-  document.getElementById('viewNote').textContent = notes[name] || 'Choose a camera view to explore the house, lane or village.';
-  updateViewProjection();
-  camera.position.set(...v.pos);
-  controls.target.set(...v.target);
+  scene.fog.density = villageOverview ? 0.00017 : ERAS[currentEraKey].night ? 0.006 : 0.003;
+  document.body.classList.toggle('floor-plan', plan);
+  document.body.classList.toggle('eye-tour', tour);
+  document.getElementById('planTools').classList.toggle('hidden', !plan);
+  document.getElementById('tourTools').classList.toggle('hidden', !tour);
+  document.querySelector('.tools').classList.toggle('hidden', tour);
+  // Clear orbit momentum before placing a preset camera.
+  controls.enableDamping = false;
+  controls.autoRotate = false;
   controls.update();
-  document.querySelectorAll('[data-view]').forEach(b => b.classList.toggle('active', b.dataset.view === name));
+  controls.enableDamping = true;
+  controls.autoRotate = autoRotate;
+  updateViewProjection();
+  if (plan) {
+    setFloor(activeFloor);
+  } else {
+    document.getElementById('viewInside').checked = name === 'inside';
+    if (tour) {
+      setTourStop(tourStop);
+    } else {
+      const { pos, target, note } = VIEWS[name];
+      camera.position.set(...pos);
+      controls.target.set(...target);
+      viewNote.textContent = note;
+      controls.update();
+    }
+    syncLayers();
+  }
+  document.querySelectorAll('[data-view]').forEach(button => {
+    const selected = button.dataset.view === name;
+    button.classList.toggle('active', selected);
+    button.setAttribute('aria-pressed', String(selected));
+  });
 }
 
 const pinDefs = [
@@ -1929,40 +2132,89 @@ const villagePins = [
     return [label, [x, 1, z]];
   })
 ];
-const pins = [...pinDefs, ...villagePins].map(([label, pos], i) => {
-  const el = document.createElement('div');
-  el.className = 'pin'; el.textContent = label;
-  if (label === 'Kadedev Baba') el.style.marginLeft = '-38px';
-  document.getElementById('pins').appendChild(el);
-  return { el, pos: new THREE.Vector3(...pos), overview: i >= pinDefs.length };
-});
+const openingPins = new Set(['Baramda & Open Platform', 'K (Kitchen)', 'Side Room']);
+const planPins = {
+  ground: [
+    ['R1', [-15.6, 1.55, -12.2]], ['R2', [-11.75, 1.55, -12.2]],
+    ['R3', [-8.25, 1.55, -12.2]], ['R4', [-4, 1.55, -12.2]],
+    ['H1', [2.8, 1.55, -12.15]], ['H2', [10.95, 1.55, -12.15]],
+    ['R1 Baramda', [-15.4, 1.55, -8.6]], ['Kitchen', [-4.1, 1.55, -7.85]],
+    ['Baramda', [3.8, 1.55, -8]], ['Side Room', [11.9, 1.55, -7.5]],
+    ['Aata Chakki', [11.9, 1.55, -4.05]], ['Open Platform', [3.1, 1.55, -4.8]]
+  ],
+  first: [
+    ['R4/K Room', [-3.5, 5, -11.8]], ['H1 Room', [0.48, 5, -12.55]],
+    ['Mesh Baramda', [0.48, 5, -8.6]], ['Terrace', [6.5, 5, -11.5]],
+    ['Side-room Roof', [11.9, 5, -7.5]]
+  ]
+};
+const pins = [];
+const pinLayer = document.getElementById('pins');
+for (const [group, definitions] of Object.entries({ site: pinDefs, village: villagePins, ...planPins })) {
+  for (const [label, coordinates] of definitions) {
+    const el = document.createElement('div');
+    el.className = 'pin';
+    el.setAttribute('aria-hidden', 'true');
+    el.textContent = label;
+    if (label === 'Kadedev Baba') el.style.marginLeft = '-38px';
+    pinLayer.appendChild(el);
+    pins.push({ el, pos: new THREE.Vector3(...coordinates), group,
+      opening: openingPins.has(label), halfWidth: 0, halfHeight: 0 });
+  }
+}
 
-function updatePins() {
-  const show = document.getElementById('labels').checked;
+const projectedPin = new THREE.Vector3();
+const header = document.querySelector('header');
+const timeline = document.querySelector('.timeline-dock');
+function measurePins() {
+  for (const pin of pins) {
+    pin.halfWidth = pin.el.offsetWidth / 2 + 3;
+    pin.halfHeight = pin.el.offsetHeight / 2 + 2;
+  }
+}
+function updatePins(viewCamera) {
+  const show = document.getElementById('labels').checked && activeView !== 'tour';
+  const group = activeView === 'top' ? activeFloor : villageOverview ? 'village' : 'site';
   const w = window.innerWidth, h = window.innerHeight;
-  for (const { el, pos, overview } of pins) {
-    if (!show || overview !== villageOverview || (overview && !surroundingsGroup.visible)) { el.classList.add('hidden'); continue; }
-    const p = pos.clone().project(camera);
+  const panels = [header.getBoundingClientRect(), timeline.getBoundingClientRect()];
+  if (!optionPanel.classList.contains('hidden')) panels.push(optionPanel.getBoundingClientRect());
+  const placed = [];
+  for (const { el, pos, group: pinGroup, opening, halfWidth, halfHeight } of pins) {
+    if (!show || group !== pinGroup || (activeView === 'home' && !opening) ||
+        (group === 'village' && !surroundingsGroup.visible)) {
+      el.setAttribute('aria-hidden', 'true');
+      continue;
+    }
+    const p = projectedPin.copy(pos).project(viewCamera);
     const x = (p.x * 0.5 + 0.5) * w, y = (-p.y * 0.5 + 0.5) * h;
-    const visible = p.z < 1 && x > 40 && x < w - 40 && y > 60 && y < h - 100;
-    el.classList.toggle('hidden', !visible);
-    if (visible) { el.style.left = `${x}px`; el.style.top = `${y}px`; }
+    const box = { left: x - halfWidth, right: x + halfWidth, top: y - halfHeight, bottom: y + halfHeight };
+    const overlaps = rect => box.left < rect.right && box.right > rect.left &&
+      box.top < rect.bottom && box.bottom > rect.top;
+    const visible = p.z >= -1 && p.z <= 1 && box.left >= 0 && box.right <= w &&
+      box.top >= 0 && box.bottom <= h && !panels.some(overlaps) && !placed.some(overlaps);
+    el.setAttribute('aria-hidden', String(!visible));
+    if (visible) {
+      el.style.left = `${x}px`;
+      el.style.top = `${y}px`;
+      placed.push(box);
+    }
   }
 }
 
 // ---------------------------------------------------------------------------
 // Event Wiring
 // ---------------------------------------------------------------------------
-document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => setView(b.dataset.view)));
+document.querySelectorAll('[data-view]').forEach(button => button.addEventListener('click', () => {
+  showOptions(false);
+  setView(button.dataset.view);
+}));
+document.querySelectorAll('[data-floor]').forEach(button => button.addEventListener('click', () => setFloor(button.dataset.floor)));
+document.getElementById('tourPrevious').addEventListener('click', () => setTourStop(tourStop - 1));
+document.getElementById('tourNext').addEventListener('click', () => setTourStop(tourStop + 1));
 document.querySelectorAll('.era-btn').forEach(b => b.addEventListener('click', () => { stopTimelapse(); applyEra(b.dataset.era); }));
-
-document.getElementById('viewInside').addEventListener('change', e => {
-  roofGroup.visible = !e.target.checked;
-});
-document.getElementById('trees').addEventListener('change', e => treesGroup.visible = e.target.checked);
-document.getElementById('furniture').addEventListener('change', e => furnitureGroup.visible = e.target.checked);
-document.getElementById('walls').addEventListener('change', e => wallsGroup.visible = e.target.checked);
-document.getElementById('surroundings').addEventListener('change', e => surroundingsGroup.visible = e.target.checked);
+for (const id of ['viewInside', 'trees', 'furniture', 'walls', 'surroundings']) {
+  document.getElementById(id).addEventListener('change', syncLayers);
+}
 
 document.getElementById('paint').addEventListener('input', e => { customMainPaint = e.target.value; applyEra(currentEraKey); });
 document.getElementById('wingPaint').addEventListener('input', e => { customWingPaint = e.target.value; applyEra(currentEraKey); });
@@ -1992,18 +2244,44 @@ document.getElementById('playTimeline').addEventListener('click', e => {
 });
 
 function zoomBy(factor) {
+  if (activeView === 'top') {
+    planCamera.zoom = THREE.MathUtils.clamp(planCamera.zoom / factor, planControls.minZoom, planControls.maxZoom);
+    planCamera.updateProjectionMatrix();
+    planControls.update();
+    updatePlanScale();
+    return;
+  }
   const offset = camera.position.clone().sub(controls.target).multiplyScalar(factor);
   const len = offset.length();
   if (len >= controls.minDistance && len <= controls.maxDistance) camera.position.copy(controls.target).add(offset);
 }
 document.getElementById('plus').addEventListener('click', () => zoomBy(0.84));
 document.getElementById('minus').addEventListener('click', () => zoomBy(1.18));
-document.getElementById('reset').addEventListener('click', () => setView('orbit'));
-document.getElementById('togglePanel').addEventListener('click', () => document.getElementById('controls').classList.toggle('mobileClosed'));
+document.getElementById('reset').addEventListener('click', () => setView(activeView));
+optionButton.addEventListener('click', () => showOptions(optionPanel.classList.contains('hidden')));
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && !optionPanel.classList.contains('hidden')) {
+    showOptions(false);
+    optionButton.focus();
+  }
+});
 
 document.getElementById('exportGlb').addEventListener('click', () => {
   const exporter = new GLTFExporter();
-  exporter.parse(scene, (result) => {
+  const exportScene = activeView === 'top' || kitchenTourLight.visible ? scene.clone() : scene;
+  if (exportScene !== scene) {
+    exportScene.children[scene.children.indexOf(kitchenTourLight)].visible = false;
+  }
+  if (activeView === 'top') {
+    for (const [group, visible] of [
+      [planWallCaps, false], [baseGroup, true], [interiorGroup, true], [courtyardGroup, true], [roofGroup, true],
+      [treesGroup, document.getElementById('trees').checked],
+      [furnitureGroup, document.getElementById('furniture').checked],
+      [wallsGroup, document.getElementById('walls').checked],
+      [surroundingsGroup, document.getElementById('surroundings').checked]
+    ]) exportScene.children[scene.children.indexOf(group)].visible = visible;
+  }
+  exporter.parse(exportScene, (result) => {
     const blob = new Blob([result], { type: 'model/gltf-binary' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
@@ -2014,21 +2292,23 @@ document.getElementById('exportGlb').addEventListener('click', () => {
 });
 
 window.addEventListener('resize', () => {
-  camera.aspect = window.innerWidth / window.innerHeight;
+  measurePins();
   updateViewProjection();
   renderer.setSize(window.innerWidth, window.innerHeight);
 });
 
+measurePins();
 applyEra('2026-11');
-setView('orbit');
+setView('home');
 
 function animate() {
   requestAnimationFrame(animate);
   texPond.offset.x = (texPond.offset.x + 0.0005) % 1;
   texPond.offset.y = Math.sin(performance.now() * 0.0008) * 0.04;
-  controls.update();
-  updatePins();
-  renderer.render(scene, camera);
+  if (controls.enabled) controls.update();
+  const viewCamera = activeView === 'top' ? planCamera : camera;
+  renderer.render(scene, viewCamera);
+  updatePins(viewCamera);
 }
 animate();
 </script>
